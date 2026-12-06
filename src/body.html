@@ -21,7 +21,7 @@
   <section class="stage">
     <div class="monitor" id="monitor"><div id="brushCur" aria-hidden="true"></div>
       <canvas id="out" width="540" height="960"></canvas>
-      <div class="hud"><span id="hudL">Monitor</span><span class="mono" id="resLbl">1080 × 1920</span></div>
+      <div class="hud"><span id="hudL">Monitor</span><span class="load" id="loadLbl" hidden></span><span class="mono" id="resLbl">1080 × 1920</span></div>
       <div class="drop"><div><b>Soltá tus archivos</b><span>Cada imagen o video entra como capa nueva. La música marca el pulso.</span></div></div>
     </div>
     <div class="dock">
@@ -63,7 +63,9 @@
   <div class="stat" id="outStat">Ninguna salida conectada.</div>
   <div class="acts2" id="outActs"></div>
   <ol><li>Abrí la salida.</li><li>Arrastrá esa ventana a la pantalla del proyector.</li><li>Hacé clic sobre ella o tocá F para pantalla completa.</li></ol>
-  <p style="margin:0">El audio suena solo en esta ventana. La salida se renderiza en alta resolución por su cuenta.</p>
+  <div class="vq"><span class="cap">Calidad en vivo</span><div class="seg" id="vivoQ" role="group" aria-label="Calidad en vivo"><button data-q="auto">Automática</button><button data-q="1">Completa</button><button data-q=".75">75 %</button><button data-q=".5">Mitad</button></div></div>
+  <p class="dim" style="margin:0 0 10px">Vale para la pantalla completa y la salida. En Automática, si la compu no da abasto, baja sola la resolución para que no se trabe.</p>
+  <p style="margin:0">El audio suena solo en esta ventana. La salida se dibuja por su cuenta, con la calidad que elijas acá.</p>
 </div>
 <div class="sheet" id="recSheet" role="dialog" aria-label="Grabar video">
   <div id="recArea"></div>
@@ -107,6 +109,20 @@
     <h3 id="unsT">Este proyecto no está guardado</h3>
     <p>Si seguís, se pierden los cambios. Para volver a abrir esta sesión más adelante, guardala antes.</p>
     <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn" id="unsLight">Guardar proyecto</button><button class="btn solid" id="unsZip">Guardar con archivos</button></div>
+  </div>
+</div>
+<div class="veil" id="rescue" role="alertdialog" aria-modal="true" aria-labelledby="rescT">
+  <div class="dlg">
+    <h3 id="rescT">Tu sesión anterior se cerró sin guardar</h3>
+    <p>¿Querés seguir donde estabas? Vuelven las capas, las escenas y los archivos.</p>
+    <div class="acts"><button class="btn" id="rescNo">Empezar de cero</button><button class="btn solid" id="rescYes">Recuperar sesión</button></div>
+  </div>
+</div>
+<div class="veil" id="gpuLost" role="alertdialog" aria-modal="true" aria-labelledby="gpuT">
+  <div class="dlg">
+    <h3 id="gpuT">La placa de video se reinició</h3>
+    <p>Tu sesión quedó guardada. Cuando la placa vuelva, la página se recarga sola y sigue donde estabas.</p>
+    <div class="acts"><button class="btn solid" id="gpuReload">Recargar ahora</button></div>
   </div>
 </div>
 <div class="veil" id="fitAsk" role="alertdialog" aria-modal="true" aria-labelledby="fitT" aria-describedby="fitInfo">

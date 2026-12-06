@@ -411,6 +411,12 @@ button.music{font:inherit;color:inherit;cursor:pointer}
 
 #projBtn.dirty::after{content:"";width:7px;height:7px;border-radius:50%;background:#ffb547;margin-left:2px;flex:none}
 .acts.uns{flex-wrap:wrap}
+.hud .load{display:flex;align-items:center;gap:6px}
+.hud .load b{width:7px;height:7px;border-radius:50%;background:var(--volt)}
+.hud .load.mid b{background:#ffb020}
+.hud .load.hi b{background:var(--rec)}
+.vq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+.vq .seg button{height:26px;padding:0 10px}
 #unsaved .dlg{width:min(600px,calc(100vw - 32px))}
 
 /* resizable panel */
@@ -566,7 +572,7 @@ body.recording #vidBtn{display:none}
   <section class="stage">
     <div class="monitor" id="monitor"><div id="brushCur" aria-hidden="true"></div>
       <canvas id="out" width="540" height="960"></canvas>
-      <div class="hud"><span id="hudL">Monitor</span><span class="mono" id="resLbl">1080 × 1920</span></div>
+      <div class="hud"><span id="hudL">Monitor</span><span class="load" id="loadLbl" hidden></span><span class="mono" id="resLbl">1080 × 1920</span></div>
       <div class="drop"><div><b>Soltá tus archivos</b><span>Cada imagen o video entra como capa nueva. La música marca el pulso.</span></div></div>
     </div>
     <div class="dock">
@@ -608,7 +614,9 @@ body.recording #vidBtn{display:none}
   <div class="stat" id="outStat">Ninguna salida conectada.</div>
   <div class="acts2" id="outActs"></div>
   <ol><li>Abrí la salida.</li><li>Arrastrá esa ventana a la pantalla del proyector.</li><li>Hacé clic sobre ella o tocá F para pantalla completa.</li></ol>
-  <p style="margin:0">El audio suena solo en esta ventana. La salida se renderiza en alta resolución por su cuenta.</p>
+  <div class="vq"><span class="cap">Calidad en vivo</span><div class="seg" id="vivoQ" role="group" aria-label="Calidad en vivo"><button data-q="auto">Automática</button><button data-q="1">Completa</button><button data-q=".75">75 %</button><button data-q=".5">Mitad</button></div></div>
+  <p class="dim" style="margin:0 0 10px">Vale para la pantalla completa y la salida. En Automática, si la compu no da abasto, baja sola la resolución para que no se trabe.</p>
+  <p style="margin:0">El audio suena solo en esta ventana. La salida se dibuja por su cuenta, con la calidad que elijas acá.</p>
 </div>
 <div class="sheet" id="recSheet" role="dialog" aria-label="Grabar video">
   <div id="recArea"></div>
@@ -652,6 +660,20 @@ body.recording #vidBtn{display:none}
     <h3 id="unsT">Este proyecto no está guardado</h3>
     <p>Si seguís, se pierden los cambios. Para volver a abrir esta sesión más adelante, guardala antes.</p>
     <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn" id="unsLight">Guardar proyecto</button><button class="btn solid" id="unsZip">Guardar con archivos</button></div>
+  </div>
+</div>
+<div class="veil" id="rescue" role="alertdialog" aria-modal="true" aria-labelledby="rescT">
+  <div class="dlg">
+    <h3 id="rescT">Tu sesión anterior se cerró sin guardar</h3>
+    <p>¿Querés seguir donde estabas? Vuelven las capas, las escenas y los archivos.</p>
+    <div class="acts"><button class="btn" id="rescNo">Empezar de cero</button><button class="btn solid" id="rescYes">Recuperar sesión</button></div>
+  </div>
+</div>
+<div class="veil" id="gpuLost" role="alertdialog" aria-modal="true" aria-labelledby="gpuT">
+  <div class="dlg">
+    <h3 id="gpuT">La placa de video se reinició</h3>
+    <p>Tu sesión quedó guardada. Cuando la placa vuelva, la página se recarga sola y sigue donde estabas.</p>
+    <div class="acts"><button class="btn solid" id="gpuReload">Recargar ahora</button></div>
   </div>
 </div>
 <div class="veil" id="fitAsk" role="alertdialog" aria-modal="true" aria-labelledby="fitT" aria-describedby="fitInfo">
@@ -895,7 +917,11 @@ function applyScene(name){
 function blankScene(){freeAll();S.scene='';S.layers=[];S.master=newMaster();S.selL='master';S.tab='tiempo';S.selU='tiempo';afterStructural();
   toast('Lienzo vacío. Sumá capas con + Capa o soltá archivos en el monitor.');}
 const REC={on:false,full:false,dest:null,q:'Normal',audio:true};
-const baseRes=()=>(OUT||document.fullscreenElement||REC.full)?1:PREVIEW;
+/* live quality: fullscreen and the output window can draw lighter so the graphics card never chokes */
+const VIVOQ=['auto','1','.75','.5'];
+const VIVO={q:(()=>{try{const v=localStorage.getItem('xekuoia-vivo');return VIVOQ.includes(v)?v:'auto';}catch(e){return 'auto';}})(),auto:1};
+const liveScale=()=>VIVO.q==='auto'?VIVO.auto:+VIVO.q;
+const baseRes=()=>REC.full?1:(OUT||document.fullscreenElement)?liveScale():PREVIEW;
 function afterStructural(){auxSweep();resizeRec();syncTop();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();setRes(baseRes());resetAllFB();refresh();persist();}
 let saveT;
 const serial=()=>({gfonts:S.gfonts.slice(),fmt:S.fmt,dur:S.dur,bpm:S.bpm,scene:S.scene,layers:S.layers.map(l=>({id:l.id,type:l.type,vis:l.vis,name:l.name,p:l.p,fx:l.fx})),master:{fx:S.master.fx}});
@@ -1230,7 +1256,11 @@ function tinted(it,color){if(it.kind==='video')return it.el;const key=it.id+colo
 const out=$('#out');
 const gl=out.getContext('webgl2',{preserveDrawingBuffer:true,alpha:false,antialias:false,premultipliedAlpha:false});
 /* if the graphics card resets, say so instead of looking frozen */
-out.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>toast(OUT?'La placa de video se reinició. Recargá esta ventana.':'La placa de video se reinició y la imagen se detuvo. Guardá el proyecto y recargá la página.'),0);});
+let GPUSAVE=null;
+const gpuReload=()=>{(GPUSAVE||Promise.resolve()).then(()=>{try{if(!OUT)sessionStorage.setItem('xekuoia-auto','1');}catch(e){}location.reload();});};
+out.addEventListener('webglcontextlost',e=>{e.preventDefault();if(GPUSAVE)return;GPUSAVE=OUT?Promise.resolve():new Promise(r=>setTimeout(r,0)).then(()=>rescueSave(true,true));
+  setTimeout(()=>{$('#gpuLost')?.classList.add('open');const b=$('#gpuReload');if(b)b.onclick=gpuReload;},0);});
+out.addEventListener('webglcontextrestored',gpuReload);
 const VS=`#version 300 es
 in vec2 p; out vec2 uv; void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const LIB=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -1839,7 +1869,7 @@ let childWin=null;const OUTS=new Map();
 function post(msg){try{bc&&bc.postMessage(msg);}catch(e){}if(childWin&&!childWin.closed){try{childWin.postMessage({bastidor:1,...msg},'*');}catch(e){}}}
 let stateQueued=false,XFPOST=0;
 let lastStateAt=0;
-function markState(){if(OUT||stateQueued)return;stateQueued=true;const wait=XFPOST?0:Math.max(0,40-(performance.now()-lastStateAt));const go=()=>{stateQueued=false;lastStateAt=performance.now();if(OUTS.size||childWin)post({type:'state',state:serial(),xf:XFPOST});XFPOST=0;};wait?setTimeout(()=>requestAnimationFrame(go),wait):requestAnimationFrame(go);}
+function markState(){if(OUT)return;if(READY)RESCUE.due=true;if(stateQueued)return;stateQueued=true;const wait=XFPOST?0:Math.max(0,40-(performance.now()-lastStateAt));const go=()=>{stateQueued=false;lastStateAt=performance.now();if(OUTS.size||childWin)post({type:'state',state:serial(),xf:XFPOST});XFPOST=0;};wait?setTimeout(()=>requestAnimationFrame(go),wait):requestAnimationFrame(go);}
 const sendClock=()=>{if(!OUT)post({type:'clock',playing:S.playing,t:S.t,at:Date.now()});};
 const clipMsg=it=>it.remote?{type:'clip',id:it.id,name:it.name,url:it.url,kind:it.kind}:{type:'clip',id:it.id,name:it.name,blob:it.blob,kind:it.kind};
 const sendClip=it=>{if(!OUT&&(OUTS.size||childWin))post(clipMsg(it));};
@@ -1848,11 +1878,11 @@ function sendAll(){post({type:'state',state:serial()});for(const b of BIN)post(c
 function onLive(m){
   if(!m||!m.type)return;
   if(!OUT){
-    if(m.type==='hello'||m.type==='alive'){const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
+    if(m.type==='hello'||m.type==='alive'){if(Number.isFinite(m.load)&&m.load>0&&m.load<1e4){const prev=LOAD.out;LOAD.out={ema:m.load,at:Date.now(),sc:+m.sc||1};if(prev&&LOAD.out.sc<prev.sc)toast('La salida venía exigida: bajó la resolución para que no se trabe.');}const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
     if(m.type==='bye'){OUTS.delete(m.from);updateOutStatus();}
     return;}
   // output side
-  if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(1);outConnected();}
+  if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outConnected();}
   else if(m.type==='clip'){if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>{});else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
   else if(m.type==='aud'){Object.assign(AF.lvl,m.lvl);AF.spec=m.spec;AF.wave=m.wave;}
   else if(m.type==='boost'){BOOST=BOOST_T=m.v;}
@@ -1945,9 +1975,9 @@ function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L o
 function outLoop(){const t=outT();S.t=t;if(S.layers.length)render(t);requestAnimationFrame(outLoop);}
 if(OUT){
   $('#outMsg').hidden=false;
-  S.master=newMaster();setRes(1);
+  S.master=newMaster();setRes(baseRes());
   const hello=()=>{post({type:'hello',from:ME});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'hello',from:ME},'*');}catch(e){}};
-  hello();setInterval(()=>{post({type:'alive',from:ME});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
+  hello();setInterval(()=>{post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale()});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
   setTimeout(()=>{if(!gotState)$('#outMsgT').textContent='No encuentro la ventana principal. Dejá xekuoia abierto en otra pestaña de este mismo navegador y recargá esta.';},4000);
   addEventListener('pagehide',()=>post({type:'bye',from:ME}));
   document.addEventListener('click',goFull);document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')goFull();});
@@ -3293,9 +3323,11 @@ function loadExporter(){return MBP||=new Promise((res,rej)=>{const sc=Object.ass
 
 /* ================= projects: media cache, save, open, relink ================= */
 const PROJ={name:'Proyecto sin nombre'};
-const IDB={db:null,async put(){},async get(){return null;},_open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('xekuoia',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.db;},
+const IDB={db:null,put(k,v){return this._put(k,v);},get(k){return this._get(k);},_open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('xekuoia',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.db;},
   async _put(k,v){const db=await this._open();return new Promise((res,rej)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});},
-  async _get(k){const db=await this._open();return new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}};
+  async _get(k){const db=await this._open();return new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
+  async _del(k){const db=await this._open();return new Promise((res,rej)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});},
+  async _keys(){const db=await this._open();return new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}};
 async function hashFile(f,name){try{const part=f.size>2e6?new Blob([f.slice(0,1e6),f.slice(f.size-1e6)]):f;const d=await crypto.subtle.digest('SHA-256',await part.arrayBuffer());
   return 'h'+[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')+'-'+f.size;}catch(e){return 'n'+(name||f.name||'archivo')+'-'+f.size;}}
 let cacheWarned=false;
@@ -3305,8 +3337,8 @@ let binT;
 function saveBin(){markDirty();}
 /* unsaved changes: a dot on the project button, a guard before replacing the project, the browser's own warning on close */
 let DIRTY=false,READY=false;
-function markDirty(){if(OUT||!READY||DIRTY)return;DIRTY=true;$('#projBtn')?.classList.add('dirty');}
-function markClean(){DIRTY=false;$('#projBtn')?.classList.remove('dirty');}
+function markDirty(){if(!OUT&&READY)RESCUE.due=true;if(OUT||!READY||DIRTY)return;DIRTY=true;$('#projBtn')?.classList.add('dirty');}
+function markClean(){DIRTY=false;if(READY)rescueDrop();$('#projBtn')?.classList.remove('dirty');}
 let GUARD=null;
 function guard(next){if(!DIRTY){next();return;}GUARD=next;$('#unsaved').classList.add('open');setTimeout(()=>$('#unsZip').focus(),50);}
 function closeGuard(){GUARD=null;$('#unsaved').classList.remove('open');}
@@ -3431,6 +3463,48 @@ if(!OUT){
 async function restoreSession(){const man=readBin();if(!man)return;const missing=await restoreMedia(man.items,man.audio);refreshMedia();
   if(missing.length)toast(`Faltan ${missing.length===1?'1 archivo':missing.length+' archivos'} de la sesión anterior.`,{label:'Reconectar',fn:()=>openRelink(missing)});}
 
+/* ================= rescue: autosave, so a crash or a graphics reset doesn't cost the show ================= */
+const RESCUE={due:false,busy:null},RESCUE_KEY='~rescate';
+function rescueSave(now,force){if(OUT||!READY||(!DIRTY&&!force))return Promise.resolve();if(!now&&!RESCUE.due)return Promise.resolve();
+  if(RESCUE.busy)return RESCUE.busy.then(()=>rescueSave(now,force));RESCUE.due=false;
+  let rec;try{rec={v:1,at:Date.now(),data:projectData(),live:AUD.mode==='live'&&AUD.an?{dev:AUD.devId||''}:null};}catch(e){return Promise.resolve();}
+  return RESCUE.busy=IDB._put(RESCUE_KEY,rec).catch(()=>{}).finally(()=>{RESCUE.busy=null;});}
+function rescueDrop(){RESCUE.due=false;return IDB._del(RESCUE_KEY).catch(()=>{});}
+const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH].filter(Boolean);
+async function mediaPrune(keep){try{for(const k of await IDB._keys())if(k!==RESCUE_KEY&&!keep.includes(k))await IDB._del(k);}catch(e){}}
+async function rescueOffer(){let rec=null;try{rec=await IDB._get(RESCUE_KEY);}catch(e){return;}
+  let auto=false;try{auto=sessionStorage.getItem('xekuoia-auto')==='1';sessionStorage.removeItem('xekuoia-auto');}catch(e){}
+  const ok=rec&&typeof rec==='object'&&rec.data&&typeof rec.data==='object'&&rec.data.app==='xekuoia'&&rec.data.state&&typeof rec.data.state==='object'&&Array.isArray(rec.data.state.layers);
+  if(!ok){if(rec)rescueDrop();mediaPrune(keptHashes());return;}
+  RESCUE.rec=rec;if(auto){rescueApply();return;}
+  $('#rescue').classList.add('open');setTimeout(()=>$('#rescYes').focus(),50);}
+async function rescueApply(){const rec=RESCUE.rec;RESCUE.rec=null;$('#rescue').classList.remove('open');if(!rec)return;
+  await applyProject(rec.data,{},BIN.slice());markDirty();await rescueSave(true,true);mediaPrune(keptHashes());
+  const dev=rec.live&&typeof rec.live==='object'&&typeof rec.live.dev==='string'&&rec.live.dev.length<300?rec.live.dev:null;
+  if(dev!==null)toast('Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.',{label:'Escuchar',fn:()=>startLive(dev||undefined)});else toast('Sesión recuperada.');}
+function rescueDiscard(){RESCUE.rec=null;$('#rescue').classList.remove('open');rescueDrop();mediaPrune(keptHashes());}
+if(!OUT){
+  $('#rescYes').addEventListener('click',rescueApply);$('#rescNo').addEventListener('click',rescueDiscard);
+  setInterval(()=>{if(!RESCUE.due||RESCUE.busy)return;if(window.requestIdleCallback)requestIdleCallback(()=>rescueSave(),{timeout:1500});else rescueSave();},4000);
+  addEventListener('pagehide',()=>{rescueSave(true);});
+}
+
+/* ================= live quality: the load meter and automatic resolution ================= */
+const LOAD={ema:16.7,slow:0,last:0,shown:0,out:null};
+function vivoApply(){setRes(baseRes());resetAllFB();refresh();}
+function drawVivo(){const b=$('#vivoQ');if(!b)return;for(const x of b.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',String(x.dataset.q===VIVO.q));}
+function drawLoad(){const el=$('#loadLbl');if(!el||OUT)return;const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.ema:0,e=Math.max(LOAD.ema,o);
+  const lvl=e<24?'':e<40?'mid':'hi';el.className='load '+lvl;el.hidden=false;el.innerHTML=`<b></b>${lvl==='hi'?'Carga alta':lvl==='mid'?'Carga media':'Carga baja'}`;}
+function loadLoop(now){if(LOAD.last&&document.visibilityState==='visible'){const d=now-LOAD.last;
+    if(d<2000){LOAD.ema+=(Math.min(d,250)-LOAD.ema)*.05;const live=OUT||document.fullscreenElement;
+      if(live&&VIVO.q==='auto'&&VIVO.auto>.5&&LOAD.ema>42&&!REC.on&&!SIMFIX){LOAD.slow+=Math.min(d,250);if(LOAD.slow>3000){VIVO.auto=VIVO.auto>.75?.75:.5;LOAD.slow=0;LOAD.ema=20;vivoApply();
+        if(!OUT)toast('La compu venía exigida: bajé la resolución para que no se trabe.');}}else LOAD.slow=0;}}
+  LOAD.last=now;if(now-LOAD.shown>600){LOAD.shown=now;drawLoad();}requestAnimationFrame(loadLoop);}
+requestAnimationFrame(loadLoop);
+addEventListener('storage',e=>{if(e.key==='xekuoia-vivo'&&VIVOQ.includes(e.newValue)){VIVO.q=e.newValue;VIVO.auto=1;vivoApply();drawVivo();}});
+if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!VIVOQ.includes(b.dataset.q))return;VIVO.q=b.dataset.q;VIVO.auto=1;
+  try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
+
 /* ================= i18n: Spanish source → English ================= */
 const DICT={
 'Color 1':'Color 1',
@@ -3522,7 +3596,7 @@ const DICT={
 'Capas':'Layers','+ Capa':'+ Layer','Familias de efectos':'Effect families','Formato del lienzo':'Canvas format','Idioma':'Language',
 'Salida en vivo':'Live output','Una segunda ventana que muestra solo el lienzo, sincronizada con todo lo que hacés acá. Ideal para el proyector o una pantalla externa.':'A second window that shows only the canvas, in sync with everything you do here. Made for a projector or an external screen.',
 'Ninguna salida conectada.':'No output connected.','Ninguna salida conectada todavía.':'No output connected yet.','Abrí la salida.':'Open the output.','Arrastrá esa ventana a la pantalla del proyector.':'Drag that window to the projector screen.',
-'Hacé clic sobre ella o tocá F para pantalla completa.':'Click it or press F for full screen.','El audio suena solo en esta ventana. La salida se renderiza en alta resolución por su cuenta.':'Audio plays only in this window. The output renders in high resolution on its own.',
+'Hacé clic sobre ella o tocá F para pantalla completa.':'Click it or press F for full screen.',
 'Abrir salida en otra ventana':'Open output in another window','Copiar enlace':'Copy link','Una salida conectada.':'One output connected.',
 'De dónde escucha xekuoia para lo audio-reactivo: el modo Audio de las perillas y la capa Visualizador.':'Where xekuoia listens for anything audio-reactive: the knobs’ Audio mode and the Visualizer layer.',
 'Todo':'All','Graves':'Lows','Medios':'Mids','Agudos':'Highs','Track de audio':'Audio track','Subí una canción: suena por los parlantes, mueve todo lo audio-reactivo y se incluye al exportar.':'Upload a song: it plays through the speakers, drives everything audio-reactive and is included when you export.',
@@ -3599,8 +3673,27 @@ const DICT={
 'No se guardó. Podés volver a intentarlo.':'Not saved. You can try again.','Ya hay un aviso abierto; esperá un momento.':'A prompt is already open; wait a moment.',
 'No se pudo guardar en esta vista. Abrí el artefacto en claude.ai desde la compu.':'Couldn’t save in this view. Open the artifact on claude.ai from a computer.',
 'Esta vista no permite guardar archivos. Abrí el artefacto en claude.ai desde el navegador de la compu.':'This view can’t save files. Open the artifact on claude.ai in a computer browser.','No se pudo capturar el cuadro.':'Couldn’t capture the frame.',
-'La placa de video se reinició. Recargá esta ventana.':'The graphics card restarted. Reload this window.',
-'La placa de video se reinició y la imagen se detuvo. Guardá el proyecto y recargá la página.':'The graphics card restarted and the picture stopped. Save the project and reload the page.',
+'Tu sesión anterior se cerró sin guardar':'Your last session closed without saving',
+'¿Querés seguir donde estabas? Vuelven las capas, las escenas y los archivos.':'Want to pick up where you left off? Layers, scenes and files come back.',
+'Empezar de cero':'Start fresh',
+'Recuperar sesión':'Recover session',
+'La placa de video se reinició':'The graphics card restarted',
+'Tu sesión quedó guardada. Cuando la placa vuelva, la página se recarga sola y sigue donde estabas.':'Your session is saved. When the card comes back, the page reloads by itself and picks up where you were.',
+'Recargar ahora':'Reload now',
+'Sesión recuperada.':'Session recovered.',
+'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
+'Escuchar':'Listen',
+'Calidad en vivo':'Live quality',
+'Automática':'Automatic',
+'Completa':'Full',
+'Mitad':'Half',
+'Vale para la pantalla completa y la salida. En Automática, si la compu no da abasto, baja sola la resolución para que no se trabe.':'Applies to fullscreen and the output. On Automatic, if the computer can’t keep up, it lowers the resolution by itself so it doesn’t freeze.',
+'El audio suena solo en esta ventana. La salida se dibuja por su cuenta, con la calidad que elijas acá.':'Audio plays only in this window. The output draws on its own, at the quality you pick here.',
+'Carga baja':'Low load',
+'Carga media':'Medium load',
+'Carga alta':'High load',
+'La compu venía exigida: bajé la resolución para que no se trabe.':'The computer was struggling: I lowered the resolution so it doesn’t freeze.',
+'La salida venía exigida: bajó la resolución para que no se trabe.':'The output was struggling: it lowered its resolution so it doesn’t freeze.',
 'Esta vista no permite pantalla completa. Abrí el artefacto en su propia pestaña.':'This view doesn’t allow full screen. Open the artifact in its own tab.','Este navegador no tiene WebGL 2: los efectos no van a funcionar.':'This browser has no WebGL 2: effects won’t work.',
 'Grabando: girá perillas y quedan en el loop.':'Recording: turn knobs and they stay in the loop.','Grabación lista: dale play y girá perillas.':'Recording armed: press play and turn knobs.','Deshacer':'Undo',
 'Ese archivo no se puede usar. Probá con imagen, video o audio.':'That file can’t be used. Try an image, video or audio.','No se pudo leer ese audio. Probá con MP3 o WAV.':'Couldn’t read that audio. Try MP3 or WAV.',
@@ -3691,8 +3784,8 @@ setPlayIcon();
 if(!gl)toast('Este navegador no tiene WebGL 2: los efectos no van a funcionar.');
 if(OUT){/* waits for state */}
 else{S.fmt='9:16';applyScene('Analógico 16 mm');updateProjBtn();
-  try{localStorage.removeItem('bastidor-v4');localStorage.removeItem('xekuoia-bin');indexedDB.deleteDatabase('xekuoia');}catch(e){}
-  setTimeout(()=>{READY=true;},0);}
+  try{localStorage.removeItem('bastidor-v4');localStorage.removeItem('xekuoia-bin');}catch(e){}
+  setTimeout(()=>{READY=true;rescueOffer();},0);}
 try{const l=localStorage.getItem('bastidor-lang');if(l)setLang(l);else if(!/^es/i.test(navigator.language||''))setLang('en');else setLang('es');}catch(e){setLang('es');}
 Promise.all(Object.keys(FONTS).map(ensureFont)).then(refresh);document.fonts.ready.then(refresh);
 window.__bastidor={_midiOk:()=>{midiState='ok';drawMidiSheet();},prof:()=>PROF,S,applyScene,selectLayer,toggleFx,refresh,onMidi:d=>onMidi({data:d}),moveLayer,deleteLayer,boost:()=>BOOST,aud:()=>({mode:AUD.mode,err:AUD.err,label:AUD.label,lvl:{...LIV}})};
