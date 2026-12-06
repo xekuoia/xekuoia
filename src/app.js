@@ -213,7 +213,7 @@ function blankScene(){freeAll();S.scene='';S.layers=[];S.master=newMaster();S.se
   toast('Lienzo vacío. Sumá capas con + Capa o soltá archivos en el monitor.');}
 const REC={on:false,full:false,dest:null,q:'Normal',audio:true};
 const baseRes=()=>(OUT||document.fullscreenElement||REC.full)?1:PREVIEW;
-function afterStructural(){resizeRec();syncTop();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();setRes(baseRes());resetAllFB();refresh();persist();}
+function afterStructural(){auxSweep();resizeRec();syncTop();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();setRes(baseRes());resetAllFB();refresh();persist();}
 let saveT;
 const serial=()=>({gfonts:S.gfonts.slice(),fmt:S.fmt,dur:S.dur,bpm:S.bpm,scene:S.scene,layers:S.layers.map(l=>({id:l.id,type:l.type,vis:l.vis,name:l.name,p:l.p,fx:l.fx})),master:{fx:S.master.fx}});
 function persist(){markDirty();markState();}
@@ -243,7 +243,7 @@ function hydrate(d,keepClips){
   for(const l of S.layers){const n=parseInt(String(l.id).slice(1));if(n>=lidN)lidN=n+1;}
   S.master={...newMaster(),fx:fixFx(d.master?.fx)};
   for(const L of S.layers){const g=oldG.get(L.id);if(g){L._g=g;oldG.delete(L.id);}}
-  if(mg)S.master._g=mg;for(const g of oldG.values())freeG(g);
+  if(mg)S.master._g=mg;for(const g of oldG.values())freeG(g);if(typeof auxSweep==='function')auxSweep();
 }
 function load(){try{const d=JSON.parse(localStorage.getItem('bastidor-v4')||'null');if(!d||!Array.isArray(d.layers))return false;hydrate(d,!!readBin());PROJ.name=d.projName||PROJ.name;
   S.selL=layerById(d.selL)?d.selL:'master';S.tab=d.tab||'tiempo';S.selU=d.selU||'grano';const L=selLayer();if(S.tab==='fuente'&&L.type==='master')S.tab='tiempo';
@@ -546,6 +546,8 @@ function tinted(it,color){if(it.kind==='video')return it.el;const key=it.id+colo
 /* ================= WebGL ================= */
 const out=$('#out');
 const gl=out.getContext('webgl2',{preserveDrawingBuffer:true,alpha:false,antialias:false,premultipliedAlpha:false});
+/* if the graphics card resets, say so instead of looking frozen */
+out.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>toast(OUT?'La placa de video se reinició. Recargá esta ventana.':'La placa de video se reinició y la imagen se detuvo. Guardá el proyecto y recargá la página.'),0);});
 const VS=`#version 300 es
 in vec2 p; out vec2 uv; void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const LIB=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -805,7 +807,7 @@ function deleteLayer(id){const i=S.layers.findIndex(l=>l.id===id);if(i<0)return;
   if(S.selL===id){const nx=S.layers[Math.min(i,S.layers.length-1)];S.selL=nx?nx.id:'master';if(!nx||S.tab==='fuente'){S.tab=nx?'fuente':'tiempo';S.selU=nx?nx.type:'grano';}}
   syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();
   toast(`Capa eliminada: ${L.name}.`,{label:'Deshacer',fn:()=>{S.layers.splice(i,0,L);S.selL=L.id;syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();}});
-  setTimeout(()=>{if(!S.layers.includes(L))freeInst(L);},6000);}
+  setTimeout(()=>{if(!S.layers.includes(L)){freeInst(L);auxSweep();}},6000);}
 function moveLayer(id,to){const i=S.layers.findIndex(l=>l.id===id);if(i<0)return;to=clamp(to,0,S.layers.length-1);if(to===i)return;const [L]=S.layers.splice(i,1);S.layers.splice(to,0,L);buildLayers();custom();refresh();}
 const llist=$('#llist');let ldrag=null;
 if(!OUT){
@@ -1441,7 +1443,7 @@ function applyKeys(release){
   CHORDB=n>=2?Math.min(2,KEYS.chord*(n-1)*(.5+.5*vel)):0;BOOST_T=Math.max(CHORDB,WHEEL*1.6);
   syncVideos();buildLayers();persist();if(!S.playing){render(S.t);}kickBoost();}
 function stepBoost(){const d=BOOST_T-BOOST;BOOST+=d*(d>0?.45:.07);if(Math.abs(d)<.002)BOOST=BOOST_T;post({type:'boost',v:BOOST});}
-function kickBoost(){if(S.playing)return;cancelAnimationFrame(boostRaf);const step=()=>{stepBoost();render(S.t);if(BOOST!==BOOST_T)boostRaf=requestAnimationFrame(step);};boostRaf=requestAnimationFrame(step);}
+function kickBoost(){if(S.playing)return;cancelAnimationFrame(boostRaf);const step=()=>{stepBoost();if(!(AUD.mode==='live'&&AUD.an))render(S.t);if(BOOST!==BOOST_T)boostRaf=requestAnimationFrame(step);};boostRaf=requestAnimationFrame(step);}
 if(!OUT){
   document.addEventListener('keydown',e=>{if(!KEYS.on||e.repeat||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;const m=/^Digit([1-9])$/.exec(e.code);if(!m)return;e.preventDefault();keyDown('k'+m[1],+m[1]-1,100);});
   document.addEventListener('keyup',e=>{const m=/^Digit([1-9])$/.exec(e.code);if(m)keyUp('k'+m[1]);});
@@ -1468,7 +1470,8 @@ function sceneData(){return {xf:SCN.xf,slots:SCN.slots.map(s=>s?{state:s.state,t
 function loadScenes(d,xf){clearScenes();if(!d||typeof d!=='object')return;if(Object.hasOwn(XFOPTS,d.xf))SCN.xf=d.xf;else if(Object.hasOwn(XFOPTS,xf))SCN.xf=xf;
   const sl=Array.isArray(d.slots)?d.slots.slice(0,8):[];sl.forEach((s,i)=>{if(s&&typeof s==='object'&&s.state&&typeof s.state==='object'&&Array.isArray(s.state.layers))
     SCN.slots[i]={state:{layers:s.state.layers.slice(0,64),master:s.state.master&&typeof s.state.master==='object'?s.state.master:{}},thumb:typeof s.thumb==='string'&&THUMBRE.test(s.thumb)?s.thumb:''};});drawScenes();}
-function xfKick(){if(S.playing||OUT||(AUD.mode==='live'&&AUD.an))return;const step=()=>{render(S.t);if(XF.on)requestAnimationFrame(step);};requestAnimationFrame(step);}
+let xfRaf=0;
+function xfKick(){if(S.playing||OUT||(AUD.mode==='live'&&AUD.an)||xfRaf)return;const step=()=>{xfRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an))return;render(S.t);if(XF.on)xfRaf=requestAnimationFrame(step);};xfRaf=requestAnimationFrame(step);}
 function recallScene(i,o={}){if(OUT)return;const s=SCN.slots[i];if(!s){if(!o.fromCtl)saveScene(i);else toast(`La escena ${i+1} está vacía.`);return;}
   const sec=(XFOPTS[SCN.xf]||0)*60/S.bpm;if(sec>0)xfCapture(sec);
   const keepT=S.t;KEYSAVE=null;HELD.clear();
@@ -2236,6 +2239,7 @@ function auxShow(c,pr,uni,tex){const A=AUX;if(A.cv.width!==comp.width||A.cv.heig
   A.g.clearColor(0,0,0,0);A.g.bindFramebuffer(A.g.FRAMEBUFFER,null);A.g.clear(A.g.COLOR_BUFFER_BIT);auxRun(pr,null,uni,tex);
   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(A.cv,0,0);c.restore();}
 const AUXST=new Map();
+function auxSweep(){for(const [id,st] of AUXST)if(!S.layers.some(l=>l.id===id)){for(const k in st)if(st[k]&&(st[k].tex||st[k].r))auxFree(st[k]);AUXST.delete(id);}}
 function auxState(L,w,h,make){let st=AUXST.get(L.id);if(st&&(st.w!==w||st.h!==h)){for(const k in st)if(st[k]&&st[k].tex||st[k]&&st[k].r)auxFree(st[k]);st=null;}if(!st){st={w,h,...make()};AUXST.set(L.id,st);}return st;}
 const noAux=c=>{if(!noAux.said&&!OUT){noAux.said=1;toast('Este navegador no puede calcular la tinta ni el crecimiento. Usá Chrome o Edge en la compu.');}};
 
@@ -2349,7 +2353,7 @@ if(!OUT){const cv=$('#out');let fd=null;
 const liveLayer=L=>L.vis&&(L.type==='fluido'||L.type==='crece');
 let vivoRaf=0;
 function liveKick(){if(OUT||vivoRaf)return;vivoRaf=requestAnimationFrame(liveStep);}
-function liveStep(){vivoRaf=0;if(S.playing||$('#veil')?.classList.contains('open'))return;const any=S.layers.some(liveLayer);
+function liveStep(){vivoRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an)||$('#veil')?.classList.contains('open'))return;const any=S.layers.some(liveLayer);
   if(!any)return;render(S.t);vivoRaf=requestAnimationFrame(liveStep);}
 if(!OUT){setInterval(()=>{if(!S.playing&&S.layers.some(liveLayer))liveKick();},500);}
 
@@ -2912,6 +2916,8 @@ const DICT={
 'No se guardó. Podés volver a intentarlo.':'Not saved. You can try again.','Ya hay un aviso abierto; esperá un momento.':'A prompt is already open; wait a moment.',
 'No se pudo guardar en esta vista. Abrí el artefacto en claude.ai desde la compu.':'Couldn’t save in this view. Open the artifact on claude.ai from a computer.',
 'Esta vista no permite guardar archivos. Abrí el artefacto en claude.ai desde el navegador de la compu.':'This view can’t save files. Open the artifact on claude.ai in a computer browser.','No se pudo capturar el cuadro.':'Couldn’t capture the frame.',
+'La placa de video se reinició. Recargá esta ventana.':'The graphics card restarted. Reload this window.',
+'La placa de video se reinició y la imagen se detuvo. Guardá el proyecto y recargá la página.':'The graphics card restarted and the picture stopped. Save the project and reload the page.',
 'Esta vista no permite pantalla completa. Abrí el artefacto en su propia pestaña.':'This view doesn’t allow full screen. Open the artifact in its own tab.','Este navegador no tiene WebGL 2: los efectos no van a funcionar.':'This browser has no WebGL 2: effects won’t work.',
 'Grabando: girá perillas y quedan en el loop.':'Recording: turn knobs and they stay in the loop.','Grabación lista: dale play y girá perillas.':'Recording armed: press play and turn knobs.','Deshacer':'Undo',
 'Ese archivo no se puede usar. Probá con imagen, video o audio.':'That file can’t be used. Try an image, video or audio.','No se pudo leer ese audio. Probá con MP3 o WAV.':'Couldn’t read that audio. Try MP3 or WAV.',
