@@ -2789,7 +2789,7 @@ const LOAD={ema:16.7,slow:0,last:0,shown:0,out:null};
 function vivoApply(){setRes(baseRes());resetAllFB();refresh();}
 function drawVivo(){const b=$('#vivoQ');if(!b)return;for(const x of b.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',String(x.dataset.q===VIVO.q));}
 function drawLoad(){const el=$('#loadLbl');if(!el||OUT)return;const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.ema:0,e=Math.max(LOAD.ema,o);
-  const lvl=e<24?'':e<40?'mid':'hi';el.className='load '+lvl;el.hidden=false;el.innerHTML=`<b></b>${lvl==='hi'?'Carga alta':lvl==='mid'?'Carga media':'Carga baja'}`;}
+  const lvl=e<24?'':e<40?'mid':'hi';el.className='lp '+lvl;el.hidden=false;el.innerHTML=`<b></b>${lvl==='hi'?'Carga alta':lvl==='mid'?'Carga media':'Carga baja'}`;}
 function loadLoop(now){if(LOAD.last&&document.visibilityState==='visible'){const d=now-LOAD.last;
     if(d<2000){LOAD.ema+=(Math.min(d,250)-LOAD.ema)*.05;const live=OUT||document.fullscreenElement;
       if(live&&VIVO.q==='auto'&&VIVO.auto>.5&&LOAD.ema>42&&!REC.on&&!SIMFIX){LOAD.slow+=Math.min(d,250);if(LOAD.slow>3000){VIVO.auto=VIVO.auto>.75?.75:.5;LOAD.slow=0;LOAD.ema=20;vivoApply();

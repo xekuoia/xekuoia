@@ -62,10 +62,11 @@ button.music{font:inherit;color:inherit;cursor:pointer}
 
 #projBtn.dirty::after{content:"";width:7px;height:7px;border-radius:50%;background:#ffb547;margin-left:2px;flex:none}
 .acts.uns{flex-wrap:wrap}
-.hud .load{display:flex;align-items:center;gap:6px}
-.hud .load b{width:7px;height:7px;border-radius:50%;background:var(--volt)}
-.hud .load.mid b{background:#ffb020}
-.hud .load.hi b{background:var(--rec)}
+.hud .lp{display:flex;align-items:center;gap:5px;margin:0 6px 0 auto;font-size:10.5px;line-height:1;padding:4px 9px;border-radius:999px;color:rgba(255,255,255,.7)}
+.hud .lp[hidden]{display:none}
+.hud .lp b{width:6px;height:6px;border-radius:50%;background:var(--volt);flex:none}
+.hud .lp.mid b{background:#ffb020}
+.hud .lp.hi b{background:var(--rec)}
 .vq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
 .vq .seg button{height:26px;padding:0 10px}
 #unsaved .dlg{width:min(600px,calc(100vw - 32px))}
