@@ -187,3 +187,34 @@ body[data-mode=out] .drawer,body[data-mode=out] .mtabs,body[data-mode=out] .menu
   .transport #vidBtn{font-size:0;gap:0;width:40px;padding:0;justify-content:center}.transport #vidBtn .led{width:10px;height:10px}
   body[data-layout=side] .app{grid-template-columns:minmax(0,1fr) var(--panelW,360px)}
 }
+
+/* ===== look mate (v3): superficies planas, sin brillos ni degradados =====
+   Pedido de Gio: más opaco, como las vistas previas. Superficies sólidas,
+   borde de 1 px, color solo en el valor activo. */
+body{background:var(--bg)}
+.glass{background:var(--surface);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand i{box-shadow:none}
+.pillsel,.num,.seg,.btn,.presets button,.clip,.music{background-color:var(--surface2);border-color:var(--line)}
+.btn[aria-pressed=true]{border-color:rgba(255,69,58,.55);box-shadow:none}
+.btn[aria-pressed=true] .rd,.tile.on .tpow i,.cats button i,.meter i,.bar i,.disc i{box-shadow:none}
+@media (hover:hover) and (pointer:fine){.btn:hover,.ib:hover{background:#2A2932}}
+.play{box-shadow:none}
+.scrub::-webkit-slider-thumb{box-shadow:none}
+.clip.on{box-shadow:0 0 0 2px var(--ink)}
+.cats button[aria-pressed=true]{background:var(--surface2);border-color:var(--line)}
+.tile{background:var(--surface2);border-color:var(--line);box-shadow:none}
+.tile.on{background:var(--surface2);border-color:color-mix(in srgb,var(--hue) 55%,var(--line))}
+.tile.sel{box-shadow:0 0 0 1.5px var(--ink)}
+.ico{background:var(--surface2);border-color:var(--line)}
+.switch[aria-checked=true]{box-shadow:none}
+.switch i{box-shadow:none}
+.sw i{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line)}
+.knob .val,.knob .live{filter:none}
+.disc{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.lrow.sel{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+.pop,.dlg{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--line)}
+.hud span{background:rgba(14,13,18,.85);backdrop-filter:none;-webkit-backdrop-filter:none}
+.lic{background:var(--surface2);border-color:var(--line)}
+.opts button[aria-pressed=true]{background:transparent;border-color:var(--hue)}
+.clips button[aria-pressed=true]{box-shadow:0 0 0 2px var(--hue)}
+.seg button[aria-pressed=true]{background:var(--ink)}
