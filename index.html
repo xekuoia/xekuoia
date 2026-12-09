@@ -193,6 +193,10 @@ footer{margin-top:clamp(88px,11vw,150px);padding-bottom:40px;border-top:1px soli
   .rbtn{bottom:auto;top:88px}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.mob{margin:auto;border:1px solid var(--line);background:var(--surface);color:var(--paper);border-radius:var(--r);padding:24px;max-width:min(400px,calc(100vw - 32px));font-family:var(--f)}
+.mob::backdrop{background:rgba(14,13,18,.72)}
+.mob h2{font-size:22px;line-height:1.2;margin:0 0 10px}.mob p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 20px}
+.mob .row{display:flex;flex-wrap:wrap;gap:10px}.mob .btn{padding:12px 20px;font-size:15px;font-family:inherit;color:var(--paper);cursor:pointer}.mob .btn.accent{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -380,6 +384,26 @@ function setLang(l){LG=l;const D=l==='en'?EN:ES;document.documentElement.lang=l;
 syncBtn();
 document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang);});
 let start='es';try{start=localStorage.getItem('xekuoia-site-lang')||(/^es/i.test(navigator.language||'')?'es':'en');}catch(e){}if(start==='en')setLang('en');
+</script>
+<dialog class="mob" id="mob" aria-labelledby="mobT">
+  <h2 id="mobT"></h2><p id="mobP"></p>
+  <div class="row"><button class="btn accent" type="button" id="mobCopy"></button><button class="btn" type="button" id="mobOk"></button></div>
+</dialog>
+<script>
+/* phones: xekuoia is a desktop app for now. The app sends phones here with ?movil=1; links to the app open this notice instead */
+(()=>{const dlg=document.getElementById('mob');if(!dlg||!dlg.showModal)return;
+const T={es:{t:'xekuoia es, por ahora, una app de escritorio',p:'Necesita una computadora con Chrome o Edge: la pantalla del celular queda chica y no tiene MIDI. Mientras tanto, recorré el sitio y guardate el enlace para abrirlo en la compu.',c:'Copiar enlace',d:'¡Copiado!',o:'Entendido'},
+ en:{t:'For now, xekuoia is a desktop app',p:'It needs a computer with Chrome or Edge: a phone screen is too small and has no MIDI. Meanwhile, look around the site and save the link to open it on your computer.',c:'Copy link',d:'Copied!',o:'Got it'}};
+const phone=/iPhone|iPod|Android.+Mobile|Mobi/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+const L=()=>T[document.documentElement.lang==='en'?'en':'es'];
+function show(){const D=L();mobT.textContent=D.t;mobP.textContent=D.p;mobCopy.textContent=D.c;mobOk.textContent=D.o;if(!dlg.open)dlg.showModal();mobOk.focus();}
+mobOk.addEventListener('click',()=>dlg.close());
+mobCopy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://xekuoia.com/app/');mobCopy.textContent=L().d;}catch(e){}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+const q=new URLSearchParams(location.search);
+if(q.has('movil')){q.delete('movil');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);show();}
+if(phone)document.addEventListener('click',e=>{const a=e.target.closest('a[href^="app/"]');if(!a||a.hasAttribute('download'))return;e.preventDefault();show();});
+})();
 </script>
 </body>
 </html>
