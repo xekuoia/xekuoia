@@ -809,6 +809,20 @@ body[data-mode=out] .fxbar{display:none}
 @media (min-width:921px) and (max-width:1140px){.fxl{width:250px}.fxbar .cats button{font-size:12px;padding:0 6px;gap:5px}}
 body.llset .llist{height:var(--llH);max-height:none}
 @media (max-width:920px){body.llset .llist{max-height:none;height:auto}}
+/* pads: llenan el alto disponible (sin cortar el borde) y muestran el ícono del efecto */
+.fxbar .browser{padding:3px;margin:-3px}
+.fxbar .tiles{height:100%;grid-auto-rows:100%}
+.fxbar .tile{height:auto;box-sizing:border-box}
+.fxbar .tsel{gap:5px}
+.fxbar .tsel svg{display:block;width:20px;height:20px;color:var(--mute)}
+.fxbar .tile.on .tsel svg{color:var(--hue);filter:none}
+.fxbar .tsel span{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;max-width:100%;display:block}
+.fxbar .tsel svg{position:absolute;left:50%;top:7px;width:18px;height:18px;transform:translateX(-50%)}
+.fxbar .tsel span{-webkit-line-clamp:2;white-space:normal;display:-webkit-box;line-height:1.15}
+.fxbar .tsel{padding:0 6px 7px}
+.fxbar .tsel span{font-size:11px;letter-spacing:-.01em;overflow-wrap:anywhere}
+@media (min-width:921px) and (max-width:1440px){.fxl{width:262px}.fxbar .cats button{padding:0 6px;gap:5px}.fxbar .tiles{gap:6px}}
+.fxbar .tsel span{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
 </style>
 </head>
 <body data-layout="side">
