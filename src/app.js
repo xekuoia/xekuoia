@@ -793,7 +793,7 @@ function layerRow(L){
    <button class="lname"><span class="lic">${IC[L.type]}</span><span class="lt"><b>${esc(L.name)}</b><small>${esc(sub)}</small></span>${keyBadge(L)}</button>
    <button class="ib lx" aria-label="Eliminar ${esc(L.name)}">${IC.x}</button></li>`;
 }
-const keyLayers=()=>[...S.layers].reverse().filter(l=>l.type!=='fondo');
+const keyLayers=()=>[...S.layers].reverse();
 function keyBadge(L){if(!KEYS.on)return '';const i=keyLayers().indexOf(L);if(i<0||i>11)return '';return `<span class="keys" title="Tecla para mostrar solo esta capa">${i<9?`<kbd>${i+1}</kbd>`:''}<kbd>${KEYLBL[i]}</kbd></span>`;}
 function buildLayers(){if(OUT)return;$('#llist').innerHTML=layerRow(S.master)+[...S.layers].reverse().map(layerRow).join('');updateDrawMode();}
 const addRow=$('#addRow');
