@@ -2355,9 +2355,9 @@ const lastCC={};
 function knobAt(i,norm){const kn=[...document.querySelectorAll('#insp .kn')][i];if(!kn)return;const c=ctrl(kn.dataset.u,kn.dataset.k);
   setParam(kn.dataset.l,kn.dataset.u,kn.dataset.k,c[3]+clamp(norm)*(c[4]-c[3]),kn);clearTimeout(kn._m);kn._m=setTimeout(()=>knobLabel(kn,false),450);}
 const isPad=(ch,n)=>PROF.pads?PROF.pads.includes(ch+':'+n):ch===9;
-/* without setup, pads follow the Launchkey Mini drum layout (channel 10): the bottom row, left to right, is pads 1 to 8
-   (notes 36-39 and 44-47) and the top row is 9 to 16 (40-43 and 48-51) */
-const LKPADS=[36,37,38,39,44,45,46,47,40,41,42,43,48,49,50,51];
+/* without setup, pads follow the Launchkey Mini drum layout (channel 10): the top row, left to right, is pads 1 to 8
+   (notes 40-43 and 48-51) and the bottom row is 9 to 16 (36-39 and 44-47) */
+const LKPADS=[40,41,42,43,48,49,50,51,36,37,38,39,44,45,46,47];
 const padIndex=(ch,n)=>PROF.pads?PROF.pads.indexOf(ch+':'+n):LKPADS.includes(n)?LKPADS.indexOf(n):(((n-36)%16)+16)%16;
 /* pads toggle the effects of the open family, in the order of its tiles. With the source, Active or Automation tab open
    they use the last family that was open, so a pad never jumps to effects you can't see */
