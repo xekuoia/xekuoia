@@ -2327,7 +2327,7 @@ function bindWiz(){
   $('#wizDone')&&($('#wizDone').onclick=()=>finishWiz(false));}
 function finishWiz(noPads){
   if(noPads)WIZ.pads=[];const hasK=WIZ.knobs.length>0,hasP=WIZ.pads.length>0;
-  PROF={configured:true,knobs:WIZ.knobs,pads:WIZ.pads,wheel:WIZ.wheel,roles:{knobs:'perillas',pads:hasK?'efectos':'fuerza',keys:(!hasK&&!hasP&&!WIZ.wheel)?'fuerza':'capas',wheel:hasK?'intensidad':'perillas'}};
+  PROF={configured:true,knobs:WIZ.knobs,pads:WIZ.pads,wheel:WIZ.wheel,roles:{knobs:'perillas',pads:hasP?'efectos':'fuerza',keys:(!hasK&&!hasP&&!WIZ.wheel)?'fuerza':'capas',wheel:hasK?'intensidad':'perillas'}};
   WIZ=null;saveMidi();drawMidiSheet();toast('Controlador configurado. Podés cambiar qué hace cada parte abajo.');}
 function wizInput(type,ch,d1,d2){
   if(WIZ.step==='knobs'){if(type===0xE0||(type===0xB0&&d1===1)){WIZ.wheel=true;drawMidiSheet();return;}
