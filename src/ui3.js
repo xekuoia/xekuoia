@@ -131,5 +131,37 @@ PHONE.addEventListener('change',layoutPhone);layoutPhone();
 // when the phone sheet for scenes or media closes by dragging, go back to the tab that was open
 new MutationObserver(()=>{if(PHONE.matches&&!drawer.classList.contains('open')&&(MT==='escenas'||MT==='media')){MT=LASTMT;mtSync();}}).observe(drawer,{attributes:true,attributeFilter:['class']});
 
+/* ---------- effects bar under the monitor (desktop): tabs as a numbered text list (pads 1-8), effects as pads 9-16 ---------- */
+const fxL=$('#fxL'),fxR=$('#fxR'),catsEl=$('#cats'),brEl=$('#browser'),FXHOME=new Map();
+function layoutFx(){const ph=PHONE.matches;
+  if(!ph){for(const [el,box] of [[catsEl,fxL],[brEl,fxR]]){if(box.contains(el))continue;const mark=document.createComment('fxhome');el.before(mark);FXHOME.set(el,mark);box.append(el);}}
+  else{for(const [el,mark] of FXHOME)mark.replaceWith(el);FXHOME.clear();}
+  fxSync();}
+let fxBusy=false;
+function fxSync(){if(fxBusy)return;fxBusy=true;try{
+  const L=selLayer(),t=S.tab,tl=brEl.querySelector('.tiles');
+  if(tl){const ph=[...tl.querySelectorAll('.ph')],need=Math.max(0,8-(tl.children.length-ph.length));if(ph.length!==need){ph.forEach(x=>x.remove());for(let i=0;i<need;i++){const d=document.createElement('div');d.className='tile ph';d.setAttribute('aria-hidden','true');tl.append(d);}}}
+  if(!PHONE.matches&&t==='fuente'&&!brEl.querySelector('.fxsrc')){const p=document.createElement('p');p.className='empty fxsrc';p.textContent='Las opciones de esta capa están a la derecha. Con los pads 1 a 8 elegís una familia.';brEl.append(p);}
+  const name=t==='fuente'?U[L.type].name:t==='activos'?'Activos':t==='auto'?'Automatización':(CATS.find(c=>c[0]===t)||[,''])[1];
+  $('#fxTitle').textContent=name;
+  $('#fxHint').textContent=t==='fuente'||t==='auto'?'Pads 1 a 8: familias':'Pads 9 a 16: efectos';
+}finally{fxBusy=false;}}
+new MutationObserver(()=>fxSync()).observe(brEl,{childList:true});new MutationObserver(()=>fxSync()).observe(catsEl,{childList:true});
+PHONE.addEventListener('change',layoutFx);layoutFx();
+Object.assign(DICT,{'Las opciones de esta capa están a la derecha. Con los pads 1 a 8 elegís una familia.':'This layer’s options are on the right. Pads 1 to 8 pick a family.','Pads 1 a 8: familias':'Pads 1 to 8: families','Pads 9 a 16: efectos':'Pads 9 to 16: effects','Efectos y pads':'Effects and pads','Arrastrá para cambiar el alto de Capas':'Drag to change the height of Layers'});
+
+/* ---------- layers list: drag its bottom edge to change its height (double click resets, arrows step) ---------- */
+const llist=$('#llist'),LLDEF=300,llKey='xekuoia-llh';
+const lgrip=document.createElement('div');lgrip.className='llgrip';lgrip.tabIndex=0;lgrip.setAttribute('role','separator');lgrip.setAttribute('aria-orientation','horizontal');
+lgrip.setAttribute('aria-label','Arrastrá para cambiar el alto de Capas');lgrip.title='Arrastrá para cambiar el alto. Doble clic vuelve al original.';lgrip.innerHTML='<i></i>';llist.after(lgrip);
+function setLL(h,save){h=Math.round(Math.max(96,Math.min(window.innerHeight-260,h)));document.body.style.setProperty('--llH',h+'px');document.body.classList.add('llset');lgrip.setAttribute('aria-valuenow',h);
+  if(save)try{localStorage.setItem(llKey,h);}catch(e){}}
+try{const v=+localStorage.getItem(llKey);if(v)setLL(v);}catch(e){}
+lgrip.addEventListener('pointerdown',e=>{if(PHONE.matches)return;e.preventDefault();lgrip.setPointerCapture(e.pointerId);const y0=e.clientY,h0=llist.getBoundingClientRect().height;lgrip.classList.add('drag');
+  const mv=ev=>setLL(h0+ev.clientY-y0),up=()=>{lgrip.classList.remove('drag');lgrip.removeEventListener('pointermove',mv);setLL(llist.getBoundingClientRect().height,true);};
+  lgrip.addEventListener('pointermove',mv);lgrip.addEventListener('pointerup',up,{once:true});lgrip.addEventListener('pointercancel',up,{once:true});});
+lgrip.addEventListener('dblclick',()=>{document.body.style.removeProperty('--llH');document.body.classList.remove('llset');try{localStorage.removeItem(llKey);}catch(e){}});
+lgrip.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();e.stopPropagation();setLL(llist.getBoundingClientRect().height+(e.key==='ArrowDown'?24:-24),true);});
+
 drSync();if(LANG==='en')walkTr(document.body);
 })();}

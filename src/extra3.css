@@ -218,3 +218,46 @@ body{background:var(--bg)}
 .opts button[aria-pressed=true]{background:transparent;border-color:var(--hue)}
 .clips button[aria-pressed=true]{box-shadow:0 0 0 2px var(--hue)}
 .seg button[aria-pressed=true]{background:var(--ink)}
+
+/* ===== barra de efectos bajo el monitor (opción 3): pestañas en lista numerada = pads 1-8, efectos = pads 9-16 ===== */
+.stage{grid-template-rows:minmax(0,1fr) auto auto}
+.fxbar{display:flex;gap:12px;height:122px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);background:var(--surface);border-radius:20px;min-width:0}
+.fxl{flex:none;width:296px;border-right:1px solid var(--line);padding-right:12px;display:flex;align-items:center}
+.fxbar .cats{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,25px);grid-auto-flow:column;gap:2px 6px;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static;overflow:visible;counter-reset:tab;width:100%}
+.fxbar .cats button{height:25px;min-width:0;padding:0 8px;border-radius:8px;font-size:12.5px;font-weight:500;gap:7px;justify-content:flex-start;white-space:nowrap;overflow:hidden}
+.fxbar .cats button::before{counter-increment:tab;content:counter(tab);font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);min-width:9px}
+.fxbar .cats button .tk{display:none}
+.fxbar .cats button i{width:6px;height:6px;flex:none}
+.fxbar .cats button[aria-pressed=true]{background:var(--surface2);border-color:var(--hue,var(--line));color:var(--ink)}
+.fxr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fxhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.fxhd b{color:var(--ink);font-weight:600;font-size:12.5px}
+.fxhd small{font-size:11px;color:var(--mute)}
+.fxbar .browser{flex:1;min-height:0;padding:0;border:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fxbar .tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;counter-reset:pad 8}
+.fxbar .tile{aspect-ratio:auto;height:72px;border-radius:10px;counter-increment:pad;background:var(--surface2);border:1px solid var(--line)}
+.fxbar .tile::before{content:counter(pad);position:absolute;left:8px;top:7px;font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);pointer-events:none;z-index:1}
+.fxbar .tile.on{background:color-mix(in srgb,var(--hue) 16%,var(--surface));border-color:var(--hue)}
+.fxbar .tile.sel{box-shadow:0 0 0 2px var(--ink)}
+.fxbar .tile.ph{border-style:dashed;background:transparent}
+.fxbar .tile.ph::before{color:#3A3846}
+.fxbar .tsel{border-radius:10px;align-items:flex-start;justify-content:flex-end;padding:0 8px 8px;gap:0}
+.fxbar .tsel svg{display:none}
+.fxbar .tsel span{text-align:left;padding:0;font-size:11.5px;font-weight:500;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fxbar .tile.on .tsel span{color:var(--ink)}
+.fxbar .tpow{top:1px;right:1px;width:28px;height:28px}
+.fxbar .empty{margin:0;font-size:12px;color:var(--ink2);align-self:center}
+.fxbar .autos,.fxbar .alist{margin:0}
+@keyframes padhit{from{background:color-mix(in srgb,var(--hue,#F4F1EC) 55%,var(--surface2))}}
+.tile.hit,.cats button.hit{animation:padhit .35s ease-out}
+/* capas con alto arrastrable */
+.llist{max-height:var(--llH,300px);align-content:start}
+.llgrip{height:14px;flex:none;display:flex;align-items:center;justify-content:center;cursor:row-resize;margin:2px 0 -6px;touch-action:none;border-radius:7px}
+.llgrip i{width:40px;height:4px;border-radius:2px;background:#3A3846;transition:background-color .15s}
+.llgrip.drag i,.llgrip:focus-visible i{background:var(--ink2)}
+@media (hover:hover) and (pointer:fine){.llgrip:hover i{background:var(--ink2)}}
+body[data-mode=out] .fxbar{display:none}
+@media (max-width:920px){.fxbar,.llgrip{display:none}.llist,body.llset .llist{max-height:none;height:auto}}
+@media (min-width:921px) and (max-width:1140px){.fxl{width:250px}.fxbar .cats button{font-size:12px;padding:0 6px;gap:5px}}
+body.llset .llist{height:var(--llH);max-height:none}
+@media (max-width:920px){body.llset .llist{max-height:none;height:auto}}

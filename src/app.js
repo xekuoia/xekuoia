@@ -1289,7 +1289,7 @@ const PROF_DEF=()=>({configured:false,knobs:[21,22,23,24,25,26,27,28],pads:null,
 let PROF=PROF_DEF();try{const pr=JSON.parse(localStorage.getItem('bastidor-prof')||'null');if(pr&&Array.isArray(pr.knobs))PROF={...PROF_DEF(),...pr,roles:{...PROF_DEF().roles,...(pr.roles||{})}};}catch(e){}
 const saveMidi=()=>{try{localStorage.setItem('bastidor-midi',JSON.stringify(MIDIMAP));localStorage.setItem('bastidor-prof',JSON.stringify(PROF));}catch(e){}};
 const ROLES={knobs:['Perillas y faders',[['perillas','Mueven las perillas en pantalla'],['nada','Nada']]],
-  pads:['Pads',[['efectos','Prenden y apagan los efectos de la familia abierta'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
+  pads:['Pads',[['efectos','1 a 8 eligen la familia, 9 a 16 prenden sus efectos'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
   keys:['Teclas',[['capas','Muestran capas y acordes'],['fuerza','Mueven perillas según la fuerza'],['nada','Nada']]],
   wheel:['Rueda de modulación y pitch bend',[['perillas','Mueven las perillas 1 y 2'],['intensidad','Intensifican los efectos'],['nada','Nada']]]};
 const SEEN=new Set();let WIZ=null,WHEEL=0;
@@ -1396,13 +1396,19 @@ const isPad=(ch,n)=>PROF.pads?PROF.pads.includes(ch+':'+n):ch===9;
    (notes 40-43 and 48-51) and the bottom row is 9 to 16 (36-39 and 44-47) */
 const LKPADS=[40,41,42,43,48,49,50,51,36,37,38,39,44,45,46,47];
 const padIndex=(ch,n)=>PROF.pads?PROF.pads.indexOf(ch+':'+n):LKPADS.includes(n)?LKPADS.indexOf(n):(((n-36)%16)+16)%16;
-/* pads toggle the effects of the open family, in the order of its tiles. With the source, Active or Automation tab open
-   they use the last family that was open, so a pad never jumps to effects you can't see */
-let PADFAM=CATS[0][0];
-function padFx(){if(CATS.some(c=>c[0]===S.tab))PADFAM=S.tab;return FXU.filter(u=>u.cat===PADFAM);}
+/* "efectos" role: pads 1-8 open the 8 tabs of the effects bar (layer source, the 5 families, Active, Automation), in the order
+   they are shown; pads 9-16 toggle the effects of the open tab, in the order of its pads on screen */
+function padTabFx(){const L=selLayer();return S.tab==='activos'?FXU.filter(u=>L.fx[u.id].on):CATS.some(c=>c[0]===S.tab)?FXU.filter(u=>u.cat===S.tab):null;}
+function padFlash(sel){const el=document.querySelector(sel);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
 function padOn(i,vel){const r=PROF.roles.pads,n=i+1;
-  if(r==='efectos'){const list=padFx(),u=list[i],fam=CATS.find(c=>c[0]===PADFAM)[1];if(!u)return `Pad ${n}: ${fam} tiene ${list.length} efectos`;const L=selLayer();toggleFx(S.selL,u.id);
-    if(CATS.some(c=>c[0]===S.tab)||(S.tab==='activos'&&L.fx[u.id].on)){S.selU=u.id;}buildCats();buildBrowser();buildInsp();return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
+  if(r==='efectos'){
+    if(i<8){const b=[...document.querySelectorAll('#cats [data-cat]')][i];if(!b)return padMiss(`Pad ${n}: no hay pestaña ${n}`);
+      b.click();padFlash(`#cats [data-cat="${b.dataset.cat}"]`);const name=b.dataset.cat==='fuente'?U[selLayer().type].name:b.dataset.cat==='activos'?'Activos':b.dataset.cat==='auto'?'Automatización':CATS.find(c=>c[0]===b.dataset.cat)[1];
+      return `Pad ${n}: abre ${name}`;}
+    const list=padTabFx(),j=i-8;if(!list)return padMiss(`Pad ${n}: elegí una familia con los pads 1 a 8`);
+    const u=list[j],tab=S.tab==='activos'?'Activos':CATS.find(c=>c[0]===S.tab)[1];if(!u)return `Pad ${n}: ${tab} tiene ${list.length} efectos`;
+    const L=selLayer();toggleFx(S.selL,u.id);if(S.tab!=='activos'||L.fx[u.id].on)S.selU=u.id;
+    buildCats();buildBrowser();buildInsp();padFlash(`#browser .tile[data-u="${u.id}"]`);return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
   if(r==='escenas'){if(i>=8)return padMiss(`Pad ${n}: hay 8 escenas, usá los pads 1 a 8.`);recallScene(i,{fromCtl:true});return `Pad ${n}: escena ${n}`;}
   if(r==='fuerza'){knobAt(i%8,vel/127);return `Pad ${n}: perilla ${i%8+1}`;}
   if(r==='capas'){if(!KEYS.on)return padMiss('Los pads muestran capas, pero las teclas están desactivadas en MIDI.');const nl=keyLayers().length;
@@ -2925,7 +2931,7 @@ const DICT={
 'MIDI habilitado. Conectá el controlador por USB.':'MIDI enabled. Plug your controller in via USB.','Configurar mi controlador':'Set up my controller','Aprender un control':'Learn a control','Terminar de aprender':'Stop learning',
 'Tu controlador':'Your controller','Preparado para Launchkey Mini. Cualquier otra perilla que muevas se suma sola.':'Ready for Launchkey Mini. Any other knob you move is added automatically.',
 'Sin perillas':'No knobs','sin pads':'no pads','1 perilla':'1 knob','1 pad':'1 pad',
-'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','Prenden y apagan los efectos de la familia abierta':'Toggle the effects of the open family','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
+'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','1 a 8 eligen la familia, 9 a 16 prenden sus efectos':'1 to 8 pick the family, 9 to 16 toggle its effects','Prenden y apagan los efectos de la familia abierta':'Toggle the effects of the open family','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
 'Mueven perillas según la fuerza':'Move knobs by velocity','Muestran capas y acordes':'Show layers and chords','Teclas':'Keys','Rueda de modulación y pitch bend':'Mod wheel and pitch bend','Mueven las perillas 1 y 2':'Move knobs 1 and 2','Intensifican los efectos':'Intensify the effects',
 'Las perillas siempre controlan las primeras perillas del efecto que tengas abierto. Si tu controlador no tiene perillas, poné pads o teclas en "según la fuerza": cuanto más fuerte tocás, más alto el valor.':'Knobs always control the first knobs of the effect you have open. If your controller has no knobs, set pads or keys to “by velocity”: the harder you hit, the higher the value.',
 'Las teclas muestran una sola capa':'Keys show a single layer','Do, Re, Mi… eligen la capa 1, 2, 3 de la lista (también las teclas 1 a 9 de la compu), sin contar el Fondo. Un acorde muestra varias capas juntas.':'C, D, E… pick layer 1, 2, 3 in the list (so do keys 1 to 9 on your computer), not counting the Background. A chord shows several layers together.',
@@ -3025,6 +3031,7 @@ const DICT={
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
 const PATS=[
+ [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
  [/^Nota (\d+) \(canal (\d+)\) → (.+)$/,m=>`Note ${m[1]} (channel ${m[2]}) → ${trCore(m[3])??m[3]}`],[/^CC (\d+) → (.+)$/,m=>`CC ${m[1]} → ${trCore(m[2])??m[2]}`],

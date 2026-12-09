@@ -766,6 +766,49 @@ body{background:var(--bg)}
 .opts button[aria-pressed=true]{background:transparent;border-color:var(--hue)}
 .clips button[aria-pressed=true]{box-shadow:0 0 0 2px var(--hue)}
 .seg button[aria-pressed=true]{background:var(--ink)}
+
+/* ===== barra de efectos bajo el monitor (opción 3): pestañas en lista numerada = pads 1-8, efectos = pads 9-16 ===== */
+.stage{grid-template-rows:minmax(0,1fr) auto auto}
+.fxbar{display:flex;gap:12px;height:122px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);background:var(--surface);border-radius:20px;min-width:0}
+.fxl{flex:none;width:296px;border-right:1px solid var(--line);padding-right:12px;display:flex;align-items:center}
+.fxbar .cats{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,25px);grid-auto-flow:column;gap:2px 6px;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static;overflow:visible;counter-reset:tab;width:100%}
+.fxbar .cats button{height:25px;min-width:0;padding:0 8px;border-radius:8px;font-size:12.5px;font-weight:500;gap:7px;justify-content:flex-start;white-space:nowrap;overflow:hidden}
+.fxbar .cats button::before{counter-increment:tab;content:counter(tab);font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);min-width:9px}
+.fxbar .cats button .tk{display:none}
+.fxbar .cats button i{width:6px;height:6px;flex:none}
+.fxbar .cats button[aria-pressed=true]{background:var(--surface2);border-color:var(--hue,var(--line));color:var(--ink)}
+.fxr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fxhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.fxhd b{color:var(--ink);font-weight:600;font-size:12.5px}
+.fxhd small{font-size:11px;color:var(--mute)}
+.fxbar .browser{flex:1;min-height:0;padding:0;border:0;max-height:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fxbar .tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;counter-reset:pad 8}
+.fxbar .tile{aspect-ratio:auto;height:72px;border-radius:10px;counter-increment:pad;background:var(--surface2);border:1px solid var(--line)}
+.fxbar .tile::before{content:counter(pad);position:absolute;left:8px;top:7px;font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);pointer-events:none;z-index:1}
+.fxbar .tile.on{background:color-mix(in srgb,var(--hue) 16%,var(--surface));border-color:var(--hue)}
+.fxbar .tile.sel{box-shadow:0 0 0 2px var(--ink)}
+.fxbar .tile.ph{border-style:dashed;background:transparent}
+.fxbar .tile.ph::before{color:#3A3846}
+.fxbar .tsel{border-radius:10px;align-items:flex-start;justify-content:flex-end;padding:0 8px 8px;gap:0}
+.fxbar .tsel svg{display:none}
+.fxbar .tsel span{text-align:left;padding:0;font-size:11.5px;font-weight:500;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fxbar .tile.on .tsel span{color:var(--ink)}
+.fxbar .tpow{top:1px;right:1px;width:28px;height:28px}
+.fxbar .empty{margin:0;font-size:12px;color:var(--ink2);align-self:center}
+.fxbar .autos,.fxbar .alist{margin:0}
+@keyframes padhit{from{background:color-mix(in srgb,var(--hue,#F4F1EC) 55%,var(--surface2))}}
+.tile.hit,.cats button.hit{animation:padhit .35s ease-out}
+/* capas con alto arrastrable */
+.llist{max-height:var(--llH,300px);align-content:start}
+.llgrip{height:14px;flex:none;display:flex;align-items:center;justify-content:center;cursor:row-resize;margin:2px 0 -6px;touch-action:none;border-radius:7px}
+.llgrip i{width:40px;height:4px;border-radius:2px;background:#3A3846;transition:background-color .15s}
+.llgrip.drag i,.llgrip:focus-visible i{background:var(--ink2)}
+@media (hover:hover) and (pointer:fine){.llgrip:hover i{background:var(--ink2)}}
+body[data-mode=out] .fxbar{display:none}
+@media (max-width:920px){.fxbar,.llgrip{display:none}.llist,body.llset .llist{max-height:none;height:auto}}
+@media (min-width:921px) and (max-width:1140px){.fxl{width:250px}.fxbar .cats button{font-size:12px;padding:0 6px;gap:5px}}
+body.llset .llist{height:var(--llH);max-height:none}
+@media (max-width:920px){body.llset .llist{max-height:none;height:auto}}
 </style>
 </head>
 <body data-layout="side">
@@ -820,6 +863,10 @@ body{background:var(--bg)}
       </div>
     </div>
     </div>
+    <section class="fxbar" id="fxbar" aria-label="Efectos y pads">
+      <div class="fxl" id="fxL"></div>
+      <div class="fxr" id="fxR"><div class="fxhd"><b id="fxTitle"></b><small id="fxHint">Pads 9 a 16</small></div></div>
+    </section>
     <div class="dock">
       <div class="transport glass">
         <button class="play" id="play" aria-label="Reproducir" data-learn="play"></button>
@@ -2252,7 +2299,7 @@ const PROF_DEF=()=>({configured:false,knobs:[21,22,23,24,25,26,27,28],pads:null,
 let PROF=PROF_DEF();try{const pr=JSON.parse(localStorage.getItem('bastidor-prof')||'null');if(pr&&Array.isArray(pr.knobs))PROF={...PROF_DEF(),...pr,roles:{...PROF_DEF().roles,...(pr.roles||{})}};}catch(e){}
 const saveMidi=()=>{try{localStorage.setItem('bastidor-midi',JSON.stringify(MIDIMAP));localStorage.setItem('bastidor-prof',JSON.stringify(PROF));}catch(e){}};
 const ROLES={knobs:['Perillas y faders',[['perillas','Mueven las perillas en pantalla'],['nada','Nada']]],
-  pads:['Pads',[['efectos','Prenden y apagan los efectos de la familia abierta'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
+  pads:['Pads',[['efectos','1 a 8 eligen la familia, 9 a 16 prenden sus efectos'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
   keys:['Teclas',[['capas','Muestran capas y acordes'],['fuerza','Mueven perillas según la fuerza'],['nada','Nada']]],
   wheel:['Rueda de modulación y pitch bend',[['perillas','Mueven las perillas 1 y 2'],['intensidad','Intensifican los efectos'],['nada','Nada']]]};
 const SEEN=new Set();let WIZ=null,WHEEL=0;
@@ -2359,13 +2406,19 @@ const isPad=(ch,n)=>PROF.pads?PROF.pads.includes(ch+':'+n):ch===9;
    (notes 40-43 and 48-51) and the bottom row is 9 to 16 (36-39 and 44-47) */
 const LKPADS=[40,41,42,43,48,49,50,51,36,37,38,39,44,45,46,47];
 const padIndex=(ch,n)=>PROF.pads?PROF.pads.indexOf(ch+':'+n):LKPADS.includes(n)?LKPADS.indexOf(n):(((n-36)%16)+16)%16;
-/* pads toggle the effects of the open family, in the order of its tiles. With the source, Active or Automation tab open
-   they use the last family that was open, so a pad never jumps to effects you can't see */
-let PADFAM=CATS[0][0];
-function padFx(){if(CATS.some(c=>c[0]===S.tab))PADFAM=S.tab;return FXU.filter(u=>u.cat===PADFAM);}
+/* "efectos" role: pads 1-8 open the 8 tabs of the effects bar (layer source, the 5 families, Active, Automation), in the order
+   they are shown; pads 9-16 toggle the effects of the open tab, in the order of its pads on screen */
+function padTabFx(){const L=selLayer();return S.tab==='activos'?FXU.filter(u=>L.fx[u.id].on):CATS.some(c=>c[0]===S.tab)?FXU.filter(u=>u.cat===S.tab):null;}
+function padFlash(sel){const el=document.querySelector(sel);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
 function padOn(i,vel){const r=PROF.roles.pads,n=i+1;
-  if(r==='efectos'){const list=padFx(),u=list[i],fam=CATS.find(c=>c[0]===PADFAM)[1];if(!u)return `Pad ${n}: ${fam} tiene ${list.length} efectos`;const L=selLayer();toggleFx(S.selL,u.id);
-    if(CATS.some(c=>c[0]===S.tab)||(S.tab==='activos'&&L.fx[u.id].on)){S.selU=u.id;}buildCats();buildBrowser();buildInsp();return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
+  if(r==='efectos'){
+    if(i<8){const b=[...document.querySelectorAll('#cats [data-cat]')][i];if(!b)return padMiss(`Pad ${n}: no hay pestaña ${n}`);
+      b.click();padFlash(`#cats [data-cat="${b.dataset.cat}"]`);const name=b.dataset.cat==='fuente'?U[selLayer().type].name:b.dataset.cat==='activos'?'Activos':b.dataset.cat==='auto'?'Automatización':CATS.find(c=>c[0]===b.dataset.cat)[1];
+      return `Pad ${n}: abre ${name}`;}
+    const list=padTabFx(),j=i-8;if(!list)return padMiss(`Pad ${n}: elegí una familia con los pads 1 a 8`);
+    const u=list[j],tab=S.tab==='activos'?'Activos':CATS.find(c=>c[0]===S.tab)[1];if(!u)return `Pad ${n}: ${tab} tiene ${list.length} efectos`;
+    const L=selLayer();toggleFx(S.selL,u.id);if(S.tab!=='activos'||L.fx[u.id].on)S.selU=u.id;
+    buildCats();buildBrowser();buildInsp();padFlash(`#browser .tile[data-u="${u.id}"]`);return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
   if(r==='escenas'){if(i>=8)return padMiss(`Pad ${n}: hay 8 escenas, usá los pads 1 a 8.`);recallScene(i,{fromCtl:true});return `Pad ${n}: escena ${n}`;}
   if(r==='fuerza'){knobAt(i%8,vel/127);return `Pad ${n}: perilla ${i%8+1}`;}
   if(r==='capas'){if(!KEYS.on)return padMiss('Los pads muestran capas, pero las teclas están desactivadas en MIDI.');const nl=keyLayers().length;
@@ -3888,7 +3941,7 @@ const DICT={
 'MIDI habilitado. Conectá el controlador por USB.':'MIDI enabled. Plug your controller in via USB.','Configurar mi controlador':'Set up my controller','Aprender un control':'Learn a control','Terminar de aprender':'Stop learning',
 'Tu controlador':'Your controller','Preparado para Launchkey Mini. Cualquier otra perilla que muevas se suma sola.':'Ready for Launchkey Mini. Any other knob you move is added automatically.',
 'Sin perillas':'No knobs','sin pads':'no pads','1 perilla':'1 knob','1 pad':'1 pad',
-'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','Prenden y apagan los efectos de la familia abierta':'Toggle the effects of the open family','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
+'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','1 a 8 eligen la familia, 9 a 16 prenden sus efectos':'1 to 8 pick the family, 9 to 16 toggle its effects','Prenden y apagan los efectos de la familia abierta':'Toggle the effects of the open family','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
 'Mueven perillas según la fuerza':'Move knobs by velocity','Muestran capas y acordes':'Show layers and chords','Teclas':'Keys','Rueda de modulación y pitch bend':'Mod wheel and pitch bend','Mueven las perillas 1 y 2':'Move knobs 1 and 2','Intensifican los efectos':'Intensify the effects',
 'Las perillas siempre controlan las primeras perillas del efecto que tengas abierto. Si tu controlador no tiene perillas, poné pads o teclas en "según la fuerza": cuanto más fuerte tocás, más alto el valor.':'Knobs always control the first knobs of the effect you have open. If your controller has no knobs, set pads or keys to “by velocity”: the harder you hit, the higher the value.',
 'Las teclas muestran una sola capa':'Keys show a single layer','Do, Re, Mi… eligen la capa 1, 2, 3 de la lista (también las teclas 1 a 9 de la compu), sin contar el Fondo. Un acorde muestra varias capas juntas.':'C, D, E… pick layer 1, 2, 3 in the list (so do keys 1 to 9 on your computer), not counting the Background. A chord shows several layers together.',
@@ -3988,6 +4041,7 @@ const DICT={
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
 const PATS=[
+ [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
  [/^Nota (\d+) \(canal (\d+)\) → (.+)$/,m=>`Note ${m[1]} (channel ${m[2]}) → ${trCore(m[3])??m[3]}`],[/^CC (\d+) → (.+)$/,m=>`CC ${m[1]} → ${trCore(m[2])??m[2]}`],
@@ -4191,6 +4245,38 @@ function layoutPhone(){const ph=PHONE.matches,box=$('#mset');
 PHONE.addEventListener('change',layoutPhone);layoutPhone();
 // when the phone sheet for scenes or media closes by dragging, go back to the tab that was open
 new MutationObserver(()=>{if(PHONE.matches&&!drawer.classList.contains('open')&&(MT==='escenas'||MT==='media')){MT=LASTMT;mtSync();}}).observe(drawer,{attributes:true,attributeFilter:['class']});
+
+/* ---------- effects bar under the monitor (desktop): tabs as a numbered text list (pads 1-8), effects as pads 9-16 ---------- */
+const fxL=$('#fxL'),fxR=$('#fxR'),catsEl=$('#cats'),brEl=$('#browser'),FXHOME=new Map();
+function layoutFx(){const ph=PHONE.matches;
+  if(!ph){for(const [el,box] of [[catsEl,fxL],[brEl,fxR]]){if(box.contains(el))continue;const mark=document.createComment('fxhome');el.before(mark);FXHOME.set(el,mark);box.append(el);}}
+  else{for(const [el,mark] of FXHOME)mark.replaceWith(el);FXHOME.clear();}
+  fxSync();}
+let fxBusy=false;
+function fxSync(){if(fxBusy)return;fxBusy=true;try{
+  const L=selLayer(),t=S.tab,tl=brEl.querySelector('.tiles');
+  if(tl){const ph=[...tl.querySelectorAll('.ph')],need=Math.max(0,8-(tl.children.length-ph.length));if(ph.length!==need){ph.forEach(x=>x.remove());for(let i=0;i<need;i++){const d=document.createElement('div');d.className='tile ph';d.setAttribute('aria-hidden','true');tl.append(d);}}}
+  if(!PHONE.matches&&t==='fuente'&&!brEl.querySelector('.fxsrc')){const p=document.createElement('p');p.className='empty fxsrc';p.textContent='Las opciones de esta capa están a la derecha. Con los pads 1 a 8 elegís una familia.';brEl.append(p);}
+  const name=t==='fuente'?U[L.type].name:t==='activos'?'Activos':t==='auto'?'Automatización':(CATS.find(c=>c[0]===t)||[,''])[1];
+  $('#fxTitle').textContent=name;
+  $('#fxHint').textContent=t==='fuente'||t==='auto'?'Pads 1 a 8: familias':'Pads 9 a 16: efectos';
+}finally{fxBusy=false;}}
+new MutationObserver(()=>fxSync()).observe(brEl,{childList:true});new MutationObserver(()=>fxSync()).observe(catsEl,{childList:true});
+PHONE.addEventListener('change',layoutFx);layoutFx();
+Object.assign(DICT,{'Las opciones de esta capa están a la derecha. Con los pads 1 a 8 elegís una familia.':'This layer’s options are on the right. Pads 1 to 8 pick a family.','Pads 1 a 8: familias':'Pads 1 to 8: families','Pads 9 a 16: efectos':'Pads 9 to 16: effects','Efectos y pads':'Effects and pads','Arrastrá para cambiar el alto de Capas':'Drag to change the height of Layers'});
+
+/* ---------- layers list: drag its bottom edge to change its height (double click resets, arrows step) ---------- */
+const llist=$('#llist'),LLDEF=300,llKey='xekuoia-llh';
+const lgrip=document.createElement('div');lgrip.className='llgrip';lgrip.tabIndex=0;lgrip.setAttribute('role','separator');lgrip.setAttribute('aria-orientation','horizontal');
+lgrip.setAttribute('aria-label','Arrastrá para cambiar el alto de Capas');lgrip.title='Arrastrá para cambiar el alto. Doble clic vuelve al original.';lgrip.innerHTML='<i></i>';llist.after(lgrip);
+function setLL(h,save){h=Math.round(Math.max(96,Math.min(window.innerHeight-260,h)));document.body.style.setProperty('--llH',h+'px');document.body.classList.add('llset');lgrip.setAttribute('aria-valuenow',h);
+  if(save)try{localStorage.setItem(llKey,h);}catch(e){}}
+try{const v=+localStorage.getItem(llKey);if(v)setLL(v);}catch(e){}
+lgrip.addEventListener('pointerdown',e=>{if(PHONE.matches)return;e.preventDefault();lgrip.setPointerCapture(e.pointerId);const y0=e.clientY,h0=llist.getBoundingClientRect().height;lgrip.classList.add('drag');
+  const mv=ev=>setLL(h0+ev.clientY-y0),up=()=>{lgrip.classList.remove('drag');lgrip.removeEventListener('pointermove',mv);setLL(llist.getBoundingClientRect().height,true);};
+  lgrip.addEventListener('pointermove',mv);lgrip.addEventListener('pointerup',up,{once:true});lgrip.addEventListener('pointercancel',up,{once:true});});
+lgrip.addEventListener('dblclick',()=>{document.body.style.removeProperty('--llH');document.body.classList.remove('llset');try{localStorage.removeItem(llKey);}catch(e){}});
+lgrip.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();e.stopPropagation();setLL(llist.getBoundingClientRect().height+(e.key==='ArrowDown'?24:-24),true);});
 
 drSync();if(LANG==='en')walkTr(document.body);
 })();}
