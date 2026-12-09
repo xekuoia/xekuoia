@@ -43,7 +43,6 @@ button.music{font:inherit;color:inherit;cursor:pointer}
 
 .top{gap:8px 12px}
 .top .btn{padding:0 12px}
-@media (max-width:1500px){.top #recBtn{font-size:0;gap:0;width:34px;padding:0;justify-content:center}#recBtn .rd{width:10px;height:10px}}
 @media (max-width:1280px){.top .grp .cap{display:none}}
 .top .btn.iconbtn{padding:0}
 
@@ -75,7 +74,7 @@ button.music{font:inherit;color:inherit;cursor:pointer}
 .panel,.layers{position:relative}
 .rsz{position:absolute;width:auto;height:auto;border:0;background:none;display:block;z-index:30;touch-action:none;outline:none}
 .rsz::after{content:"";position:absolute;border-radius:3px;background:rgba(255,255,255,.28);opacity:0;transition:opacity .15s ease}
-.rsz:hover::after,.rsz:focus-visible::after,body.resizing .rsz::after{opacity:1}
+.rsz:focus-visible::after,body.resizing .rsz::after{opacity:1}
 .rsz:focus-visible::after{background:var(--ink)}
 body[data-layout=side] .pgrip{left:0;top:0;bottom:0;width:10px;cursor:col-resize}
 body[data-layout=side] .pgrip::after{left:3px;top:50%;width:4px;height:44px;margin-top:-22px}
@@ -120,7 +119,7 @@ body.moving #out{cursor:grabbing}
 .hhead h2{margin:0;font-size:24px;font-weight:400;letter-spacing:-.02em}
 .hnav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 24px 16px;border-bottom:1px solid var(--edge)}
 .hnav a{height:28px;display:inline-flex;align-items:center;padding:0 11px;border-radius:14px;border:1px solid var(--edge);color:var(--ink2);font-size:12.5px;text-decoration:none}
-.hnav a:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+@media (hover:hover) and (pointer:fine){.hnav a:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}}
 .hnav a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .hbody{overflow:auto;padding:6px 24px 28px;scroll-padding-top:12px;font-size:14px;line-height:1.55;color:var(--ink2)}
 .hbody section{padding:18px 0 4px;border-bottom:1px solid var(--edge)}.hbody section:last-child{border-bottom:0}
@@ -135,13 +134,11 @@ body.moving #out{cursor:grabbing}
 .hbody .safe dl{grid-template-columns:minmax(150px,200px) minmax(0,1fr)}
 @media (max-width:620px){.hbody dl,.hbody .safe dl{grid-template-columns:1fr;gap:2px}.hbody dd{margin-bottom:8px}}
 /* header fits on one row: help becomes a round "?" and captions hide earlier */
-@media (max-width:1799px){.top #helpBtn{width:34px;padding:0;justify-content:center;gap:0}.top #helpBtn .cap{display:none}}
 @media (max-width:1600px){.top .grp:has(#scene) .cap{display:none}#projBtn{max-width:130px}}
 @media (max-width:1366px){#projBtn{max-width:104px}.top #sndBtn,.top #midiBtn,.top #outBtn{padding-left:10px;padding-right:10px}}
 @media (max-width:1700px){.top{column-gap:8px}}
-.hbody a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}.hbody a:hover{text-decoration-color:currentColor}
+.hbody a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}@media (hover:hover){.hbody a:hover{text-decoration-color:currentColor}}
 #donateBtn{text-decoration:none}#donateBtn svg{color:#FF3DA8}
-@media (max-width:1799px){.top #donateBtn{width:34px;padding:0;justify-content:center;gap:0}.top #donateBtn .cap{display:none}}
 @media (max-width:1366px){.top .spacer{min-width:0;flex-basis:0;width:auto}}
 @media (max-width:1366px){.top #scene{max-width:136px}.top #fmt button{padding-left:9px;padding-right:9px}}
 

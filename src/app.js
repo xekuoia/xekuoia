@@ -1033,7 +1033,7 @@ function autosHTML(){const rows=[];
 /* ================= top bar ================= */
 const sceneSel=$('#scene'),fmtBox=$('#fmt'),FMTI={'9:16':['v','Vertical'],'16:9':['h','Horizontal'],'1:1':['s','Cuadrado']};
 function syncTop(){if(OUT){document.body.dataset.layout='side';return;}$('#bpm').value=S.bpm;syncDur();sceneSel.value=SCENES[S.scene]?S.scene:'';fmtBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
-  document.body.dataset.layout=S.fmt==='16:9'?'bottom':'side';}
+  document.body.dataset.layout='side';/* v3: the panel always goes to the side; it gives the monitor more area in every format, and it collapses with P */}
 const recBtn=$('#recBtn');
 function setRec(v){S.rec=v;recBtn.setAttribute('aria-pressed',v);if(v)toast(S.playing?'Grabando: girá perillas y quedan en el loop.':'Grabación lista: dale play y girá perillas.');}
 if(!OUT){

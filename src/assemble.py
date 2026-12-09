@@ -12,7 +12,10 @@ for a in rm:
     assert css.count(a)==1,a
     css=css.replace(a,"scrollbar-width:none;" if a.startswith("scrollbar") else "")
 extra=open(D+'extra.css').read().replace("touch-action:none}\n.lrow.sel","}\n.lrow.sel").replace(".cats{grid-area:cats;grid-column:auto!important;",".cats{grid-area:cats;")
-extra+=open(D+'extra2.css').read()
-html=head+css+extra+"</style>\n</head>\n"+open(D+'body.html').read()+"\n<script>\n"+open(D+'app.js').read()+"\n</script>\n</body>\n</html>\n"
+extra+=open(D+'extra2.css').read()+open(D+'extra3.css').read()
+js=open(D+'app.js').read();BOOT='/* ================= boot ================= */'
+assert js.count(BOOT)==1
+js=js.replace(BOOT,open(D+'ui3.js').read()+'\n'+BOOT)
+html=head+css+extra+"</style>\n</head>\n"+open(D+'body.html').read()+"\n<script>\n"+js+"\n</script>\n</body>\n</html>\n"
 open(OUT,'w').write(html)
 print(len(html))
