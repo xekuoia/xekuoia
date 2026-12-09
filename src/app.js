@@ -1289,7 +1289,7 @@ const PROF_DEF=()=>({configured:false,knobs:[21,22,23,24,25,26,27,28],pads:null,
 let PROF=PROF_DEF();try{const pr=JSON.parse(localStorage.getItem('bastidor-prof')||'null');if(pr&&Array.isArray(pr.knobs))PROF={...PROF_DEF(),...pr,roles:{...PROF_DEF().roles,...(pr.roles||{})}};}catch(e){}
 const saveMidi=()=>{try{localStorage.setItem('bastidor-midi',JSON.stringify(MIDIMAP));localStorage.setItem('bastidor-prof',JSON.stringify(PROF));}catch(e){}};
 const ROLES={knobs:['Perillas y faders',[['perillas','Mueven las perillas en pantalla'],['nada','Nada']]],
-  pads:['Pads',[['efectos','1 a 8 prenden efectos, 9 a 16 eligen capas'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
+  pads:['Pads',[['efectos','1 a 8 prenden y apagan capas, 9 a 16 prenden efectos'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
   keys:['Teclas',[['capas','Muestran capas y acordes'],['fuerza','Mueven perillas según la fuerza'],['nada','Nada']]],
   wheel:['Rueda de modulación y pitch bend',[['perillas','Mueven las perillas 1 y 2'],['intensidad','Intensifican los efectos'],['nada','Nada']]]};
 const SEEN=new Set();let WIZ=null,WHEEL=0;
@@ -1393,15 +1393,15 @@ function knobAt(i,norm){const kn=[...document.querySelectorAll('#insp .kn')][i];
   setParam(kn.dataset.l,kn.dataset.u,kn.dataset.k,c[3]+clamp(norm)*(c[4]-c[3]),kn);clearTimeout(kn._m);kn._m=setTimeout(()=>knobLabel(kn,false),450);}
 const isPad=(ch,n)=>PROF.pads?PROF.pads.includes(ch+':'+n):ch===9;
 const padIndex=(ch,n)=>PROF.pads?PROF.pads.indexOf(ch+':'+n):(((n-36)%16)+16)%16;
-/* pads 1-8 always reach 8 effects, whatever tab is open: the family on screen (or the last one used) first,
+/* pads 1-8 show or hide layers 1-8 of the list; pads 9-16 always reach 8 effects, whatever tab is open: the family on screen (or the last one used) first,
    then the rest of the catalog in order, so no pad is ever dead because the browser shows few tiles or none */
 let PADFAM=CATS[0][0];
 function padFx(){if(CATS.some(c=>c[0]===S.tab))PADFAM=S.tab;const fam=FXU.filter(u=>u.cat===PADFAM);return [...fam,...FXU.filter(u=>u.cat!==PADFAM)].slice(0,8);}
 function padOn(i,vel){const r=PROF.roles.pads,n=i+1;
-  if(r==='efectos'){if(i<8){const u=padFx()[i];if(!u)return `Pad ${n}: sin efecto`;const L=selLayer();toggleFx(S.selL,u.id);
-      if(CATS.some(c=>c[0]===S.tab)||(S.tab==='activos'&&L.fx[u.id].on)){S.selU=u.id;}buildCats();buildBrowser();buildInsp();return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
-    const rows=[...document.querySelectorAll('#llist .lrow')],r2=rows[i-8];if(!r2)return padMiss(`Pad ${n}: no hay capa ${i-7} para elegir (hay ${rows.length}).`);
-    selectLayer(r2.dataset.lid);return `Pad ${n}: elige la capa ${i-7}`;}
+  if(r==='efectos'){if(i<8){const rows=[...document.querySelectorAll('#llist .lrow')],r2=rows[i],L=r2&&layerById(r2.dataset.lid);
+      if(!L)return padMiss(`Pad ${n}: no hay capa ${n} (hay ${rows.length}).`);L.vis=!L.vis;syncVideos();buildLayers();custom();refresh();return `Pad ${n}: ${L.vis?'muestra':'oculta'} la capa ${n}`;}
+    const u=padFx()[i-8];if(!u)return `Pad ${n}: sin efecto`;const L=selLayer();toggleFx(S.selL,u.id);
+    if(CATS.some(c=>c[0]===S.tab)||(S.tab==='activos'&&L.fx[u.id].on)){S.selU=u.id;}buildCats();buildBrowser();buildInsp();return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
   if(r==='escenas'){if(i>=8)return padMiss(`Pad ${n}: hay 8 escenas, usá los pads 1 a 8.`);recallScene(i,{fromCtl:true});return `Pad ${n}: escena ${n}`;}
   if(r==='fuerza'){knobAt(i%8,vel/127);return `Pad ${n}: perilla ${i%8+1}`;}
   if(r==='capas'){if(!KEYS.on)return padMiss('Los pads muestran capas, pero las teclas están desactivadas en MIDI.');const nl=keyLayers().length;
@@ -2924,7 +2924,7 @@ const DICT={
 'MIDI habilitado. Conectá el controlador por USB.':'MIDI enabled. Plug your controller in via USB.','Configurar mi controlador':'Set up my controller','Aprender un control':'Learn a control','Terminar de aprender':'Stop learning',
 'Tu controlador':'Your controller','Preparado para Launchkey Mini. Cualquier otra perilla que muevas se suma sola.':'Ready for Launchkey Mini. Any other knob you move is added automatically.',
 'Sin perillas':'No knobs','sin pads':'no pads','1 perilla':'1 knob','1 pad':'1 pad',
-'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','1 a 8 prenden efectos, 9 a 16 eligen capas':'1 to 8 toggle effects, 9 to 16 pick layers','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
+'Perillas y faders':'Knobs and faders','Mueven las perillas en pantalla':'Move the on-screen knobs','Nada':'Nothing','Pads':'Pads','1 a 8 prenden y apagan capas, 9 a 16 prenden efectos':'1 to 8 toggle layers, 9 to 16 toggle effects','Lo que llega del controlador':'What the controller sends','Tocá un pad o mové una perilla.':'Hit a pad or turn a knob.','Los pads muestran capas, pero las teclas están desactivadas en MIDI.':'Pads show layers, but keys are turned off in MIDI.',
 'Mueven perillas según la fuerza':'Move knobs by velocity','Muestran capas y acordes':'Show layers and chords','Teclas':'Keys','Rueda de modulación y pitch bend':'Mod wheel and pitch bend','Mueven las perillas 1 y 2':'Move knobs 1 and 2','Intensifican los efectos':'Intensify the effects',
 'Las perillas siempre controlan las primeras perillas del efecto que tengas abierto. Si tu controlador no tiene perillas, poné pads o teclas en "según la fuerza": cuanto más fuerte tocás, más alto el valor.':'Knobs always control the first knobs of the effect you have open. If your controller has no knobs, set pads or keys to “by velocity”: the harder you hit, the higher the value.',
 'Las teclas muestran una sola capa':'Keys show a single layer','Do, Re, Mi… eligen la capa 1, 2, 3 de la lista (también las teclas 1 a 9 de la compu), sin contar el Fondo. Un acorde muestra varias capas juntas.':'C, D, E… pick layer 1, 2, 3 in the list (so do keys 1 to 9 on your computer), not counting the Background. A chord shows several layers together.',
@@ -3026,7 +3026,7 @@ const T_=x=>{const r=trCore(x);return r==null?x:r;};
 const PATS=[
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
  [/^Nota (\d+) \(canal (\d+)\) → (.+)$/,m=>`Note ${m[1]} (channel ${m[2]}) → ${trCore(m[3])??m[3]}`],[/^CC (\d+) → (.+)$/,m=>`CC ${m[1]} → ${trCore(m[2])??m[2]}`],
- [/^Pad (\d+): (prende|apaga) (.+)$/,m=>`Pad ${m[1]}: turns ${m[2]==='prende'?'on':'off'} ${T_(m[3])}`],[/^Pad (\d+): elige la capa (\d+)$/,m=>`Pad ${m[1]}: selects layer ${m[2]}`],
+ [/^Pad (\d+): (prende|apaga) (.+)$/,m=>`Pad ${m[1]}: turns ${m[2]==='prende'?'on':'off'} ${T_(m[3])}`],[/^Pad (\d+): (muestra|oculta) la capa (\d+)$/,m=>`Pad ${m[1]}: ${m[2]==='muestra'?'shows':'hides'} layer ${m[3]}`],
  [/^Pad (\d+): no hay capa (\d+) para elegir \(hay (\d+)\)\.$/,m=>`Pad ${m[1]}: there is no layer ${m[2]} to select (there are ${m[3]}).`],[/^Pad (\d+): hay 8 escenas, usá los pads 1 a 8\.$/,m=>`Pad ${m[1]}: there are 8 scenes, use pads 1 to 8.`],
  [/^Pad (\d+): escena (\d+)$/,m=>`Pad ${m[1]}: scene ${m[2]}`],[/^Pad (\d+): perilla (\d+)$/,m=>`Pad ${m[1]}: knob ${m[2]}`],[/^Pad (\d+): muestra la capa (\d+)$/,m=>`Pad ${m[1]}: shows layer ${m[2]}`],
  [/^Pad (\d+): no hay capa (\d+) \(hay (\d+)\)\.$/,m=>`Pad ${m[1]}: there is no layer ${m[2]} (there are ${m[3]}).`],[/^Pad (\d+): (sin efecto|sin acción)$/,m=>`Pad ${m[1]}: ${m[2]==='sin efecto'?'no effect':'no action'}`],
