@@ -2707,11 +2707,18 @@ if(!OUT){(()=>{let seen=false;try{seen=localStorage.getItem('xekuoia-compat')===
   document.body.append(el);requestAnimationFrame(()=>el.classList.add('show'));
   el.querySelector('button').onclick=()=>{try{localStorage.setItem('xekuoia-compat','1');}catch(e){}el.classList.remove('show');setTimeout(()=>el.remove(),300);};})();}
 
-/* ================= exporter library, checked against a fixed fingerprint before it runs ================= */
+/* ================= exporter library, checked against a fixed fingerprint before it runs =================
+   it travels inside this same file (script#mbLib) so export works without internet; the CDN copy is only a fallback
+   for views that do not allow running it from inside (same version, same fingerprint) */
 const MB_URL='https://cdn.jsdelivr.net/npm/mediabunny@1.65.2/dist/bundles/mediabunny.min.mjs',MB_SRI='sha384-T8lmpVp710kO8OFEAS/UhBhlhU102lbCXVAGQN/ctafcLzmcPchyQNH1AAqJntUX';
 let MBP=null;
-function loadExporter(){return MBP||=new Promise((res,rej)=>{const sc=Object.assign(document.createElement('script'),{type:'module',src:MB_URL,integrity:MB_SRI,crossOrigin:'anonymous'});
-  sc.onload=()=>import(MB_URL).then(res,rej);sc.onerror=()=>{MBP=null;rej(new Error(navigator.onLine?'no se pudo verificar el exportador. Probá de nuevo más tarde':'no hay conexión a internet para cargar el exportador'));};document.head.append(sc);});}
+async function loadLocalExporter(){const el=document.getElementById('mbLib');if(!el||!crypto?.subtle)return null;const src=el.textContent;
+  const d=await crypto.subtle.digest('SHA-384',new TextEncoder().encode(src));const fp='sha384-'+btoa(String.fromCharCode(...new Uint8Array(d)));
+  if(fp!==MB_SRI)return null;const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  try{return await import(u);}catch(e){return null;}finally{URL.revokeObjectURL(u);}}
+function loadRemoteExporter(){return new Promise((res,rej)=>{const sc=Object.assign(document.createElement('script'),{type:'module',src:MB_URL,integrity:MB_SRI,crossOrigin:'anonymous'});
+  sc.onload=()=>import(MB_URL).then(res,rej);sc.onerror=()=>rej(new Error(navigator.onLine?'no se pudo verificar el exportador. Probá de nuevo más tarde':'no hay conexión a internet para cargar el exportador'));document.head.append(sc);});}
+function loadExporter(){return MBP||=(async()=>{let mb=null;try{mb=await loadLocalExporter();}catch(e){}return mb||await loadRemoteExporter();})().catch(e=>{MBP=null;throw e;});}
 
 /* ================= projects: media cache, save, open, relink ================= */
 const PROJ={name:'Proyecto sin nombre'};

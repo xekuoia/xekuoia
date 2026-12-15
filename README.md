@@ -14,11 +14,11 @@ Instrumento visual para crear reels, motion graphics y visuales en vivo desde el
 
 ## Usarla sin conexión
 
-Descargá [`app/index.html`](app/index.html) y abrilo con Chrome o Edge. Es la app completa en un solo archivo.
+Descargá [`app/index.html`](app/index.html) y abrilo con Chrome o Edge. Es la app completa en un solo archivo. Trae adentro las fuentes y el exportador de video, así que anda sin internet, incluida la exportación a MP4. Solo necesitan conexión agregar otra fuente de Google Fonts y pegar links de Giphy.
 
 ## Privacidad
 
-Tus archivos nunca se suben a ningún servidor. Lo único que sale a internet son las fuentes de Google Fonts, los GIFs de Giphy que pegues y el exportador de video, que se verifica antes de usarse.
+Tus archivos nunca se suben a ningún servidor. Lo único que sale a internet es lo que vos pidas: una fuente nueva de Google Fonts o un GIF de Giphy que pegues.
 
 ## Licencia
 
