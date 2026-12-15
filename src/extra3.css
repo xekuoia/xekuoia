@@ -325,3 +325,7 @@ body[data-pmode=escenas] .fxbar .fxl,body[data-pmode=escenas] .fxbar .fxr{displa
 @media (min-width:921px){#drScn,#drTabScn{display:none}}
 @media (min-width:921px) and (max-width:1240px){.schint{display:none}}
 @media (prefers-reduced-motion:reduce){.slot.hold,.slot.hit,.slot .sacts{animation:none;transition:none}}
+/* tecla de la compu para cada escena (modo Escenas) */
+.slot .skey{position:absolute;right:5px;bottom:4px;font:500 9.5px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:1px 3px;background:rgba(14,13,18,.7)}
+.slot.full .sacts~.skey,.slot:hover .skey{opacity:.9}
+.drawer .slot .skey{display:none}
