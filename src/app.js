@@ -201,7 +201,7 @@ const SCENES={
    master:{tiempo:{cuadros:'12 fps',rampa:0},grano:{cant:.42,boil:.55,vin:.35}}}
 };
 function applyScene(name){
-  const sc=SCENES[name];freeAll();S.dur=sc.dur;S.bpm=sc.bpm;S.scene=name;S.t=Math.min(1.4,sc.dur*.2);
+  const sc=SCENES[name];freeAll();S.blank=false;S.dur=sc.dur;S.bpm=sc.bpm;S.scene=name;S.t=Math.min(1.4,sc.dur*.2);
   S.layers=sc.layers.map(l=>newLayer(l.type,l.vals||{},l.fx||{},l.a||{}));
   const vis=BIN.filter(b=>b.kind!=='audio');
   if(vis.length){const m=newLayer('media',{clip:vis[0].id,blend:name==='Collage'?'Multiplicar':'Normal'});S.layers.splice(1,0,m);}
@@ -209,7 +209,7 @@ function applyScene(name){
   const txt=S.layers.find(l=>l.type==='letra');S.selL=txt?txt.id:S.layers[S.layers.length-1].id;S.tab='fuente';S.selU=layerById(S.selL).type;
   afterStructural();
 }
-function blankScene(){freeAll();S.scene='';S.layers=[];S.master=newMaster();S.selL='master';S.tab='tiempo';S.selU='tiempo';afterStructural();
+function blankScene(){freeAll();S.scene='';S.blank=true;S.layers=[];S.master=newMaster();S.selL='master';S.tab='tiempo';S.selU='tiempo';afterStructural();
   toast('Lienzo vacío. Sumá capas con + Capa o soltá archivos en el monitor.');}
 const REC={on:false,full:false,dest:null,q:'Normal',audio:true};
 /* live quality: fullscreen and the output window can draw lighter so the graphics card never chokes */
@@ -252,7 +252,7 @@ function hydrate(d,keepClips){
 function load(){try{const d=JSON.parse(localStorage.getItem('bastidor-v4')||'null');if(!d||!Array.isArray(d.layers))return false;hydrate(d,!!readBin());PROJ.name=d.projName||PROJ.name;
   S.selL=layerById(d.selL)?d.selL:'master';S.tab=d.tab||'tiempo';S.selU=d.selU||'grano';const L=selLayer();if(S.tab==='fuente'&&L.type==='master')S.tab='tiempo';
   if(S.tab==='fuente')S.selU=L.type;else if(!U[S.selU]||SRC.includes(S.selU))S.selU='grano';S.t=Math.min(1.4,S.dur*.2);return true;}catch(e){return false;}}
-function custom(){if(S.scene){S.scene='';$('#scene').value='';}persist();}
+function custom(){if(S.scene||S.blank){S.scene='';S.blank=false;$('#scene').value='';}persist();}
 
 /* ================= media bin + audio ================= */
 const BIN=[];let binId=1;
@@ -1032,13 +1032,14 @@ function autosHTML(){const rows=[];
 
 /* ================= top bar ================= */
 const sceneSel=$('#scene'),fmtBox=$('#fmt'),FMTI={'9:16':['v','Vertical'],'16:9':['h','Horizontal'],'1:1':['s','Cuadrado']};
-function syncTop(){if(OUT){document.body.dataset.layout='side';return;}$('#bpm').value=S.bpm;syncDur();sceneSel.value=SCENES[S.scene]?S.scene:'';fmtBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
+function syncTop(){if(OUT){document.body.dataset.layout='side';return;}$('#bpm').value=S.bpm;syncDur();sceneSel.value=SCENES[S.scene]?S.scene:S.blank&&!S.layers.length?'__none':'';fmtBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
   document.body.dataset.layout='side';/* v3: the panel always goes to the side; it gives the monitor more area in every format, and it collapses with P */}
 const recBtn=$('#recBtn');
 function setRec(v){S.rec=v;recBtn.setAttribute('aria-pressed',v);if(v)toast(S.playing?'Grabando: girá perillas y quedan en el loop.':'Grabación lista: dale play y girá perillas.');}
 if(!OUT){
-sceneSel.innerHTML=Object.keys(SCENES).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="">Personalizado</option>';
-sceneSel.addEventListener('change',()=>{if(sceneSel.value)applyScene(sceneSel.value);else blankScene();});
+/* "Sin plantilla" only shows the state (a template that was changed); "Ninguno" always starts from zero, in black */
+sceneSel.innerHTML='<option value="" disabled hidden>Sin plantilla</option>'+Object.keys(SCENES).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="__none">Ninguno (negro)</option>';
+sceneSel.addEventListener('change',()=>{if(sceneSel.value==='__none')blankScene();else if(SCENES[sceneSel.value])applyScene(sceneSel.value);});
 fmtBox.innerHTML=Object.keys(FORMATS).map(f=>`<button data-f="${f}" aria-pressed="false" aria-label="${FMTI[f][1]} ${f}">${IC[FMTI[f][0]]}${f}</button>`).join('');
 fmtBox.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.dataset.f===S.fmt)return;S.fmt=b.dataset.f;syncTop();setRes(baseRes());persist();refresh();});
 $('#bpm').addEventListener('change',e=>{S.bpm=clamp(+e.target.value||90,40,200);e.target.value=S.bpm;custom();refresh();});
@@ -2440,7 +2441,7 @@ body:`
 
 <section id="h-primero"><h3>Tu primer loop</h3>
 <ol class="steps">
-<li>En <b>Empezar de</b> elegí <b>Personalizado</b> para arrancar con el lienzo vacío, y en el formato elegí <b>9:16</b> si es para un reel.</li>
+<li>En <b>Empezar de</b> elegí <b>Ninguno (negro)</b> para arrancar de cero, con el lienzo en negro, y en el formato elegí <b>9:16</b> si es para un reel.</li>
 <li>Tocá <b>+ Capa</b> y elegí <b>Fondo</b>. En el inspector elegí el estilo <b>Degradé</b> y tus colores.</li>
 <li>Soltá una imagen o un video sobre el monitor. Entra como una capa de Media encima del fondo.</li>
 <li>Tocá <b>+ Capa</b>, elegí <b>Texto</b>, escribí una frase y probá fuentes. En Aparición dejá <b>Palabra por palabra</b>.</li>
@@ -2549,7 +2550,7 @@ body:`
 
 <section id="h-primero"><h3>Your first loop</h3>
 <ol class="steps">
-<li>In <b>Style</b> pick <b>Custom</b> to start from an empty canvas, and pick the <b>9:16</b> format for a reel.</li>
+<li>In <b>Start from</b> pick <b>None (black)</b> to start from zero, on a black canvas, and pick the <b>9:16</b> format for a reel.</li>
 <li>Click <b>+ Layer</b> and choose <b>Background</b>. In the inspector pick the <b>Gradient</b> style and your colors.</li>
 <li>Drop an image or a video on the monitor. It comes in as a Media layer above the background.</li>
 <li>Click <b>+ Layer</b>, choose <b>Text</b>, type a phrase and try fonts. Leave Entrance on <b>Word by word</b>.</li>
@@ -2858,7 +2859,7 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={'Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
+const DICT={'Sin plantilla':'No template','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
