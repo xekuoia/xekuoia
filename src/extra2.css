@@ -66,6 +66,14 @@ button.music{font:inherit;color:inherit;cursor:pointer}
 .hud .lp b{width:6px;height:6px;border-radius:50%;background:var(--volt);flex:none}
 .hud .lp.mid b{background:#ffb020}
 .hud .lp.hi b{background:var(--rec)}
+.hud .lp.mt{margin:0 6px 0 0;gap:6px;font-variant-numeric:tabular-nums}
+.hud .lp.mt[hidden]{display:none}
+.hud .lp.mt em{font-style:normal}
+.hud .lp.mt u{text-decoration:none;color:#fff;min-width:34px;text-align:right}
+.hud .lp.mt i{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.hud .lp.mt s{display:block;height:100%;width:0;background:var(--volt);text-decoration:none;transition:width .4s}
+.hud .lp.mt.mid s{background:#ffb020}.hud .lp.mt.hi s{background:var(--rec)}.hud .lp.mt.hi u{color:var(--rec)}
+#diskLbl{cursor:pointer;pointer-events:auto}
 .vq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
 .vq .seg button{height:26px;padding:0 10px}
 #unsaved .dlg{width:min(600px,calc(100vw - 32px))}

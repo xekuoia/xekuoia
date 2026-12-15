@@ -4,6 +4,19 @@ const ARTIFACT_URL='https://claude.ai/artifact/4VDW7zrc1orxiD6xGstc3t';
 const IN_ARTIFACT=typeof window.claude?.use==='function';
 const OUT=location.hash==='#salida';
 if(OUT) document.body.dataset.mode='out';
+/* video memory meter: count what this window puts in the graphics card (textures and frame buffers), level 0 only; never breaks drawing */
+const VRAM={tex:new WeakMap(),bytes:0};
+(()=>{const P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;if(!P)return;
+  const bpp=f=>({0x881A:8,0x881B:6,0x822F:4,0x8814:16,0x8815:12,0x8230:8,0x822D:2,0x822E:4,0x8229:1,0x822B:2,0x1909:1,0x1906:1,0x190A:2,0x1907:3,0x8051:3}[f]||4);
+  const bind=(g,t)=>t===g.TEXTURE_2D_ARRAY?g.TEXTURE_BINDING_2D_ARRAY:t===g.TEXTURE_3D?g.TEXTURE_BINDING_3D:t===g.TEXTURE_2D?g.TEXTURE_BINDING_2D:0;
+  const put=(g,target,n)=>{try{const b=bind(g,target);if(!b)return;const t=g.getParameter(b);if(!t)return;const old=VRAM.tex.get(t)||0;if(old===n)return;VRAM.tex.set(t,n);VRAM.bytes+=n-old;}catch(e){}};
+  const wh=s=>s?[s.videoWidth||s.naturalWidth||s.displayWidth||s.width||0,s.videoHeight||s.naturalHeight||s.displayHeight||s.height||0]:[0,0];
+  const wrap=(name,fn)=>{const o=P[name];if(typeof o!=='function')return;P[name]=function(...a){const r=o.apply(this,a);try{fn(this,a);}catch(e){}return r;};};
+  wrap('texImage2D',(g,a)=>{if(a[1]!==0)return;let w,h;if(a.length>=8&&typeof a[3]==='number'){w=a[3];h=a[4];}else[w,h]=wh(a[5]);put(g,a[0],w*h*bpp(a[2]));});
+  wrap('texImage3D',(g,a)=>{if(a[1]!==0)return;put(g,a[0],a[3]*a[4]*a[5]*bpp(a[2]));});
+  wrap('texStorage2D',(g,a)=>put(g,a[0],a[3]*a[4]*bpp(a[2])*(a[1]>1?1.33:1)));
+  wrap('texStorage3D',(g,a)=>put(g,a[0],a[3]*a[4]*a[5]*bpp(a[2])*(a[1]>1?1.33:1)));
+  const del=P.deleteTexture;P.deleteTexture=function(t){try{const n=t&&VRAM.tex.get(t);if(n){VRAM.bytes-=n;VRAM.tex.delete(t);}}catch(e){}return del.call(this,t);};})();
 
 /* ================= utilities ================= */
 const $=s=>document.querySelector(s);
@@ -1194,7 +1207,7 @@ function sendAll(){post({type:'state',state:serial()});for(const b of BIN)post(c
 function onLive(m){
   if(!m||!m.type)return;
   if(!OUT){
-    if(m.type==='hello'||m.type==='alive'){if(Number.isFinite(m.load)&&m.load>0&&m.load<1e4){const prev=LOAD.out;LOAD.out={ema:m.load,at:Date.now(),sc:+m.sc||1};if(prev&&LOAD.out.sc<prev.sc)toast('La salida venía exigida: bajó la resolución para que no se trabe.');}const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
+    if(m.type==='hello'||m.type==='alive'){if(Number.isFinite(m.load)&&m.load>0&&m.load<1e4){const prev=LOAD.out;LOAD.out={ema:m.load,at:Date.now(),sc:+m.sc||1,vr:Number.isFinite(+m.vr)&&+m.vr>0&&+m.vr<1e12?+m.vr:0};if(prev&&LOAD.out.sc<prev.sc)toast('La salida venía exigida: bajó la resolución para que no se trabe.');}const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
     if(m.type==='bye'){OUTS.delete(m.from);updateOutStatus();}
     return;}
   // output side
@@ -1293,7 +1306,7 @@ if(OUT){
   $('#outMsg').hidden=false;
   S.master=newMaster();setRes(baseRes());
   const hello=()=>{post({type:'hello',from:ME});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'hello',from:ME},'*');}catch(e){}};
-  hello();setInterval(()=>{post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale()});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
+  hello();setInterval(()=>{post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale(),vr:Math.round(vramNow())});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
   setTimeout(()=>{if(!gotState)$('#outMsgT').textContent='No encuentro la ventana principal. Dejá xekuoia abierto en otra pestaña de este mismo navegador y recargá esta.';},4000);
   addEventListener('pagehide',()=>post({type:'bye',from:ME}));
   document.addEventListener('click',goFull);document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')goFull();});
@@ -2842,6 +2855,8 @@ function updateProjBtn(){const b=$('#projName');if(b)b.textContent=PROJ.name;}
 if(!OUT){
   $('#projBtn').addEventListener('click',e=>{const sh=$('#projSheet');if(sh.classList.contains('open'))closeSheet(sh);else{$('#projNameIn').value=PROJ.name;openSheet(sh,e.currentTarget);drawDisk();}});
   $('#diskFree').addEventListener('click',diskFree);
+  const openProj=()=>{const sh=$('#projSheet');if(sh.classList.contains('open'))return;$('#projNameIn').value=PROJ.name;openSheet(sh,$('#diskLbl'));drawDisk();};
+  $('#diskLbl').addEventListener('click',openProj);$('#diskLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProj();}});
   $('#projNameIn').addEventListener('input',e=>{PROJ.name=e.target.value.trim()||'Proyecto sin nombre';updateProjBtn();persist();});
   $('#saveLight').addEventListener('click',saveProjectLight);
   $('#saveZip').addEventListener('click',saveProjectZip);
@@ -2871,7 +2886,7 @@ function rescueDrop(){RESCUE.due=false;return IDB._del(RESCUE_KEY).catch(()=>{})
 const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH,...(RELINK.open?RELINK.items.filter(m=>!m.done).map(m=>m.hash):[])].filter(Boolean);
 async function mediaPrune(){try{const ks=await IDB._keys(),keep=keptHashes();for(const k of ks)if(k!==RESCUE_KEY&&!keep.includes(k))await IDB._del(k);}catch(e){}}
 /* after a file is removed or the project changes, drop the copies nobody uses (after the undo window) */
-let tidyT;function mediaTidy(){if(OUT)return;clearTimeout(tidyT);tidyT=setTimeout(()=>{mediaPrune().then(()=>{if($('#projSheet')?.classList.contains('open'))drawDisk();});},8000);}
+let tidyT;function mediaTidy(){if(OUT)return;clearTimeout(tidyT);tidyT=setTimeout(()=>{mediaPrune().then(()=>{diskMeter();if($('#projSheet')?.classList.contains('open'))drawDisk();});},8000);}
 /* disk meter in the Project sheet, and a button to free the copies (handles to the original files stay, they weigh nothing) */
 const gb=n=>n>=1073741824?(n/1073741824).toFixed(1).replace('.',',')+' GB':n>=1048576?Math.round(n/1048576)+' MB':n>0?'menos de 1 MB':'nada';
 async function diskUse(){let n=0;try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(r&&r.blob&&r.blob.size)n+=r.blob.size;}}catch(e){}return n;}
@@ -2879,7 +2894,7 @@ async function drawDisk(){const el=$('#diskUse');if(!el)return;const n=await dis
 async function diskFree(){const before=await diskUse();if(!before)return;
   try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(!r||!r.blob)continue;
     if(r.handle)await IDB._put(k,{name:r.name,type:r.type,size:r.size||r.blob.size,handle:r.handle});else await IDB._del(k);}}catch(e){}
-  await drawDisk();toast(`Listo: se liberaron ${gb(before)}. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos.`);}
+  await drawDisk();diskMeter();toast(`Listo: se liberaron ${gb(before)}. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos.`);}
 async function rescueOffer(){let rec=null;try{rec=await IDB._get(RESCUE_KEY);}catch(e){return;}
   let auto=false;try{auto=sessionStorage.getItem('xekuoia-auto')==='1';sessionStorage.removeItem('xekuoia-auto');}catch(e){}
   const ok=rec&&typeof rec==='object'&&rec.data&&typeof rec.data==='object'&&rec.data.app==='xekuoia'&&rec.data.state&&typeof rec.data.state==='object'&&Array.isArray(rec.data.state.layers);
@@ -2901,7 +2916,19 @@ if(!OUT){
 const LOAD={ema:16.7,slow:0,last:0,shown:0,out:null};
 function vivoApply(){setRes(baseRes());resetAllFB();refresh();}
 function drawVivo(){const b=$('#vivoQ');if(!b)return;for(const x of b.querySelectorAll('[data-q]'))x.setAttribute('aria-pressed',String(x.dataset.q===VIVO.q));}
-function drawLoad(){const el=$('#loadLbl');if(!el||OUT)return;const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.ema:0,e=Math.max(LOAD.ema,o);
+/* the meters next to Carga: Disco (what xekuoia keeps on the disk, against what the browser allows) and Video (graphics memory, estimated) */
+const fmtB=n=>n>=1073741824?(n/1073741824).toFixed(1).replace('.',',')+' GB':Math.round(n/1048576)+' MB';
+function vramNow(){let n=Math.max(0,VRAM.bytes);for(const c of document.querySelectorAll('canvas'))if(c.width*c.height>4e4)n+=c.width*c.height*4;
+  for(const b of BIN)if(b.kind==='video'&&b.el&&!b.el.paused&&b.el.videoWidth)n+=b.el.videoWidth*b.el.videoHeight*1.5*6;return n;}
+const VBUDGET=(()=>{let r='';try{const c=document.createElement('canvas').getContext('webgl2');const x=c&&c.getExtension('WEBGL_debug_renderer_info');r=String(x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):c?c.getParameter(c.RENDERER):'');c&&c.getExtension('WEBGL_lose_context')?.loseContext();}catch(e){}
+  return (/NVIDIA|GeForce|Radeon(?! Graphics)|RTX|GTX/i.test(r)?4:/Apple M\d (Pro|Max|Ultra)/i.test(r)?6:/Apple/i.test(r)?3:/Intel|UHD|Iris|Mali|Adreno|PowerVR|Radeon Graphics/i.test(r)?1.5:2)*1073741824;})();
+const METER={disk:null};
+function meter(el,frac,txt){const lvl=frac<.6?'':frac<.85?'mid':'hi';el.className='lp mt '+lvl;el.hidden=false;el.querySelector('s').style.width=Math.max(frac>0?3:0,Math.min(100,frac*100)).toFixed(1)+'%';const v=el.querySelector('u');if(v.textContent!==txt)v.textContent=txt;}
+function drawMeters(){if(OUT)return;const v=$('#vramLbl');if(v){const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.vr||0:0,n=vramNow()+o;meter(v,n/VBUDGET,fmtB(n));}
+  const d=$('#diskLbl');if(d&&METER.disk)meter(d,METER.disk.quota?METER.disk.usage/METER.disk.quota:0,fmtB(METER.disk.usage));}
+async function diskMeter(){if(OUT||!navigator.storage?.estimate)return;try{const e=await navigator.storage.estimate();METER.disk={usage:+e.usage||0,quota:+e.quota||0};drawMeters();}catch(e){}}
+if(!OUT){setTimeout(diskMeter,1500);setInterval(diskMeter,4000);}
+function drawLoad(){drawMeters();const el=$('#loadLbl');if(!el||OUT)return;const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.ema:0,e=Math.max(LOAD.ema,o);
   const lvl=e<24?'':e<40?'mid':'hi';el.className='lp '+lvl;el.hidden=false;el.innerHTML=`<b></b>${lvl==='hi'?'Carga alta':lvl==='mid'?'Carga media':'Carga baja'}`;}
 function loadLoop(now){if(LOAD.last&&document.visibilityState==='visible'){const d=now-LOAD.last;
     if(d<2000){LOAD.ema+=(Math.min(d,250)-LOAD.ema)*.05;const live=OUT||document.fullscreenElement;
@@ -3089,7 +3116,9 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Tu sesión quedó guardada. Cuando la placa vuelva, la página se recarga sola y sigue donde estabas.':'Your session is saved. When the card comes back, the page reloads by itself and picks up where you were.',
 'Recargar ahora':'Reload now',
 'Sesión recuperada.':'Session recovered.',
-'Abrir desde su lugar':'Open from where they are','Copias para recuperar la sesión si algo se cuelga:':'Copies to recover the session if something crashes:','nada':'nothing','menos de 1 MB':'less than 1 MB','Liberar espacio':'Free up space',
+'Abrir desde su lugar':'Open from where they are','Disco':'Disk',
+'Lo que ocupa xekuoia en el disco, sobre el límite que le da el navegador. Clic: ver y liberar espacio.':'What xekuoia takes up on the disk, out of the limit the browser gives it. Click: see and free up space.',
+'Memoria de la placa de video que usa xekuoia (estimada). Si se pone roja, quitá videos o bajá la Calidad en vivo en Salida.':'Graphics card memory xekuoia uses (estimated). If it turns red, remove videos or lower Live quality in Output.','Copias para recuperar la sesión si algo se cuelga:':'Copies to recover the session if something crashes:','nada':'nothing','menos de 1 MB':'less than 1 MB','Liberar espacio':'Free up space',
 'Los videos de más de 300 MB no se copian: se vuelven a abrir desde su archivo, así que dejá conectado el disco o pendrive donde están. Las copias de lo que ya no usás se borran solas.':'Videos over 300 MB are not copied: they are reopened from their file, so keep the drive or USB stick they are on connected. Copies of what you no longer use are deleted on their own.',
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
