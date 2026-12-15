@@ -332,7 +332,7 @@ async function addFiles(files,o={}){
 let ABLOB=null,AHASH='';
 async function loadAudio(f,opts={}){
   try{actx=actx||new AudioContext();abuf=await actx.decodeAudioData(await f.arrayBuffer());ENVB=await buildBands(abuf);ENV=ENVB.all;ENVDUR=abuf.duration;aname=opts.name||f.name;ABLOB=f;stopLive();AUD.mode='file';specT=-1;
-    AHASH=opts.hash||await hashFile(f,aname);if(!opts.noCache)cacheMedia(AHASH,f,aname);saveBin();
+    const old=AHASH;AHASH=opts.hash||await hashFile(f,aname);if(!opts.noCache)cacheMedia(AHASH,f,aname);saveBin();if(old&&old!==AHASH)mediaTidy();
     buildBin();drawSound();syncDur();if(S.playing)startAudio();refresh();if(!opts.quiet){if(Math.abs(Math.min(MAXDUR,abuf.duration)-S.dur)>.5)askFit();else toast('Track cargado: '+aname);}}
   catch(e){toast('No se pudo leer ese audio. Probá con MP3 o WAV.');}
 }
@@ -408,8 +408,8 @@ function buildBin(){
 if(!OUT){
 $('#bin').addEventListener('click',e=>{
   const tile=e.target.closest('.clip');if(!tile)return;const id=+tile.dataset.id;
-  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];b.el.pause();URL.revokeObjectURL(b.url);BIN.splice(i,1);
-    for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();}
+  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;b.el.pause?.();URL.revokeObjectURL(b.url);BIN.splice(i,1);
+    for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();mediaTidy();}
   else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,N);S.selL=N.id;S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();}}
   else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,N);S.selL=N.id;S.tab='fuente';S.selU='media';buildCats();buildBrowser();}}
   buildBin();buildLayers();buildInsp();syncVideos();custom();refresh();
@@ -425,7 +425,24 @@ if(!OUT){
 document.addEventListener('dragenter',e=>{if(hasFiles(e)){dragDepth++;mon.classList.add('over');}});
 document.addEventListener('dragleave',e=>{if(hasFiles(e)){dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)mon.classList.remove('over');}});
 document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
-document.addEventListener('drop',e=>{if(!hasFiles(e)){const u=e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain');if(u&&/^https?:\/\//.test(u.trim())){e.preventDefault();mon.classList.remove('over');dragDepth=0;addLink(u.split('\n')[0]);}return;}e.preventDefault();dragDepth=0;mon.classList.remove('over');const fs=[...e.dataTransfer.files];if(RELINK.open){relinkFiles(fs);return;}const pj=fs.find(isProjectFile);if(pj){guard(()=>openProjectFile(pj));return;}addFiles(fs);});
+document.addEventListener('drop',e=>{if(!hasFiles(e)){const u=e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain');if(u&&/^https?:\/\//.test(u.trim())){e.preventDefault();mon.classList.remove('over');dragDepth=0;addLink(u.split('\n')[0]);}return;}e.preventDefault();dragDepth=0;mon.classList.remove('over');const fs=[...e.dataTransfer.files];const hp=grabHandles(e.dataTransfer);
+  const go=()=>{if(RELINK.open){relinkFiles(fs);return;}const pj=fs.find(isProjectFile);if(pj){guard(()=>openProjectFile(pj));return;}addFiles(fs);};
+  if(hp)hp.then(hs=>{pairHandles(fs,hs);go();});else go();});
+/* file handles: asked for during the drop (the browser only allows it then), matched to the files by name and size */
+function grabHandles(dt){try{const its=[...dt.items].filter(i=>i.kind==='file');if(!its.length||typeof its[0].getAsFileSystemHandle!=='function')return null;
+  return Promise.race([Promise.all(its.map(i=>i.getAsFileSystemHandle().catch(()=>null))),new Promise(r=>setTimeout(()=>r([]),1500))]);}catch(e){return null;}}
+function pairHandles(fs,hs){const left=(hs||[]).filter(h=>h&&h.kind==='file');for(const f of fs){const i=left.findIndex(h=>h.name===f.name);if(i>=0){FH.set(f,left[i]);left.splice(i,1);}}}
+/* the file buttons use the system picker when there is one, so the app gets a handle to each file too */
+const PICK={fileIn:fs=>addFiles(fs),relinkIn:fs=>relinkFiles(fs),trackIn:fs=>fs[0]&&loadAudio(fs[0])};
+const PICK_TYPES={image:['.png','.jpg','.jpeg','.gif','.webp','.avif','.svg'],video:['.mp4','.webm','.mov','.m4v','.mkv'],audio:['.mp3','.wav','.ogg','.oga','.m4a','.aac','.flac','.opus']};
+if(!OUT&&typeof window.showOpenFilePicker==='function'&&window.self===window.top)document.addEventListener('click',e=>{
+  const inp=e.target.matches?.('input[type=file]')?e.target:e.target.closest?.('label')?.querySelector('input[type=file]');if(!inp||!PICK[inp.id])return;
+  if(inp.dataset.native){delete inp.dataset.native;return;}
+  e.preventDefault();const acc=inp.accept||'',accept={};
+  for(const k of ['image','video','audio'])if(acc.includes(k+'/'))accept[k+'/*']=PICK_TYPES[k];
+  if(/\.obj/.test(acc))accept['application/octet-stream']=['.obj','.mtl','.glb','.gltf','.stl'];
+  showOpenFilePicker({multiple:inp.multiple,types:[{description:inp.id==='trackIn'?'Audio':'Imágenes, videos y audio',accept}],excludeAcceptAllOption:false}).then(async hs=>{const fs=[];for(const h of hs){try{const f=await h.getFile();FH.set(f,h);fs.push(f);}catch(err){}}if(fs.length)PICK[inp.id](fs);})
+    .catch(err=>{if(err&&err.name!=='AbortError'){try{inp.dataset.native='1';inp.click();}catch(e2){}}});},true);
 document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('text/uri-list'))e.preventDefault();});
 }
 
@@ -2693,7 +2710,17 @@ const IDB={db:null,put(k,v){return this._put(k,v);},get(k){return this._get(k);}
 async function hashFile(f,name){try{const part=f.size>2e6?new Blob([f.slice(0,1e6),f.slice(f.size-1e6)]):f;const d=await crypto.subtle.digest('SHA-256',await part.arrayBuffer());
   return 'h'+[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')+'-'+f.size;}catch(e){return 'n'+(name||f.name||'archivo')+'-'+f.size;}}
 let cacheWarned=false;
-function cacheMedia(hash,blob,name){if(OUT||!hash)return;IDB.put(hash,{blob,name,type:blob.type}).catch(()=>{if(!cacheWarned){cacheWarned=true;toast('El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto con archivos para no perderlos.');}});}
+/* disk care: files over BIG are not copied into the browser; when the browser gives us a handle to the original file
+   (drag and drop or the system file picker), only that tiny handle is kept, and after a crash the file is reopened from its place */
+const BIG=300*1048576,FH=new WeakMap();
+function cacheMedia(hash,blob,name){if(OUT||!hash||!blob)return;const h=FH.get(blob),big=blob.size>BIG;
+  if(big&&!h){IDB._del(hash).catch(()=>{});return;}
+  const rec={name,type:blob.type,size:blob.size};if(!big)rec.blob=blob;if(h)rec.handle=h;
+  IDB.put(hash,rec).catch(()=>{if(!cacheWarned){cacheWarned=true;toast('El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto con archivos para no perderlos.');}});}
+/* reopen a file from its handle without asking, when the browser already allows it */
+async function fromHandle(h,ask){try{if(!h||typeof h.getFile!=='function'||h.kind!=='file')return null;
+  let st=await h.queryPermission({mode:'read'});if(st!=='granted'&&ask)st=await h.requestPermission({mode:'read'});if(st!=='granted')return null;
+  const f=await h.getFile();FH.set(f,h);return f;}catch(e){return null;}}
 function binManifest(){return BIN.map(b=>({id:b.id,name:b.name,kind:b.kind,size:b.size||0,type:b.type||'',hash:b.hash||'',url:b.remote?b.url:undefined,thumb:b.thumb||undefined}));}
 let binT;
 function saveBin(){markDirty();}
@@ -2720,12 +2747,14 @@ async function restoreMedia(items,audio,bundle={},keep=[]){
     const b=bundle[m.hash];if(b){addMedia(new File([b],m.name,{type:m.type||''}),m.name,m.id,refreshMedia,{hash:m.hash},m.kind);continue;}
     let rec=null;try{rec=m.hash?await IDB.get(m.hash):null;}catch(e){}
     if(rec&&rec.blob){addMedia(rec.blob,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
-    missing.push({...m,audio:false});
+    const hf=rec&&rec.handle?await fromHandle(rec.handle):null;
+    if(hf){addMedia(hf,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
+    missing.push({...m,audio:false,fh:rec&&rec.handle||null});
   }
   if(audio&&audio.hash){
     if(AHASH===audio.hash&&abuf){}
-    else{let blob=bundle[audio.hash]?new File([bundle[audio.hash]],audio.name):null;let rec=null;if(!blob){try{rec=await IDB.get(audio.hash);}catch(e){}if(rec)blob=rec.blob;}
-      if(blob)await loadAudio(blob,{hash:audio.hash,name:audio.name,noCache:!bundle[audio.hash],quiet:true});else missing.push({...audio,audio:true,kind:'audio'});}}
+    else{let blob=bundle[audio.hash]?new File([bundle[audio.hash]],audio.name):null;let rec=null;if(!blob){try{rec=await IDB.get(audio.hash);}catch(e){}if(rec)blob=rec.blob||(rec.handle?await fromHandle(rec.handle):null);}
+      if(blob)await loadAudio(blob,{hash:audio.hash,name:audio.name,noCache:!bundle[audio.hash],quiet:true});else missing.push({...audio,audio:true,kind:'audio',fh:rec&&rec.handle||null});}}
   for(const m of items)if(m.id>=binId)binId=m.id+1;
   saveBin();return missing;
 }
@@ -2785,10 +2814,10 @@ async function applyProject(data,bundle={},keep=[]){
   const missing=await restoreMedia(data.media,data.audio,bundle,hold);
   for(const b of keep)if(!BIN.some(x=>x.url===b.url))URL.revokeObjectURL(b.url);
   refreshMedia();buildBin();if(OUTS.size||childWin)sendAll();markClean();
-  if(missing.length)openRelink(missing);
+  if(missing.length)openRelink(missing);mediaTidy();
 }
 function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.name='Proyecto sin nombre';
-  clearScenes();applyScene('Analógico 16 mm');buildBin();drawSound();updateProjBtn();markClean();
+  clearScenes();applyScene('Analógico 16 mm');buildBin();drawSound();updateProjBtn();markClean();mediaTidy();
   toast('Proyecto nuevo.',{label:'Deshacer',fn:()=>applyProject(prev,{},keep)});}
 /* relink missing files */
 const RELINK={open:false,items:[]};
@@ -2798,14 +2827,21 @@ const mb=n=>n?(n/1048576).toFixed(n<1048576*10?1:0).replace('.',',')+' MB':'';
 function drawRelink(){const left=RELINK.items.filter(m=>!m.done);
   $('#relinkBody').innerHTML=`<p>${left.length?`Faltan ${left.length===1?'1 archivo':left.length+' archivos'} de este proyecto. Soltalos acá o elegilos: se reconectan por nombre y tamaño.`:'Listo: todos los archivos están reconectados.'}</p>
    <ul class="rlist">${RELINK.items.map(m=>`<li class="${m.done?'ok':''}">${m.thumb?`<img src="${esc(m.thumb)}" alt="">`:`<span class="ph">${m.audio?'♪':''}</span>`}<span><b>${esc(m.name)}</b><small>${m.done?'Reconectado':(m.audio?'Track de audio':m.kind==='video'?'Video':m.kind==='model'?'Objeto 3D':'Imagen')+(m.size?', '+mb(m.size):'')}</small></span></li>`).join('')}</ul>`;
-  $('#relinkPick').hidden=!left.length;$('#relinkClose').textContent=left.length?'Seguir sin estos archivos':'Cerrar';}
+  $('#relinkPick').hidden=!left.length;$('#relinkPerm').hidden=!left.some(m=>m.fh);$('#relinkPick').classList.toggle('solid',!left.some(m=>m.fh));$('#relinkClose').textContent=left.length?'Seguir sin estos archivos':'Cerrar';}
+async function relinkPerm(){let n=0,fail=0;
+  for(const m of RELINK.items){if(m.done||!m.fh)continue;const f=await fromHandle(m.fh,true);if(!f){fail++;continue;}m.done=true;n++;
+    if(m.audio)loadAudio(f,{hash:m.hash,name:m.name,noCache:true,quiet:true});else addMedia(f,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);}
+  drawRelink();if(n)refreshMedia();
+  if(fail)toast(fail===1?'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':`No se pudieron abrir ${fail} archivos. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano.`);
+  else if(RELINK.items.every(m=>m.done))setTimeout(closeRelink,900);}
 function relinkFiles(files){let n=0;
   for(const m of RELINK.items){if(m.done)continue;const f=files.find(x=>x.name===m.name&&(!m.size||x.size===m.size))||files.find(x=>x.name===m.name);if(!f)continue;m.done=true;n++;
     if(m.audio)loadAudio(f,{quiet:true});else addMedia(f,m.name,m.id,refreshMedia,{},m.kind);}
   drawRelink();if(!n)toast('Ninguno coincide por nombre con los archivos que faltan.');else{refreshMedia();if(RELINK.items.every(m=>m.done))setTimeout(closeRelink,900);}}
 function updateProjBtn(){const b=$('#projName');if(b)b.textContent=PROJ.name;}
 if(!OUT){
-  $('#projBtn').addEventListener('click',e=>{const sh=$('#projSheet');if(sh.classList.contains('open'))closeSheet(sh);else{$('#projNameIn').value=PROJ.name;openSheet(sh,e.currentTarget);}});
+  $('#projBtn').addEventListener('click',e=>{const sh=$('#projSheet');if(sh.classList.contains('open'))closeSheet(sh);else{$('#projNameIn').value=PROJ.name;openSheet(sh,e.currentTarget);drawDisk();}});
+  $('#diskFree').addEventListener('click',diskFree);
   $('#projNameIn').addEventListener('input',e=>{PROJ.name=e.target.value.trim()||'Proyecto sin nombre';updateProjBtn();persist();});
   $('#saveLight').addEventListener('click',saveProjectLight);
   $('#saveZip').addEventListener('click',saveProjectZip);
@@ -2818,7 +2854,7 @@ if(!OUT){
   $('#unsCancel').addEventListener('click',closeGuard);
   addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue='';}});
   $('#relinkIn').addEventListener('change',e=>{relinkFiles([...e.target.files]);e.target.value='';});
-  $('#relinkClose').addEventListener('click',closeRelink);
+  $('#relinkClose').addEventListener('click',closeRelink);$('#relinkPerm').addEventListener('click',relinkPerm);
   document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
     if(k==='s'){e.preventDefault();e.shiftKey?saveProjectZip():saveProjectLight();}else if(k==='o'){e.preventDefault();guard(()=>$('#openIn').click());}});
 }
@@ -2832,19 +2868,29 @@ function rescueSave(now,force){if(OUT||!READY||(!DIRTY&&!force))return Promise.r
   let rec;try{rec={v:1,at:Date.now(),data:projectData(),live:AUD.mode==='live'&&AUD.an?{dev:AUD.devId||''}:null};}catch(e){return Promise.resolve();}
   return RESCUE.busy=IDB._put(RESCUE_KEY,rec).catch(()=>{}).finally(()=>{RESCUE.busy=null;});}
 function rescueDrop(){RESCUE.due=false;return IDB._del(RESCUE_KEY).catch(()=>{});}
-const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH].filter(Boolean);
-async function mediaPrune(keep){try{for(const k of await IDB._keys())if(k!==RESCUE_KEY&&!keep.includes(k))await IDB._del(k);}catch(e){}}
+const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH,...(RELINK.open?RELINK.items.filter(m=>!m.done).map(m=>m.hash):[])].filter(Boolean);
+async function mediaPrune(){try{const ks=await IDB._keys(),keep=keptHashes();for(const k of ks)if(k!==RESCUE_KEY&&!keep.includes(k))await IDB._del(k);}catch(e){}}
+/* after a file is removed or the project changes, drop the copies nobody uses (after the undo window) */
+let tidyT;function mediaTidy(){if(OUT)return;clearTimeout(tidyT);tidyT=setTimeout(()=>{mediaPrune().then(()=>{if($('#projSheet')?.classList.contains('open'))drawDisk();});},8000);}
+/* disk meter in the Project sheet, and a button to free the copies (handles to the original files stay, they weigh nothing) */
+const gb=n=>n>=1073741824?(n/1073741824).toFixed(1).replace('.',',')+' GB':n>=1048576?Math.round(n/1048576)+' MB':n>0?'menos de 1 MB':'nada';
+async function diskUse(){let n=0;try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(r&&r.blob&&r.blob.size)n+=r.blob.size;}}catch(e){}return n;}
+async function drawDisk(){const el=$('#diskUse');if(!el)return;const n=await diskUse();el.textContent=gb(n);$('#diskFree').disabled=!n;}
+async function diskFree(){const before=await diskUse();if(!before)return;
+  try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(!r||!r.blob)continue;
+    if(r.handle)await IDB._put(k,{name:r.name,type:r.type,size:r.size||r.blob.size,handle:r.handle});else await IDB._del(k);}}catch(e){}
+  await drawDisk();toast(`Listo: se liberaron ${gb(before)}. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos.`);}
 async function rescueOffer(){let rec=null;try{rec=await IDB._get(RESCUE_KEY);}catch(e){return;}
   let auto=false;try{auto=sessionStorage.getItem('xekuoia-auto')==='1';sessionStorage.removeItem('xekuoia-auto');}catch(e){}
   const ok=rec&&typeof rec==='object'&&rec.data&&typeof rec.data==='object'&&rec.data.app==='xekuoia'&&rec.data.state&&typeof rec.data.state==='object'&&Array.isArray(rec.data.state.layers);
-  if(!ok){if(rec)rescueDrop();mediaPrune(keptHashes());return;}
+  if(!ok){if(rec)rescueDrop();mediaPrune();return;}
   RESCUE.rec=rec;if(auto){rescueApply();return;}
   $('#rescue').classList.add('open');setTimeout(()=>$('#rescYes').focus(),50);}
 async function rescueApply(){const rec=RESCUE.rec;RESCUE.rec=null;$('#rescue').classList.remove('open');if(!rec)return;
-  await applyProject(rec.data,{},BIN.slice());markDirty();await rescueSave(true,true);mediaPrune(keptHashes());
+  await applyProject(rec.data,{},BIN.slice());markDirty();await rescueSave(true,true);mediaPrune();
   const dev=rec.live&&typeof rec.live==='object'&&typeof rec.live.dev==='string'&&rec.live.dev.length<300?rec.live.dev:null;
   if(dev!==null)toast('Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.',{label:'Escuchar',fn:()=>startLive(dev||undefined)});else toast('Sesión recuperada.');}
-function rescueDiscard(){RESCUE.rec=null;$('#rescue').classList.remove('open');rescueDrop();mediaPrune(keptHashes());}
+function rescueDiscard(){RESCUE.rec=null;$('#rescue').classList.remove('open');rescueDrop();mediaPrune();}
 if(!OUT){
   $('#rescYes').addEventListener('click',rescueApply);$('#rescNo').addEventListener('click',rescueDiscard);
   setInterval(()=>{if(!RESCUE.due||RESCUE.busy)return;if(window.requestIdleCallback)requestIdleCallback(()=>rescueSave(),{timeout:1500});else rescueSave();},4000);
@@ -2943,7 +2989,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Un archivo liviano, de pocos KB, con capas, efectos, animaciones y estilos. Tus videos, imágenes y música no van adentro: al abrirlo, los volvés a soltar.':'A light file, a few KB, with layers, effects, animations and styles. Your videos, images and music aren’t inside: when you open it, you drop them in again.',
 'Todo junto en un paquete para llevarlo a otra compu o guardarlo de respaldo. Pesa lo que pesen tus archivos.':'Everything in one package, to take to another computer or keep as a backup. It weighs as much as your files.',
 'Abrir proyecto':'Open project','Proyecto nuevo':'New project','Proyecto nuevo.':'New project.',
-'Cada sesión empieza de cero: el navegador no guarda nada al cerrar la pestaña. Para retomar este trabajo, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.':'Every session starts fresh: the browser keeps nothing when you close the tab. To pick this work up later, save it here. You can also drop a project on the monitor to open it.',
+'Si cerrás la pestaña sin guardar, la app te ofrece recuperar la sesión al volver a abrirla. Para retomar este trabajo cuando quieras, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.':'If you close the tab without saving, the app offers to recover the session when you open it again. To pick this work up whenever you want, save it here. You can also drop a project on the monitor to open it.',
 'Este proyecto no está guardado':'This project isn’t saved','Si seguís, se pierden los cambios. Para volver a abrir esta sesión más adelante, guardala antes.':'If you continue, your changes are lost. To open this session again later, save it first.',
 'Guardar con archivos':'Save with files','No guardar':'Don’t save','Cancelar':'Cancel','Hay cambios sin guardar':'Unsaved changes',
 'Proyecto (Ctrl+S guarda, Ctrl+O abre)':'Project (Ctrl+S saves, Ctrl+O opens)','Reconectar archivos':'Relink files','Seguir sin estos archivos':'Continue without these files','Elegir archivos':'Choose files','Reconectar':'Relink','Reconectado':'Relinked',
@@ -3043,6 +3089,9 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Tu sesión quedó guardada. Cuando la placa vuelva, la página se recarga sola y sigue donde estabas.':'Your session is saved. When the card comes back, the page reloads by itself and picks up where you were.',
 'Recargar ahora':'Reload now',
 'Sesión recuperada.':'Session recovered.',
+'Abrir desde su lugar':'Open from where they are','Copias para recuperar la sesión si algo se cuelga:':'Copies to recover the session if something crashes:','nada':'nothing','menos de 1 MB':'less than 1 MB','Liberar espacio':'Free up space',
+'Los videos de más de 300 MB no se copian: se vuelven a abrir desde su archivo, así que dejá conectado el disco o pendrive donde están. Las copias de lo que ya no usás se borran solas.':'Videos over 300 MB are not copied: they are reopened from their file, so keep the drive or USB stick they are on connected. Copies of what you no longer use are deleted on their own.',
+'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
 'Calidad en vivo':'Live quality',
@@ -3077,7 +3126,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],

@@ -113,7 +113,8 @@
   <div class="popt"><button class="btn solid" id="saveLight">Guardar proyecto</button><p>Un archivo liviano, de pocos KB, con capas, efectos, animaciones y estilos. Tus videos, imágenes y música no van adentro: al abrirlo, los volvés a soltar. <kbd>Ctrl</kbd> <kbd>S</kbd></p></div>
   <div class="popt"><button class="btn" id="saveZip">Guardar con archivos (.zip)</button><p>Todo junto en un paquete para llevarlo a otra compu o guardarlo de respaldo. Pesa lo que pesen tus archivos. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></p></div>
   <div class="acts2"><button class="btn" id="openProj">Abrir proyecto</button><input type="file" id="openIn" accept=".json,.zip,application/json,application/zip" hidden><button class="btn" id="newProj">Proyecto nuevo</button></div>
-  <p class="note" style="margin:0">Cada sesión empieza de cero: el navegador no guarda nada al cerrar la pestaña. Para retomar este trabajo, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.</p>
+  <div class="popt" id="diskOpt"><p style="margin:0">Copias para recuperar la sesión si algo se cuelga: <b id="diskUse">nada</b></p><p>Los videos de más de 300 MB no se copian: se vuelven a abrir desde su archivo, así que dejá conectado el disco o pendrive donde están. Las copias de lo que ya no usás se borran solas.</p><button class="btn" id="diskFree" style="margin-top:8px" disabled>Liberar espacio</button></div>
+  <p class="note" style="margin:0">Si cerrás la pestaña sin guardar, la app te ofrece recuperar la sesión al volver a abrirla. Para retomar este trabajo cuando quieras, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.</p>
 </div>
 
 <div class="sheet" id="soundSheet" role="dialog" aria-labelledby="sndT">
@@ -173,7 +174,7 @@
   <div class="dlg">
     <h3 id="relinkT">Reconectar archivos</h3>
     <div id="relinkBody"></div>
-    <div class="acts"><button class="btn" id="relinkClose">Seguir sin estos archivos</button><label class="btn solid" id="relinkPick" style="position:relative;cursor:pointer">Elegir archivos<input type="file" id="relinkIn" multiple accept="image/*,video/*,audio/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+    <div class="acts"><button class="btn" id="relinkClose">Seguir sin estos archivos</button><button class="btn solid" id="relinkPerm" hidden>Abrir desde su lugar</button><label class="btn solid" id="relinkPick" style="position:relative;cursor:pointer">Elegir archivos<input type="file" id="relinkIn" multiple accept="image/*,video/*,audio/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
   </div>
 </div>
 <input type="file" id="modelIn" multiple accept=".obj,.mtl,.glb,.gltf,.stl,.svg,image/*" hidden>
