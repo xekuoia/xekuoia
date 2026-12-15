@@ -828,13 +828,63 @@ body.llset .llist{height:var(--llH);max-height:none}
 .fxbar .tsel span{font-size:11px;letter-spacing:-.01em;overflow-wrap:anywhere}
 @media (min-width:921px) and (max-width:1440px){.fxl{width:262px}.fxbar .cats button{padding:0 6px;gap:5px}.fxbar .tiles{gap:6px}}
 .fxbar .tsel span{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
+/* modo Editar / Escenas (dic 2026): qué hacen los pads y la barra bajo el monitor */
+.fxmode{flex:none;width:74px;display:flex;flex-direction:column;gap:4px;padding-right:12px;border-right:1px solid var(--line);justify-content:center}
+.fxmcap{font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.fxmode button{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.fxmode button[aria-checked=true]{background:var(--surface2);border-color:var(--ink);color:var(--ink)}
+.fxmode button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.fxmode button[aria-checked=false]:hover{border-color:var(--ink2);color:var(--ink)}}
+.fxmk{align-self:flex-start;margin-top:2px;font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:2px 4px;background:none}
+body[data-pmode=escenas] .fxbar .fxl,body[data-pmode=escenas] .fxbar .fxr{display:none}
+.fxsc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fxsc[hidden]{display:none}
+.fxsc .fxhd{align-items:center;min-width:0}
+.schd{display:flex;align-items:baseline;gap:8px;flex:none}
+.schd small.hot{color:var(--ink)}
+.schint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scctl{display:flex;align-items:center;gap:8px;flex:none}
+.scxf2{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.scxf2 select{height:24px;font-size:12px}
+.scctl .btn{height:24px;font-size:12px;padding:0 10px}
+.scgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:5px 6px}
+/* casilleros: un botón para ir y, si está lleno, actualizar y borrar a la vista */
+.slot{display:block}
+.slot .sgo{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;border-radius:inherit}
+.slot .sgo:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.slot:focus-visible{outline:0}
+.scgrid .slot{max-width:none;height:auto;min-height:0;border-radius:8px}
+.slot .splus{position:absolute;right:6px;top:3px;font-size:13px;line-height:1;color:var(--mute)}
+.scgrid .slot:not(.full) .sn{left:7px;top:auto;bottom:4px;transform:none}
+.slot .sn{font-size:10.5px}
+.slot .sacts{position:absolute;right:3px;top:3px;display:flex;gap:2px;opacity:0;transition:opacity .12s ease}
+.slot:hover .sacts,.slot:focus-within .sacts,.slot.mod .sacts{opacity:1}
+.slot.mod .sact[data-act=del]{display:none}
+.slot:hover .sact[data-act=del],.slot:focus-within .sact[data-act=del]{display:grid}
+.sact{display:grid;place-items:center;width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.sact svg{width:12px;height:12px}
+.sact.hot{border-color:var(--ink);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.sact:hover{border-color:var(--ink);color:var(--ink)}}
+.sact:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.slot .smod{position:absolute;left:7px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.slot.mod{border-style:dashed;border-color:var(--ink)}
+.slot.hold{border-color:var(--ink);animation:schold 1s linear forwards}
+@keyframes schold{from{box-shadow:inset 0 0 0 1px var(--ink)}to{box-shadow:inset 0 0 0 3px var(--ink)}}
+@keyframes schit{from{background-color:color-mix(in srgb,var(--ink) 30%,var(--surface2))}}
+.slot.hit{animation:schit .35s ease-out}
+.slot.hit.hold{animation:schold 1s linear forwards}
+.drawer .slots{grid-template-columns:repeat(8,minmax(0,1fr))}
+/* en pantallas anchas las escenas viven en la barra (modo Escenas); el cajón queda para Media */
+@media (min-width:921px){#drScn,#drTabScn{display:none}}
+@media (min-width:921px) and (max-width:1240px){.schint{display:none}}
+@media (prefers-reduced-motion:reduce){.slot.hold,.slot.hit,.slot .sacts{animation:none;transition:none}}
 </style>
 </head>
 <body data-layout="side">
 <header class="top">
   <div class="brand"><svg class="logo" viewBox="0 0 768.75 131.25" fill="currentColor" role="img" aria-label="xekuoia" xmlns="http://www.w3.org/2000/svg"><path d="M759 131.25C754.029 131.25 750 127.221 750 122.25V112.5V102.75C750 97.7794 745.971 93.75 741 93.75H731.25H712.5H702.75C697.779 93.75 693.75 97.7794 693.75 102.75V112.5V122.25C693.75 127.221 689.721 131.25 684.75 131.25H684C679.029 131.25 675 127.221 675 122.25V112.5V93.75V75V56.25V37.5V27.75C675 22.7794 679.029 18.75 684 18.75H684.75C689.721 18.75 693.75 22.7794 693.75 27.75V37.5V56.25V66C693.75 70.9706 697.779 75 702.75 75H712.5H731.25H741C745.971 75 750 70.9706 750 66V56.25V37.5V27.75C750 22.7794 754.029 18.75 759 18.75H759.75C764.721 18.75 768.75 22.7794 768.75 27.75V37.5V56.25V75V93.75V112.5V122.25C768.75 127.221 764.721 131.25 759.75 131.25H759ZM750 9.75C750 14.7206 745.971 18.75 741 18.75H731.25H712.5H702.75C697.779 18.75 693.75 14.7206 693.75 9.75V9C693.75 4.02944 697.779 0 702.75 0H712.5H731.25H741C745.971 0 750 4.02944 750 9V9.75Z"/><path d="M637.5 112.5H647.25C652.221 112.5 656.25 116.529 656.25 121.5V122.25C656.25 127.221 652.221 131.25 647.25 131.25H637.5H618.75H600H581.25H571.5C566.529 131.25 562.5 127.221 562.5 122.25V121.5C562.5 116.529 566.529 112.5 571.5 112.5H581.25H591C595.971 112.5 600 108.471 600 103.5V93.75V75V56.25V37.5V27.75C600 22.7794 595.971 18.75 591 18.75H581.25H571.5C566.529 18.75 562.5 14.7206 562.5 9.75V9C562.5 4.02944 566.529 0 571.5 0H581.25H600H618.75H637.5H647.25C652.221 0 656.25 4.02944 656.25 9V9.75C656.25 14.7206 652.221 18.75 647.25 18.75H637.5H627.75C622.779 18.75 618.75 22.7794 618.75 27.75V37.5V56.25V75V93.75V103.5C618.75 108.471 622.779 112.5 627.75 112.5H637.5Z"/><path d="M506.25 112.5H516C520.971 112.5 525 116.529 525 121.5V122.25C525 127.221 520.971 131.25 516 131.25H506.25H487.5H477.75C472.779 131.25 468.75 127.221 468.75 122.25V121.5C468.75 116.529 472.779 112.5 477.75 112.5H487.5H506.25ZM534 112.5C529.029 112.5 525 108.471 525 103.5V93.75V75V56.25V37.5V27.75C525 22.7794 529.029 18.75 534 18.75H534.75C539.721 18.75 543.75 22.7794 543.75 27.75V37.5V56.25V75V93.75V103.5C543.75 108.471 539.721 112.5 534.75 112.5H534ZM468.75 103.5C468.75 108.471 464.721 112.5 459.75 112.5H459C454.029 112.5 450 108.471 450 103.5V93.75V75V56.25V37.5V27.75C450 22.7794 454.029 18.75 459 18.75H459.75C464.721 18.75 468.75 22.7794 468.75 27.75V37.5V56.25V75V93.75V103.5ZM525 9.75C525 14.7206 520.971 18.75 516 18.75H506.25H487.5H477.75C472.779 18.75 468.75 14.7206 468.75 9.75V9C468.75 4.02944 472.779 0 477.75 0H487.5H506.25H516C520.971 0 525 4.02944 525 9V9.75Z"/><path d="M393.75 112.5H403.5C408.471 112.5 412.5 116.529 412.5 121.5V122.25C412.5 127.221 408.471 131.25 403.5 131.25H393.75H375H365.25C360.279 131.25 356.25 127.221 356.25 122.25V121.5C356.25 116.529 360.279 112.5 365.25 112.5H375H393.75ZM421.5 112.5C416.529 112.5 412.5 108.471 412.5 103.5V93.75V75V56.25V37.5V18.75V9C412.5 4.02944 416.529 0 421.5 0H422.25C427.221 0 431.25 4.02944 431.25 9V18.75V37.5V56.25V75V93.75V103.5C431.25 108.471 427.221 112.5 422.25 112.5H421.5ZM356.25 103.5C356.25 108.471 352.221 112.5 347.25 112.5H346.5C341.529 112.5 337.5 108.471 337.5 103.5V93.75V75V56.25V37.5V18.75V9C337.5 4.02944 341.529 0 346.5 0H347.25C352.221 0 356.25 4.02944 356.25 9V18.75V37.5V56.25V75V93.75V103.5Z"/><path d="M309 131.25C304.029 131.25 300 127.221 300 122.25V121.5C300 116.529 304.029 112.5 309 112.5H309.75C314.721 112.5 318.75 116.529 318.75 121.5V122.25C318.75 127.221 314.721 131.25 309.75 131.25H309ZM234 131.25C229.029 131.25 225 127.221 225 122.25V112.5V93.75V75V56.25V37.5V18.75V9C225 4.02944 229.029 0 234 0H234.75C239.721 0 243.75 4.02944 243.75 9V18.75V37.5V47.25C243.75 52.2206 247.779 56.25 252.75 56.25H253.5C258.471 56.25 262.5 60.2794 262.5 65.25V66C262.5 70.9706 266.529 75 271.5 75H272.25C277.221 75 281.25 79.0294 281.25 84V84.75C281.25 89.7206 285.279 93.75 290.25 93.75H291C295.971 93.75 300 97.7794 300 102.75V103.5C300 108.471 295.971 112.5 291 112.5H290.25C285.279 112.5 281.25 108.471 281.25 103.5V102.75C281.25 97.7794 277.221 93.75 272.25 93.75H271.5C266.529 93.75 262.5 89.7206 262.5 84.75V84C262.5 79.0294 258.471 75 253.5 75H252.75C247.779 75 243.75 79.0294 243.75 84V93.75V112.5V122.25C243.75 127.221 239.721 131.25 234.75 131.25H234ZM271.5 56.25C266.529 56.25 262.5 52.2206 262.5 47.25V46.5C262.5 41.5294 266.529 37.5 271.5 37.5H272.25C277.221 37.5 281.25 41.5294 281.25 46.5V47.25C281.25 52.2206 277.221 56.25 272.25 56.25H271.5ZM290.25 37.5C285.279 37.5 281.25 33.4706 281.25 28.5V27.75C281.25 22.7794 285.279 18.75 290.25 18.75H291C295.971 18.75 300 22.7794 300 27.75V28.5C300 33.4706 295.971 37.5 291 37.5H290.25ZM309 18.75C304.029 18.75 300 14.7206 300 9.75V9C300 4.02944 304.029 0 309 0H309.75C314.721 0 318.75 4.02944 318.75 9V9.75C318.75 14.7206 314.721 18.75 309.75 18.75H309Z"/><path d="M187.5 112.5H197.25C202.221 112.5 206.25 116.529 206.25 121.5V122.25C206.25 127.221 202.221 131.25 197.25 131.25H187.5H168.75H150H131.25H121.5C116.529 131.25 112.5 127.221 112.5 122.25V112.5V93.75V75V56.25V37.5V18.75V9C112.5 4.02944 116.529 0 121.5 0H131.25H150H168.75H187.5H197.25C202.221 0 206.25 4.02944 206.25 9V9.75C206.25 14.7206 202.221 18.75 197.25 18.75H187.5H168.75H150H140.25C135.279 18.75 131.25 22.7794 131.25 27.75V37.5V47.25C131.25 52.2206 135.279 56.25 140.25 56.25H150H168.75H178.5C183.471 56.25 187.5 60.2794 187.5 65.25V66C187.5 70.9706 183.471 75 178.5 75H168.75H150H140.25C135.279 75 131.25 79.0294 131.25 84V93.75V103.5C131.25 108.471 135.279 112.5 140.25 112.5H150H168.75H187.5Z"/><path d="M84 131.25C79.0294 131.25 75 127.221 75 122.25V112.5V102.75C75 97.7794 79.0294 93.75 84 93.75H84.75C89.7206 93.75 93.75 97.7794 93.75 102.75V112.5V122.25C93.75 127.221 89.7206 131.25 84.75 131.25H84ZM9 131.25C4.02944 131.25 0 127.221 0 122.25V112.5V102.75C0 97.7794 4.02944 93.75 9 93.75H9.75C14.7206 93.75 18.75 97.7794 18.75 102.75V112.5V122.25C18.75 127.221 14.7206 131.25 9.75 131.25H9ZM75 84.75C75 89.7206 70.9706 93.75 66 93.75H65.25C60.2794 93.75 56.25 89.7206 56.25 84.75V84C56.25 79.0294 60.2794 75 65.25 75H66C70.9706 75 75 79.0294 75 84V84.75ZM27.75 93.75C22.7794 93.75 18.75 89.7206 18.75 84.75V84C18.75 79.0294 22.7794 75 27.75 75H28.5C33.4706 75 37.5 79.0294 37.5 84V84.75C37.5 89.7206 33.4706 93.75 28.5 93.75H27.75ZM46.5 75C41.5294 75 37.5 70.9706 37.5 66V65.25C37.5 60.2794 41.5294 56.25 46.5 56.25H47.25C52.2206 56.25 56.25 60.2794 56.25 65.25V66C56.25 70.9706 52.2206 75 47.25 75H46.5ZM65.25 56.25C60.2794 56.25 56.25 52.2206 56.25 47.25V46.5C56.25 41.5294 60.2794 37.5 65.25 37.5H66C70.9706 37.5 75 41.5294 75 46.5V47.25C75 52.2206 70.9706 56.25 66 56.25H65.25ZM37.5 47.25C37.5 52.2206 33.4706 56.25 28.5 56.25H27.75C22.7794 56.25 18.75 52.2206 18.75 47.25V46.5C18.75 41.5294 22.7794 37.5 27.75 37.5H28.5C33.4706 37.5 37.5 41.5294 37.5 46.5V47.25ZM84 37.5C79.0294 37.5 75 33.4706 75 28.5V18.75V9C75 4.02944 79.0294 0 84 0H84.75C89.7206 0 93.75 4.02944 93.75 9V18.75V28.5C93.75 33.4706 89.7206 37.5 84.75 37.5H84ZM18.75 28.5C18.75 33.4706 14.7206 37.5 9.75 37.5H9C4.02944 37.5 0 33.4706 0 28.5V18.75V9C0 4.02944 4.02944 0 9 0H9.75C14.7206 0 18.75 4.02944 18.75 9V18.75V28.5Z"/></svg></div>
   <button class="btn" id="projBtn" aria-expanded="false" title="Proyecto (Ctrl+S guarda, Ctrl+O abre)"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:15px;height:15px"><path d="M1.8 4.2c0-.8.6-1.4 1.4-1.4h3l1.5 1.6h5.1c.8 0 1.4.6 1.4 1.4v6.1c0 .8-.6 1.4-1.4 1.4H3.2c-.8 0-1.4-.6-1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="projName" class="pn">Proyecto sin nombre</span></button>
-  <label class="grp"><span class="cap">Estilo</span><select class="pillsel" id="scene"></select></label>
+  <label class="grp"><span class="cap">Empezar de</span><select class="pillsel" id="scene" title="Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas."></select></label>
   <div class="seg" id="fmt" role="group" aria-label="Formato del lienzo"></div>
   <label class="grp"><span class="cap">Tempo</span><input class="num mono" id="bpm" type="number" min="40" max="200" step="1"></label>
   <div class="grp durg"><span class="cap">Loop</span><input class="num mono" id="dur" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" placeholder="0:08" title="Duración del loop. Escribí minutos:segundos (2:00) o solo segundos (120). Máximo 10:00." aria-label="Duración del loop en minutos y segundos"><button class="btn icon fitdur" id="fitDur" type="button" hidden title="Ajustar el loop al largo del track" aria-label="Ajustar el loop al largo del track">♪</button></div>
@@ -875,7 +925,7 @@ body.llset .llist{height:var(--llH);max-height:none}
       <div class="scenes" role="tabpanel" id="scenes" aria-label="Escenas">
         <div class="sclbl"><b>Escenas</b><small>Shift + 1 a 8</small></div>
         <div class="slots" id="slots"></div>
-        <button class="btn" id="scSave" aria-pressed="false" title="Guardar lo que se ve ahora en un casillero">Guardar</button>
+        <button class="btn" id="scSave" title="Guardar lo que se ve ahora en el primer lugar libre">+ Guardar escena</button>
         <label class="grp scxf"><span class="cap">Transición</span><select class="pillsel" id="scXf" aria-label="Transición entre escenas"><option value="Corte">Corte</option><option value="1 beat">1 beat</option><option value="2 beats">2 beats</option><option value="4 beats">4 beats</option><option value="8 beats">8 beats</option></select></label>
       </div>
       <div class="bin" role="tabpanel" hidden id="bin" aria-label="Banco de media"></div>
@@ -883,6 +933,12 @@ body.llset .llist{height:var(--llH);max-height:none}
     </div>
     </div>
     <section class="fxbar" id="fxbar" aria-label="Efectos y pads">
+      <div class="fxmode" role="radiogroup" aria-label="Qué hacen los pads"><span class="fxmcap">Pads</span><button id="modeEd" role="radio" aria-checked="true" title="Los pads eligen familias y prenden efectos (tecla M para cambiar)">Editar</button><button id="modeSc" role="radio" aria-checked="false" title="Los pads 1 a 16 van a las escenas (tecla M para cambiar)">Escenas</button><kbd class="fxmk" aria-hidden="true">M</kbd></div>
+      <div class="fxsc" id="fxSc" hidden>
+        <div class="fxhd"><span class="schd"><b>Escenas</b><small id="scState"></small></span><small class="schint" title="Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.">Pad vacío guarda · lleno va · mantenelo para actualizar</small>
+          <span class="scctl"><label class="scxf2"><span>Transición</span><select class="pillsel" id="scXf2" aria-label="Transición entre escenas"><option value="Corte">Corte</option><option value="1 beat">1 beat</option><option value="2 beats">2 beats</option><option value="4 beats">4 beats</option><option value="8 beats">8 beats</option></select></label><button class="btn" id="scSave2" title="Guardar lo que se ve ahora en el primer lugar libre">+ Guardar escena</button></span></div>
+        <div class="scgrid" id="scGrid"></div>
+      </div>
       <div class="fxl" id="fxL"></div>
       <div class="fxr" id="fxR"><div class="fxhd"><b id="fxTitle"></b><small id="fxHint">Pads 9 a 16</small></div></div>
     </section>
@@ -1249,7 +1305,7 @@ const baseRes=()=>REC.full?1:(OUT||document.fullscreenElement)?liveScale():PREVI
 function afterStructural(){auxSweep();resizeRec();syncTop();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();setRes(baseRes());resetAllFB();refresh();persist();}
 let saveT;
 const serial=()=>({gfonts:S.gfonts.slice(),fmt:S.fmt,dur:S.dur,bpm:S.bpm,scene:S.scene,layers:S.layers.map(l=>({id:l.id,type:l.type,vis:l.vis,name:l.name,p:l.p,fx:l.fx})),master:{fx:S.master.fx}});
-function persist(){markDirty();markState();}
+function persist(){markDirty();markState();try{scnCheck();}catch(e){}}
 function freeG(g){if(!g||!gl)return;[...g.fb,g.outB,g.src].forEach(freeTarget);if(g.hist)gl.deleteTexture(g.hist);ALLOC=ALLOC.filter(t=>![...g.fb,g.outB,g.src].includes(t));}
 /* project files are untrusted input: every value is checked against what the control accepts */
 const HEX=/^#[0-9a-f]{3,8}$/i,FONTNAME=/^[\p{L}\p{N} ]{1,60}$/u,AMODES=['Fijo','Rampa','Onda','Pulso','Audio','Grabado'];
@@ -2318,7 +2374,7 @@ const PROF_DEF=()=>({configured:false,knobs:[21,22,23,24,25,26,27,28],pads:null,
 let PROF=PROF_DEF();try{const pr=JSON.parse(localStorage.getItem('bastidor-prof')||'null');if(pr&&Array.isArray(pr.knobs))PROF={...PROF_DEF(),...pr,roles:{...PROF_DEF().roles,...(pr.roles||{})}};}catch(e){}
 const saveMidi=()=>{try{localStorage.setItem('bastidor-midi',JSON.stringify(MIDIMAP));localStorage.setItem('bastidor-prof',JSON.stringify(PROF));}catch(e){}};
 const ROLES={knobs:['Perillas y faders',[['perillas','Mueven las perillas en pantalla'],['nada','Nada']]],
-  pads:['Pads',[['efectos','1 a 8 eligen la familia, 9 a 16 prenden sus efectos'],['escenas','Disparan las escenas 1 a 8'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
+  pads:['Pads',[['efectos','1 a 8 eligen la familia, 9 a 16 prenden sus efectos'],['escenas','Disparan las escenas 1 a 16'],['fuerza','Mueven perillas según la fuerza'],['capas','Muestran capas y acordes'],['nada','Nada']]],
   keys:['Teclas',[['capas','Muestran capas y acordes'],['fuerza','Mueven perillas según la fuerza'],['nada','Nada']]],
   wheel:['Rueda de modulación y pitch bend',[['perillas','Mueven las perillas 1 y 2'],['intensidad','Intensifican los efectos'],['nada','Nada']]]};
 const SEEN=new Set();let WIZ=null,WHEEL=0;
@@ -2430,6 +2486,7 @@ const padIndex=(ch,n)=>PROF.pads?PROF.pads.indexOf(ch+':'+n):LKPADS.includes(n)?
 function padTabFx(){const L=selLayer();return S.tab==='activos'?FXU.filter(u=>L.fx[u.id].on):CATS.some(c=>c[0]===S.tab)?FXU.filter(u=>u.cat===S.tab):null;}
 function padFlash(sel){const el=document.querySelector(sel);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
 function padOn(i,vel){const r=PROF.roles.pads,n=i+1;
+  if(scMode()){const m=scenePadOn(i);padFlash(`#scGrid .slot[data-n="${i}"]`);return m;}
   if(r==='efectos'){
     if(i<8){const b=[...document.querySelectorAll('#cats [data-cat]')][i];if(!b)return padMiss(`Pad ${n}: no hay pestaña ${n}`);
       b.click();padFlash(`#cats [data-cat="${b.dataset.cat}"]`);const name=b.dataset.cat==='fuente'?U[selLayer().type].name:b.dataset.cat==='activos'?'Activos':b.dataset.cat==='auto'?'Automatización':CATS.find(c=>c[0]===b.dataset.cat)[1];
@@ -2438,7 +2495,7 @@ function padOn(i,vel){const r=PROF.roles.pads,n=i+1;
     const u=list[j],tab=S.tab==='activos'?'Activos':CATS.find(c=>c[0]===S.tab)[1];if(!u)return `Pad ${n}: ${tab} tiene ${list.length} efectos`;
     const L=selLayer();toggleFx(S.selL,u.id);if(S.tab!=='activos'||L.fx[u.id].on)S.selU=u.id;
     buildCats();buildBrowser();buildInsp();padFlash(`#browser .tile[data-u="${u.id}"]`);return `Pad ${n}: ${L.fx[u.id].on?'prende':'apaga'} ${u.name}`;}
-  if(r==='escenas'){if(i>=8)return padMiss(`Pad ${n}: hay 8 escenas, usá los pads 1 a 8.`);recallScene(i,{fromCtl:true});return `Pad ${n}: escena ${n}`;}
+  if(r==='escenas')return scenePadOn(i);
   if(r==='fuerza'){knobAt(i%8,vel/127);return `Pad ${n}: perilla ${i%8+1}`;}
   if(r==='capas'){if(!KEYS.on)return padMiss('Los pads muestran capas, pero las teclas están desactivadas en MIDI.');const nl=keyLayers().length;
     keyDown('p'+i,i,vel);return i<nl?`Pad ${n}: muestra la capa ${n}`:padMiss(`Pad ${n}: no hay capa ${n} (hay ${nl}).`);}
@@ -2464,7 +2521,7 @@ function handleMidi(e){
   const [st,d1,d2=0]=e.data,type=st&0xf0,ch=st&0x0f;if(type!==0xB0&&type!==0x90&&type!==0x80&&type!==0xE0)return;blinkLed();
   if(WIZ){wizInput(type,ch,d1,d2);return;}
   if(type===0xE0){if(PROF.roles.wheel!=='nada')wheel('pb',(d1|(d2<<7))/16383);return;}
-  if(type===0x80||(type===0x90&&d2===0)){if(isPad(ch,d1))keyUp('p'+padIndex(ch,d1));else keyUp('m'+ch+':'+d1);return;}
+  if(type===0x80||(type===0x90&&d2===0)){if(isPad(ch,d1)){const pi=padIndex(ch,d1);if(pi>=0)scenePadOff(pi);keyUp('p'+pi);}else keyUp('m'+ch+':'+d1);return;}
   const isNote=type===0x90,key=isNote?`note:${ch}:${d1}`:`cc:${d1}`;
   if(LEARN.on&&LEARN.target){const tg={...LEARN.target,key};if(tg.kind==='param'&&isNote){toast('Para una perilla usá una perilla del controlador, no un pad.');return;}
     for(const k in MIDIMAP)if(MIDIMAP[k].key===key)delete MIDIMAP[k];MIDIMAP[idOf(tg)]=tg;saveMidi();LEARN.el?.classList.remove('wait');LEARN.el?.closest('.kn')?.classList.add('mapped');LEARN.el=null;LEARN.target=null;
@@ -2507,11 +2564,15 @@ if(!OUT){
   addEventListener('blur',()=>{if(HELD.size){HELD.clear();applyKeys();}});
 }
 
-/* ================= scenes: 8 snapshots inside the project, fired live ================= */
-const SCN={slots:Array(8).fill(null),cur:-1,xf:'1 beat',arm:false};
+/* ================= scenes: 16 snapshots inside the project, fired live ================= */
+const NSC=16;
+const SCN={slots:Array(NSC).fill(null),cur:-1,xf:'1 beat',ref:'',mod:false};
 const XFOPTS={'Corte':0,'1 beat':1,'2 beats':2,'4 beats':4,'8 beats':8};
 const THUMBRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]{1,400000}$/;
 const snapState=()=>{const d=serial();return JSON.parse(JSON.stringify({layers:d.layers,master:d.master},(k,v)=>k==='_g'?undefined:v));};
+/* "modificada": after a scene is loaded or saved, any change to the look marks it, so it can be updated on purpose */
+function scnRef(){SCN.ref=JSON.stringify(snapState());SCN.mod=false;}
+let scnChkT=0;function scnCheck(){if(OUT||SCN.cur<0||scnChkT)return;scnChkT=setTimeout(()=>{scnChkT=0;if(SCN.cur<0)return;const m=JSON.stringify(snapState())!==SCN.ref;if(m!==SCN.mod){SCN.mod=m;drawScenes();}},250);}
 /* the thumbnail never blocks the show: the canvas keeps its last frame (preserveDrawingBuffer), so it is copied off the
    critical path with createImageBitmap and encoded once the browser is idle. The music keeps sounding without a hiccup. */
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,60);
@@ -2519,13 +2580,15 @@ function sceneThumb(slot){idle(async()=>{try{if(SCN.slots.indexOf(slot)<0)return
   const o=$('#out'),r=o.width/o.height;let w=96,h=Math.round(96/r);if(h>96){h=96;w=Math.round(96*r);}
   const bm=await createImageBitmap(o);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);bm.close?.();
   await new Promise(res=>idle(res));if(SCN.slots.indexOf(slot)<0)return;slot.thumb=c.toDataURL('image/jpeg',.7);drawScenes();}catch(e){}});}
-function saveScene(i){if(OUT||i<0||i>7)return;const slot={state:snapState(),thumb:''};SCN.slots[i]=slot;SCN.cur=i;SCN.arm=false;markDirty();drawScenes();sceneThumb(slot);toast(`Escena ${i+1} guardada.`);}
-function clearScene(i){const prev=SCN.slots[i];if(!prev)return;SCN.slots[i]=null;if(SCN.cur===i)SCN.cur=-1;markDirty();drawScenes();
-  toast(`Escena ${i+1} borrada.`,{label:'Deshacer',fn:()=>{SCN.slots[i]=prev;markDirty();drawScenes();}});}
-function clearScenes(){SCN.slots=Array(8).fill(null);SCN.cur=-1;SCN.arm=false;drawScenes();}
+function saveScene(i,o={}){if(OUT||i<0||i>=NSC)return;const upd=!!SCN.slots[i];const slot={state:snapState(),thumb:''};SCN.slots[i]=slot;SCN.cur=i;scnRef();markDirty();drawScenes();sceneThumb(slot);
+  scFlash(i);if(!o.quiet)toast(upd?`Escena ${i+1} actualizada.`:`Escena ${i+1} guardada.`);}
+function saveNext(){const i=SCN.slots.findIndex(s=>!s);if(i<0){toast('Las 16 escenas están llenas. Actualizá o borrá una.');return;}saveScene(i);}
+function clearScene(i){const prev=SCN.slots[i];if(!prev)return;const wasCur=SCN.cur===i;SCN.slots[i]=null;if(wasCur)SCN.cur=-1;markDirty();drawScenes();
+  toast(`Escena ${i+1} borrada.`,{label:'Deshacer',fn:()=>{SCN.slots[i]=prev;if(wasCur&&SCN.cur<0){SCN.cur=i;scnCheck();}markDirty();drawScenes();}});}
+function clearScenes(){SCN.slots=Array(NSC).fill(null);SCN.cur=-1;SCN.mod=false;drawScenes();}
 function sceneData(){return {xf:SCN.xf,slots:SCN.slots.map(s=>s?{state:s.state,thumb:s.thumb}:null)};}
 function loadScenes(d,xf){clearScenes();if(!d||typeof d!=='object')return;if(Object.hasOwn(XFOPTS,d.xf))SCN.xf=d.xf;else if(Object.hasOwn(XFOPTS,xf))SCN.xf=xf;
-  const sl=Array.isArray(d.slots)?d.slots.slice(0,8):[];sl.forEach((s,i)=>{if(s&&typeof s==='object'&&s.state&&typeof s.state==='object'&&Array.isArray(s.state.layers))
+  const sl=Array.isArray(d.slots)?d.slots.slice(0,NSC):[];sl.forEach((s,i)=>{if(s&&typeof s==='object'&&s.state&&typeof s.state==='object'&&Array.isArray(s.state.layers))
     SCN.slots[i]={state:{layers:s.state.layers.slice(0,64),master:s.state.master&&typeof s.state.master==='object'?s.state.master:{}},thumb:typeof s.thumb==='string'&&THUMBRE.test(s.thumb)?s.thumb:''};});drawScenes();}
 let xfRaf=0;
 function xfKick(){if(S.playing||OUT||(AUD.mode==='live'&&AUD.an)||xfRaf)return;const step=()=>{xfRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an))return;render(S.t);if(XF.on)xfRaf=requestAnimationFrame(step);};xfRaf=requestAnimationFrame(step);}
@@ -2535,25 +2598,55 @@ function recallScene(i,o={}){if(OUT)return;const s=SCN.slots[i];if(!s){if(!o.fro
   hydrate({...serial(),layers:s.state.layers,master:s.state.master,scene:''},true);S.t=keepT;
   if(!layerById(S.selL)){S.selL=S.layers[S.layers.length-1]?.id||'master';}const L=selLayer();if(S.tab==='fuente'){if(L.type==='master')S.tab='tiempo';else S.selU=L.type;}
   SCN.cur=i;resizeRec();syncTop();buildLayers();buildCats();buildBrowser();buildInsp();syncVideos();if(S.playing)seekVideos(S.t);
-  XFPOST=sec;markDirty();markState();
-  if(!S.playing){if(!(AUD.mode==='live'&&AUD.an))render(S.t);xfKick();}drawScenes();}
-function drawScenes(){const box=$('#slots');if(!box||OUT)return;
-  box.innerHTML=SCN.slots.map((s,i)=>{const mk=MIDIMAP[`scene:${i}`];return `<button class="slot${s?' full':''}${SCN.cur===i?' cur':''}" data-n="${i}" data-learn="scene" aria-pressed="${SCN.cur===i}" `+
-    `aria-label="${s?`Escena ${i+1}`:`Escena ${i+1}, vacía: tocá para guardar lo que se ve`}" title="${s?`Escena ${i+1}. Clic: ir. Shift+clic: reemplazar. Alt+clic: borrar.`:`Escena ${i+1} vacía. Clic: guardar lo que se ve ahora.`}">`+
-    `${s&&s.thumb?`<img src="${esc(s.thumb)}" alt="">`:''}<span class="sn mono">${i+1}</span>${mk?'<span class="smidi" aria-hidden="true"></span>':''}</button>`;}).join('');
-  $('#scSave').setAttribute('aria-pressed',SCN.arm);$('#scenes').classList.toggle('arm',SCN.arm);$('#scXf').value=SCN.xf;}
+  XFPOST=sec;markDirty();markState();scnRef();
+  if(!S.playing){if(!(AUD.mode==='live'&&AUD.an))render(S.t);xfKick();}drawScenes();scFlash(i);}
+const IC_UPD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IC_DEL='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function slotHTML(s,i){const mk=MIDIMAP[`scene:${i}`],cur=SCN.cur===i,mod=cur&&SCN.mod;
+  return `<div class="slot${s?' full':''}${cur?' cur':''}${mod?' mod':''}" data-n="${i}">`+
+    `<button class="sgo" data-n="${i}" data-learn="scene" aria-pressed="${cur}" aria-label="${s?`Escena ${i+1}${mod?', modificada':''}`:`Escena ${i+1}, vacía: tocá para guardar lo que se ve`}" `+
+    `title="${s?(mod?`Escena ${i+1}, con cambios sin guardar. Clic: volver a como estaba.`:`Escena ${i+1}. Clic: ir.`):`Escena ${i+1} vacía. Clic: guardar lo que se ve ahora.`}">`+
+    `${s&&s.thumb?`<img src="${esc(s.thumb)}" alt="">`:''}<span class="sn mono">${i+1}</span>${!s?'<span class="splus" aria-hidden="true">+</span>':''}${mk?'<span class="smidi" aria-hidden="true"></span>':''}${mod?'<span class="smod" aria-hidden="true"></span>':''}</button>`+
+    `${s?`<span class="sacts"><button class="sact${mod?' hot':''}" data-act="upd" aria-label="Actualizar la escena ${i+1} con lo que se ve" title="Actualizar con lo que se ve ahora">${IC_UPD}</button><button class="sact" data-act="del" aria-label="Borrar la escena ${i+1}" title="Borrar">${IC_DEL}</button></span>`:''}</div>`;}
+function drawScenes(){if(OUT)return;const html=SCN.slots.map(slotHTML).join('');
+  for(const id of ['#slots','#scGrid']){const box=$(id);if(box)box.innerHTML=html;}
+  for(const id of ['#scXf','#scXf2']){const x=$(id);if(x)x.value=SCN.xf;}
+  const st=$('#scState');if(st){const n=SCN.slots.filter(Boolean).length;st.textContent=SCN.cur<0?`${n} de ${NSC} guardadas`:SCN.mod?`Escena ${SCN.cur+1}, con cambios`:`Sonando: escena ${SCN.cur+1}`;st.classList.toggle('hot',SCN.cur>=0&&SCN.mod);}}
+function scFlash(i){requestAnimationFrame(()=>document.querySelectorAll(`.slot[data-n="${i}"]`).forEach(el=>{el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}));}
+/* pads in Escenas mode: an empty pad saves what is on screen, a full pad goes to its scene. Holding the pad of the
+   scene that is playing for 1 second updates it with the changes; a short tap brings it back as it was saved. */
+const PADHOLD=new Map();
+function scenePadOn(i){const n=i+1;if(i>=NSC)return `Pad ${n}: sin acción`;const s=SCN.slots[i];
+  if(!s){saveScene(i);return `Pad ${n}: guarda la escena ${n}`;}
+  if(SCN.cur===i&&SCN.mod){clearTimeout(PADHOLD.get(i));PADHOLD.set(i,setTimeout(()=>{PADHOLD.delete(i);saveScene(i);},1000));document.querySelectorAll(`.slot[data-n="${i}"]`).forEach(el=>el.classList.add('hold'));return `Pad ${n}: mantenelo 1 segundo para actualizar la escena ${n}`;}
+  recallScene(i,{fromCtl:true});return `Pad ${n}: escena ${n}`;}
+function scenePadOff(i){const t=PADHOLD.get(i);document.querySelectorAll(`.slot[data-n="${i}"].hold`).forEach(el=>el.classList.remove('hold'));if(t==null)return;clearTimeout(t);PADHOLD.delete(i);recallScene(i,{fromCtl:true});}
+/* Editar / Escenas: what the pads (and the bar under the monitor) do. Only on screens wide enough to show that bar. */
+const WIDE=matchMedia('(min-width:921px)');
+let PMODE='editar';try{if(localStorage.getItem('xekuoia-modo')==='escenas')PMODE='escenas';}catch(e){}
+const scMode=()=>PMODE==='escenas'&&WIDE.matches;
+function setPMode(m,o={}){if(OUT)return;PMODE=m==='escenas'?'escenas':'editar';try{localStorage.setItem('xekuoia-modo',PMODE);}catch(e){}
+  for(const id of PADHOLD.keys())scenePadOff(id);
+  document.body.dataset.pmode=PMODE;$('#modeEd').setAttribute('aria-checked',PMODE==='editar');$('#modeSc').setAttribute('aria-checked',PMODE==='escenas');
+  $('#fxSc').hidden=PMODE!=='escenas';
+  if(!o.quiet)toast(PMODE==='escenas'?'Modo Escenas: los pads 1 a 16 van a las escenas.':'Modo Editar: los pads eligen familias y prenden efectos.');}
 if(!OUT){
-  $('#slots').addEventListener('click',e=>{if(LEARN.on)return;const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.n;
-    if(e.altKey){clearScene(i);return;}if(e.shiftKey||SCN.arm){saveScene(i);return;}recallScene(i);});
-  $('#slots').addEventListener('contextmenu',e=>{const b=e.target.closest('.slot');if(!b||!SCN.slots[+b.dataset.n])return;e.preventDefault();clearScene(+b.dataset.n);});
-  $('#scSave').addEventListener('click',()=>{SCN.arm=!SCN.arm;drawScenes();if(SCN.arm)toast('Elegí un casillero para guardar lo que se ve ahora.');});
-  $('#scXf').addEventListener('change',e=>{if(Object.hasOwn(XFOPTS,e.target.value)){SCN.xf=e.target.value;markDirty();}});
+  const onSlots=e=>{if(LEARN.on)return;const act=e.target.closest('.sact'),b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.n;
+    if(act){if(act.dataset.act==='del')clearScene(i);else saveScene(i);return;}
+    if(!e.target.closest('.sgo'))return;
+    if(e.altKey){clearScene(i);return;}if(e.shiftKey){saveScene(i);return;}recallScene(i);};
+  const onCtx=e=>{const b=e.target.closest('.slot');if(!b||!SCN.slots[+b.dataset.n])return;e.preventDefault();clearScene(+b.dataset.n);};
+  for(const id of ['#slots','#scGrid']){const box=$(id);if(!box)continue;box.addEventListener('click',onSlots);box.addEventListener('contextmenu',onCtx);}
+  for(const id of ['#scSave','#scSave2'])$(id)?.addEventListener('click',saveNext);
+  for(const id of ['#scXf','#scXf2'])$(id)?.addEventListener('change',e=>{if(Object.hasOwn(XFOPTS,e.target.value)){SCN.xf=e.target.value;markDirty();drawScenes();}});
+  $('#modeEd').addEventListener('click',()=>{if(PMODE!=='editar')setPMode('editar');});
+  $('#modeSc').addEventListener('click',()=>{if(PMODE!=='escenas')setPMode('escenas');});
+  $('.fxmode').addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setPMode(PMODE==='escenas'?'editar':'escenas');(PMODE==='escenas'?$('#modeSc'):$('#modeEd')).focus();});
   document.addEventListener('keydown',e=>{if(!e.shiftKey||e.repeat||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select'))return;const m=/^Digit([1-8])$/.exec(e.code);if(!m)return;e.preventDefault();
     const i=+m[1]-1;if(e.altKey)saveScene(i);else recallScene(i,{fromCtl:true});});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SCN.arm){SCN.arm=false;drawScenes();}});
+  setPMode(PMODE,{quiet:true});
   drawScenes();
 }
-
 /* ================= sound source sheet ================= */
 const soundSheet=$('#soundSheet');
 function drawSound(){if(OUT||!soundSheet)return;
@@ -3432,7 +3525,7 @@ body:`
 
 <section id="h-primero"><h3>Tu primer loop</h3>
 <ol class="steps">
-<li>En <b>Estilo</b> elegí <b>Personalizado</b> para arrancar con el lienzo vacío, y en el formato elegí <b>9:16</b> si es para un reel.</li>
+<li>En <b>Empezar de</b> elegí <b>Personalizado</b> para arrancar con el lienzo vacío, y en el formato elegí <b>9:16</b> si es para un reel.</li>
 <li>Tocá <b>+ Capa</b> y elegí <b>Fondo</b>. En el inspector elegí el estilo <b>Degradé</b> y tus colores.</li>
 <li>Soltá una imagen o un video sobre el monitor. Entra como una capa de Media encima del fondo.</li>
 <li>Tocá <b>+ Capa</b>, elegí <b>Texto</b>, escribí una frase y probá fuentes. En Aparición dejá <b>Palabra por palabra</b>.</li>
@@ -3475,7 +3568,7 @@ body:`
 <dl>
 <dt>MIDI</dt><dd>Conectá el controlador por USB y en <b>MIDI</b> tocá <b>Configurar mi controlador</b>. Las perillas mueven la capa o el efecto que tengas abierto, los pads prenden efectos, las teclas muestran una sola capa y los acordes intensifican los efectos.</dd>
 <dt>Sin controlador</dt><dd>Con las teclas activadas en el panel MIDI, los números 1 a 9 del teclado muestran cada capa.</dd>
-<dt>Escenas</dt><dd>Para shows largos. Armá un look y tocá un casillero vacío de <b>Escenas</b> (debajo del monitor) para guardarlo; tenés 8. En vivo pasás de una a otra con un clic, con <kbd>Shift</kbd> + <kbd>1</kbd> a <kbd>8</kbd> o con los pads del controlador (en MIDI, elegí que los pads disparen escenas). <b>Transición</b> elige si cambia de golpe o se funde en 1 a 8 beats. Shift+clic reemplaza una escena y Alt+clic la borra. Las escenas se guardan dentro del proyecto.</dd>
+<dt>Escenas</dt><dd>Una escena es una foto del look: las capas, cuáles se ven, sus perillas y sus efectos. No guarda el tempo, el loop, el formato ni el sonido. Tenés 16 y se guardan dentro del proyecto.<br>Debajo del monitor, en <b>Pads</b>, pasá de <b>Editar</b> a <b>Escenas</b> (o apretá <kbd>M</kbd>): la barra muestra las 16 escenas en dos filas de 8, igual que los pads del controlador. <b>+ Guardar escena</b> guarda lo que se ve en el primer lugar libre; un casillero vacío también guarda con un clic. Pasando el mouse por una escena aparecen <b>Actualizar</b> (la reemplaza por lo que se ve) y <b>Borrar</b>.<br>Si cambiás algo después de cargar una escena, su casillero queda punteado y con un punto: tiene cambios sin guardar. Actualizala para no perderlos; si volvés a tocarla, vuelve a como estaba.<br>Con el controlador, en modo Escenas: pad vacío guarda, pad lleno va a esa escena, y mantener 1 segundo el pad de la escena que suena le guarda los cambios. En modo Editar los pads eligen familias y prenden efectos, como siempre. <kbd>Shift</kbd> + <kbd>1</kbd> a <kbd>8</kbd> también va a las escenas 1 a 8. <b>Transición</b> elige si cambia de golpe o se funde en 1 a 8 beats.<br><b>Empezar de</b> (arriba) no son escenas: son plantillas para arrancar y reemplazan todo.</dd>
 <dt>Grabar el show</dt><dd><b>Grabar video</b> (junto a Capturar cuadro) registra lo que se ve en el monitor, con el sonido, mientras tocás, sin límite de largo. En Chrome o Edge elegís dónde guardarlo antes de empezar y se va escribiendo directo en el disco, así no llena la memoria y, si algo se corta, lo grabado hasta ahí queda en el archivo. Calidad Normal ocupa unos 2,8 GB por hora; Liviana, la mitad. No cambies de pestaña mientras grabás.</dd>
 <dt>Salida</dt><dd>Abre una ventana para el proyector o una segunda pantalla. Llevala a esa pantalla y apretá <kbd>F</kbd> para verla completa.</dd>
 </dl></section>
@@ -3494,7 +3587,7 @@ body:`
 <tr><td><kbd>Espacio</kbd></td><td>Reproducir o pausar</td></tr>
 <tr><td><kbd>G</kbd></td><td>Grabar movimientos</td></tr>
 <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd></td><td>Pestañas: la capa, Tiempo, Movimiento, Distorsión, Color, Textura, Activos y Automatización. Apretar otra vez la misma tecla pasa al siguiente efecto encendido de esa familia, y sus perillas quedan a mano.</td></tr>
-<tr><td><kbd>Shift</kbd> <kbd>1</kbd> a <kbd>8</kbd></td><td>Ir a una escena</td></tr>
+<tr><td><kbd>M</kbd></td><td>Pads en modo Editar o Escenas</td></tr><tr><td><kbd>Shift</kbd> <kbd>1</kbd> a <kbd>8</kbd></td><td>Ir a una escena</td></tr>
 <tr><td><kbd>F</kbd></td><td>Pantalla completa</td></tr>
 <tr><td><kbd>1</kbd> a <kbd>9</kbd></td><td>Mostrar una sola capa (con las teclas activadas)</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Guardar proyecto</td></tr>
@@ -3584,7 +3677,7 @@ body:`
 <dl>
 <dt>MIDI</dt><dd>Plug the controller in by USB and in <b>MIDI</b> click <b>Set up my controller</b>. Knobs move the layer or effect you have open, pads turn effects on, keys show a single layer and chords push the effects harder.</dd>
 <dt>No controller</dt><dd>With keys turned on in the MIDI panel, the number keys 1 to 9 show each layer.</dd>
-<dt>Scenes</dt><dd>For long shows. Build a look and click an empty <b>Scenes</b> slot (below the monitor) to save it; you have 8. Live, jump between them with a click, with <kbd>Shift</kbd> + <kbd>1</kbd> to <kbd>8</kbd> or with your controller’s pads (in MIDI, set the pads to fire scenes). <b>Transition</b> picks a hard cut or a 1 to 8 beat fade. Shift+click replaces a scene and Alt+click deletes it. Scenes are saved inside the project.</dd>
+<dt>Scenes</dt><dd>A scene is a snapshot of the look: the layers, which ones are visible, their knobs and their effects. It doesn’t keep the tempo, the loop, the format or the sound. You have 16 and they are saved inside the project.<br>Below the monitor, under <b>Pads</b>, switch from <b>Edit</b> to <b>Scenes</b> (or press <kbd>M</kbd>): the bar shows the 16 scenes in two rows of 8, just like the controller’s pads. <b>+ Save scene</b> saves what you see in the first free slot; clicking an empty slot saves too. Hovering a scene shows <b>Update</b> (replace it with what you see) and <b>Delete</b>.<br>If you change something after loading a scene, its slot turns dashed with a dot: it has unsaved changes. Update it to keep them; tapping it again brings it back as it was.<br>With the controller, in Scenes mode: an empty pad saves, a full pad goes to that scene, and holding the pad of the playing scene for 1 second saves its changes. In Edit mode the pads pick families and switch effects, as always. <kbd>Shift</kbd> + <kbd>1</kbd> to <kbd>8</kbd> also goes to scenes 1 to 8. <b>Transition</b> picks a hard cut or a 1 to 8 beat fade.<br><b>Start from</b> (at the top) are not scenes: they are starting templates and replace everything.</dd>
 <dt>Record the show</dt><dd><b>Record video</b> (next to Capture frame) captures what the monitor shows, with the sound, while you play, with no length limit. In Chrome or Edge you pick where to save it before starting and it’s written straight to disk, so it doesn’t fill memory and, if something cuts out, everything recorded up to then stays in the file. Normal quality takes about 2.8 GB per hour; Light, half. Don’t switch tabs while recording.</dd>
 <dt>Output</dt><dd>Opens a window for the projector or a second screen. Move it to that screen and press <kbd>F</kbd> to fill it.</dd>
 </dl></section>
@@ -3603,7 +3696,7 @@ body:`
 <tr><td><kbd>Space</kbd></td><td>Play or pause</td></tr>
 <tr><td><kbd>G</kbd></td><td>Record moves</td></tr>
 <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd></td><td>Tabs: the layer, Time, Motion, Distortion, Color, Texture, Active and Automation. Press the same key again to jump to the next effect that’s on in that family, with its knobs at hand.</td></tr>
-<tr><td><kbd>Shift</kbd> <kbd>1</kbd> to <kbd>8</kbd></td><td>Go to a scene</td></tr>
+<tr><td><kbd>M</kbd></td><td>Pads in Edit or Scenes mode</td></tr><tr><td><kbd>Shift</kbd> <kbd>1</kbd> to <kbd>8</kbd></td><td>Go to a scene</td></tr>
 <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
 <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Show a single layer (with keys turned on)</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Save project</td></tr>
@@ -3850,7 +3943,7 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={
+const DICT={'Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
@@ -4059,7 +4152,7 @@ const DICT={
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[
+const PATS=[[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
@@ -4103,7 +4196,7 @@ const PATS=[
  [/^(.+): prender (.+)$/,m=>`${T_(m[1])}: toggle ${T_(m[2])}`],[/^Ver u ocultar (.+)$/,m=>`Show or hide ${T_(m[1])}`],
  [/^(.+): ajustar$/,m=>`${T_(m[1])}: adjust`],
  [/^Mover (.+) \(o Alt \+ flechas\)$/,m=>`Move ${T_(m[1])} (or Alt + arrows)`],
- [/^Tecla (\w)$/,m=>`Key ${m[1]}`], [/^Show guardado: (.+), (.+)\.$/,m=>`Show saved: ${m[1]}, ${m[2]}.`],[/^(Mitad de resolución|mitad de resolución), unos (.+) GB por hora\.$/,m=>`Half resolution, about ${m[2]} GB per hour.`],[/^Full HD, unos (.+) GB por hora\.$/,m=>`Full HD, about ${m[1]} GB per hour.`],[/^Full HD, más detalle, unos (.+) GB por hora\.$/,m=>`Full HD, more detail, about ${m[1]} GB per hour.`], [/^En esta vista el video se guarda en la memoria del navegador y se descarga al detener: hasta 2 GB, unos (\d+) minutos en esta calidad\.$/,m=>`In this view the video is kept in browser memory and downloads when you stop: up to 2 GB, about ${m[1]} minutes at this quality.`], [/^Escena (\d)$/,m=>`Scene ${m[1]}`],[/^Escena (\d) guardada\.$/,m=>`Scene ${m[1]} saved.`],[/^Escena (\d) borrada\.$/,m=>`Scene ${m[1]} deleted.`],[/^La escena (\d) está vacía\.$/,m=>`Scene ${m[1]} is empty.`],[/^Escena (\d), vacía: tocá para guardar lo que se ve$/,m=>`Scene ${m[1]}, empty: click to save what you see`],[/^Escena (\d)\. Clic: ir\. Shift\+clic: reemplazar\. Alt\+clic: borrar\.$/,m=>`Scene ${m[1]}. Click: go. Shift+click: replace. Alt+click: delete.`],[/^Escena (\d) vacía\. Clic: guardar lo que se ve ahora\.$/,m=>`Scene ${m[1]} empty. Click: save what you see now.`],[/^Ir a la escena (\d)$/,m=>`Go to scene ${m[1]}`],
+ [/^Tecla (\w)$/,m=>`Key ${m[1]}`], [/^Show guardado: (.+), (.+)\.$/,m=>`Show saved: ${m[1]}, ${m[2]}.`],[/^(Mitad de resolución|mitad de resolución), unos (.+) GB por hora\.$/,m=>`Half resolution, about ${m[2]} GB per hour.`],[/^Full HD, unos (.+) GB por hora\.$/,m=>`Full HD, about ${m[1]} GB per hour.`],[/^Full HD, más detalle, unos (.+) GB por hora\.$/,m=>`Full HD, more detail, about ${m[1]} GB per hour.`], [/^En esta vista el video se guarda en la memoria del navegador y se descarga al detener: hasta 2 GB, unos (\d+) minutos en esta calidad\.$/,m=>`In this view the video is kept in browser memory and downloads when you stop: up to 2 GB, about ${m[1]} minutes at this quality.`], [/^Escena (\d+)$/,m=>`Scene ${m[1]}`],[/^Escena (\d+) guardada\.$/,m=>`Scene ${m[1]} saved.`],[/^Escena (\d+) borrada\.$/,m=>`Scene ${m[1]} deleted.`],[/^La escena (\d+) está vacía\.$/,m=>`Scene ${m[1]} is empty.`],[/^Escena (\d+), vacía: tocá para guardar lo que se ve$/,m=>`Scene ${m[1]}, empty: click to save what you see`],[/^Escena (\d+)\. Clic: ir\. Shift\+clic: reemplazar\. Alt\+clic: borrar\.$/,m=>`Scene ${m[1]}. Click: go. Shift+click: replace. Alt+click: delete.`],[/^Escena (\d+) vacía\. Clic: guardar lo que se ve ahora\.$/,m=>`Scene ${m[1]} empty. Click: save what you see now.`],[/^Ir a la escena (\d+)$/,m=>`Go to scene ${m[1]}`],
  [/^Quitar (.+) del banco$/,m=>`Remove ${m[1]} from the bank`],[/^Usar (.+) en Media$/,m=>`Use ${m[1]} in Media`],[/^Agregar como capa (.+)$/,m=>`Add as layer ${m[1]}`],
  [/^Quitar animación de (.+)$/,m=>`Remove animation from ${T_(m[1])}`],
  [/^(Ocultar|Mostrar|Eliminar|Encender|Apagar|Restablecer|Animar|Usar) (.+)$/,m=>`${{Ocultar:'Hide',Mostrar:'Show',Eliminar:'Delete',Encender:'Turn on',Apagar:'Turn off',Restablecer:'Reset',Animar:'Animate',Usar:'Use'}[m[1]]} ${T_(m[2])}`],
@@ -4172,11 +4265,11 @@ function drSync(){const open=drawer.classList.contains('open');
   tabS.tabIndex=drTab==='scenes'?0:-1;tabM.tabIndex=drTab==='media'?0:-1;
   $('#scenes').hidden=drTab!=='scenes';$('#bin').hidden=drTab!=='media';
   if(PHONE.matches)mtSync();}
-function openDrawer(tab){if(tab)drTab=tab;drawer.style.transform='';drawer.inert=false;drawer.classList.add('open');drSync();}
+function openDrawer(tab){if(tab)drTab=tab;if(WIDE.matches&&!PHONE.matches)drTab='media';drawer.style.transform='';drawer.inert=false;drawer.classList.add('open');drSync();}
 function closeDrawer(focus){if(!drawer.classList.contains('open'))return;drawer.classList.remove('open');drawer.style.transform='';drawer.inert=true;
   if(PHONE.matches&&(MT==='escenas'||MT==='media'))MT=LASTMT;drSync();if(focus)(drTab==='media'?btnM:btnS).focus();}
 const toggleDrawer=tab=>{if(drawer.classList.contains('open')&&drTab===tab)closeDrawer();else openDrawer(tab);};
-btnS.addEventListener('click',()=>toggleDrawer('scenes'));btnM.addEventListener('click',()=>toggleDrawer('media'));
+btnS.addEventListener('click',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else toggleDrawer('scenes');});btnM.addEventListener('click',()=>toggleDrawer('media'));
 tabS.addEventListener('click',()=>{drTab='scenes';if(PHONE.matches)MT='escenas';drSync();});tabM.addEventListener('click',()=>{drTab='media';if(PHONE.matches)MT='media';drSync();});
 $('.drtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();drTab=drTab==='scenes'?'media':'scenes';if(PHONE.matches)MT=drTab==='scenes'?'escenas':'media';drSync();(drTab==='scenes'?tabS:tabM).focus();});
 $('#drClose').addEventListener('click',()=>closeDrawer(true));
@@ -4206,7 +4299,7 @@ try{if(localStorage.getItem('xekuoia-panel')==='0')setPanel(true);}catch(e){}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('#cmdk').classList.contains('open')?closeCmd():openCmd();return;}
   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.repeat||e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(e.code==='KeyM'){e.preventDefault();drawer.classList.contains('open')?closeDrawer():openDrawer();}
+  if(e.code==='KeyM'){e.preventDefault();if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else drawer.classList.contains('open')?closeDrawer():openDrawer('scenes');}
   else if(e.code==='KeyP'&&!PHONE.matches){e.preventDefault();setPanel(!document.body.classList.contains('pnar'));}});
 
 /* ---------- Ctrl+K: search effects, layers and actions ---------- */
@@ -4222,7 +4315,7 @@ function cmdItems(){const L=selLayer(),out=[];
   const A=(label,run,k)=>out.push({g:'Acciones',label,hint:k||'',run});
   A('Exportar',click('#expBtn'));A('Grabar video',click('#vidBtn'));A('Capturar cuadro',click('#capBtn'));A('Grabar movimientos',click('#recBtn'),'G');
   A('Guardar proyecto',click('#saveLight'),'Ctrl S');A('Abrir proyecto',click('#openProj'),'Ctrl O');A('Proyecto nuevo',click('#newProj'));
-  A('Abrir escenas',()=>openDrawer('scenes'),'M');A('Abrir media',()=>openDrawer('media'));
+  A('Modo Escenas',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else openDrawer('scenes');},'M');A('Guardar escena',()=>saveNext());A('Abrir media',()=>openDrawer('media'));
   A('Sonido',()=>{if(PHONE.matches)setMT('ajustes');$('#sndBtn').click();});A('MIDI',()=>{if(PHONE.matches)setMT('ajustes');$('#midiBtn').click();});A('Salida en vivo',()=>{if(PHONE.matches)setMT('ajustes');$('#outBtn').click();});
   A('Pantalla completa',click('#fsBtn'),'F');if(!PHONE.matches)A('Mostrar u ocultar el panel',()=>setPanel(!document.body.classList.contains('pnar')),'P');A('Cómo usar xekuoia',click('#helpBtn'));
   return out;}

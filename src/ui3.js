@@ -38,11 +38,11 @@ function drSync(){const open=drawer.classList.contains('open');
   tabS.tabIndex=drTab==='scenes'?0:-1;tabM.tabIndex=drTab==='media'?0:-1;
   $('#scenes').hidden=drTab!=='scenes';$('#bin').hidden=drTab!=='media';
   if(PHONE.matches)mtSync();}
-function openDrawer(tab){if(tab)drTab=tab;drawer.style.transform='';drawer.inert=false;drawer.classList.add('open');drSync();}
+function openDrawer(tab){if(tab)drTab=tab;if(WIDE.matches&&!PHONE.matches)drTab='media';drawer.style.transform='';drawer.inert=false;drawer.classList.add('open');drSync();}
 function closeDrawer(focus){if(!drawer.classList.contains('open'))return;drawer.classList.remove('open');drawer.style.transform='';drawer.inert=true;
   if(PHONE.matches&&(MT==='escenas'||MT==='media'))MT=LASTMT;drSync();if(focus)(drTab==='media'?btnM:btnS).focus();}
 const toggleDrawer=tab=>{if(drawer.classList.contains('open')&&drTab===tab)closeDrawer();else openDrawer(tab);};
-btnS.addEventListener('click',()=>toggleDrawer('scenes'));btnM.addEventListener('click',()=>toggleDrawer('media'));
+btnS.addEventListener('click',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else toggleDrawer('scenes');});btnM.addEventListener('click',()=>toggleDrawer('media'));
 tabS.addEventListener('click',()=>{drTab='scenes';if(PHONE.matches)MT='escenas';drSync();});tabM.addEventListener('click',()=>{drTab='media';if(PHONE.matches)MT='media';drSync();});
 $('.drtabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();drTab=drTab==='scenes'?'media':'scenes';if(PHONE.matches)MT=drTab==='scenes'?'escenas':'media';drSync();(drTab==='scenes'?tabS:tabM).focus();});
 $('#drClose').addEventListener('click',()=>closeDrawer(true));
@@ -72,7 +72,7 @@ try{if(localStorage.getItem('xekuoia-panel')==='0')setPanel(true);}catch(e){}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('#cmdk').classList.contains('open')?closeCmd():openCmd();return;}
   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.repeat||e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(e.code==='KeyM'){e.preventDefault();drawer.classList.contains('open')?closeDrawer():openDrawer();}
+  if(e.code==='KeyM'){e.preventDefault();if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else drawer.classList.contains('open')?closeDrawer():openDrawer('scenes');}
   else if(e.code==='KeyP'&&!PHONE.matches){e.preventDefault();setPanel(!document.body.classList.contains('pnar'));}});
 
 /* ---------- Ctrl+K: search effects, layers and actions ---------- */
@@ -88,7 +88,7 @@ function cmdItems(){const L=selLayer(),out=[];
   const A=(label,run,k)=>out.push({g:'Acciones',label,hint:k||'',run});
   A('Exportar',click('#expBtn'));A('Grabar video',click('#vidBtn'));A('Capturar cuadro',click('#capBtn'));A('Grabar movimientos',click('#recBtn'),'G');
   A('Guardar proyecto',click('#saveLight'),'Ctrl S');A('Abrir proyecto',click('#openProj'),'Ctrl O');A('Proyecto nuevo',click('#newProj'));
-  A('Abrir escenas',()=>openDrawer('scenes'),'M');A('Abrir media',()=>openDrawer('media'));
+  A('Modo Escenas',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else openDrawer('scenes');},'M');A('Guardar escena',()=>saveNext());A('Abrir media',()=>openDrawer('media'));
   A('Sonido',()=>{if(PHONE.matches)setMT('ajustes');$('#sndBtn').click();});A('MIDI',()=>{if(PHONE.matches)setMT('ajustes');$('#midiBtn').click();});A('Salida en vivo',()=>{if(PHONE.matches)setMT('ajustes');$('#outBtn').click();});
   A('Pantalla completa',click('#fsBtn'),'F');if(!PHONE.matches)A('Mostrar u ocultar el panel',()=>setPanel(!document.body.classList.contains('pnar')),'P');A('Cómo usar xekuoia',click('#helpBtn'));
   return out;}

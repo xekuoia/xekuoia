@@ -275,3 +275,53 @@ body.llset .llist{height:var(--llH);max-height:none}
 .fxbar .tsel span{font-size:11px;letter-spacing:-.01em;overflow-wrap:anywhere}
 @media (min-width:921px) and (max-width:1440px){.fxl{width:262px}.fxbar .cats button{padding:0 6px;gap:5px}.fxbar .tiles{gap:6px}}
 .fxbar .tsel span{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
+/* modo Editar / Escenas (dic 2026): qué hacen los pads y la barra bajo el monitor */
+.fxmode{flex:none;width:74px;display:flex;flex-direction:column;gap:4px;padding-right:12px;border-right:1px solid var(--line);justify-content:center}
+.fxmcap{font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.fxmode button{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.fxmode button[aria-checked=true]{background:var(--surface2);border-color:var(--ink);color:var(--ink)}
+.fxmode button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.fxmode button[aria-checked=false]:hover{border-color:var(--ink2);color:var(--ink)}}
+.fxmk{align-self:flex-start;margin-top:2px;font:500 10px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:2px 4px;background:none}
+body[data-pmode=escenas] .fxbar .fxl,body[data-pmode=escenas] .fxbar .fxr{display:none}
+.fxsc{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fxsc[hidden]{display:none}
+.fxsc .fxhd{align-items:center;min-width:0}
+.schd{display:flex;align-items:baseline;gap:8px;flex:none}
+.schd small.hot{color:var(--ink)}
+.schint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scctl{display:flex;align-items:center;gap:8px;flex:none}
+.scxf2{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.scxf2 select{height:24px;font-size:12px}
+.scctl .btn{height:24px;font-size:12px;padding:0 10px}
+.scgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:5px 6px}
+/* casilleros: un botón para ir y, si está lleno, actualizar y borrar a la vista */
+.slot{display:block}
+.slot .sgo{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;border-radius:inherit}
+.slot .sgo:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.slot:focus-visible{outline:0}
+.scgrid .slot{max-width:none;height:auto;min-height:0;border-radius:8px}
+.slot .splus{position:absolute;right:6px;top:3px;font-size:13px;line-height:1;color:var(--mute)}
+.scgrid .slot:not(.full) .sn{left:7px;top:auto;bottom:4px;transform:none}
+.slot .sn{font-size:10.5px}
+.slot .sacts{position:absolute;right:3px;top:3px;display:flex;gap:2px;opacity:0;transition:opacity .12s ease}
+.slot:hover .sacts,.slot:focus-within .sacts,.slot.mod .sacts{opacity:1}
+.slot.mod .sact[data-act=del]{display:none}
+.slot:hover .sact[data-act=del],.slot:focus-within .sact[data-act=del]{display:grid}
+.sact{display:grid;place-items:center;width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.sact svg{width:12px;height:12px}
+.sact.hot{border-color:var(--ink);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.sact:hover{border-color:var(--ink);color:var(--ink)}}
+.sact:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.slot .smod{position:absolute;left:7px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.slot.mod{border-style:dashed;border-color:var(--ink)}
+.slot.hold{border-color:var(--ink);animation:schold 1s linear forwards}
+@keyframes schold{from{box-shadow:inset 0 0 0 1px var(--ink)}to{box-shadow:inset 0 0 0 3px var(--ink)}}
+@keyframes schit{from{background-color:color-mix(in srgb,var(--ink) 30%,var(--surface2))}}
+.slot.hit{animation:schit .35s ease-out}
+.slot.hit.hold{animation:schold 1s linear forwards}
+.drawer .slots{grid-template-columns:repeat(8,minmax(0,1fr))}
+/* en pantallas anchas las escenas viven en la barra (modo Escenas); el cajón queda para Media */
+@media (min-width:921px){#drScn,#drTabScn{display:none}}
+@media (min-width:921px) and (max-width:1240px){.schint{display:none}}
+@media (prefers-reduced-motion:reduce){.slot.hold,.slot.hit,.slot .sacts{animation:none;transition:none}}
