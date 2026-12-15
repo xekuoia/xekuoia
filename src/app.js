@@ -804,7 +804,7 @@ addRow.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b
   const vis=BIN.filter(b=>b.kind!=='model'),ms=BIN.filter(b=>b.kind==='model');
   if(type==='media'&&!vis.length){$('#fileIn')?.click();addRow.hidden=true;return;}
   if(type==='modelo'&&!ms.length){$('#modelIn').click();addRow.hidden=true;return;}
-  const L=newLayer(type,type==='media'?{clip:vis[0].id}:type==='modelo'?{clip:ms[ms.length-1].id}:{});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,L);
+  const L=newLayer(type,type==='media'?{clip:vis[0].id}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?{estilo:'Sólido',c1:'#000000'}:{});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,L);
   S.selL=L.id;S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();});
 }
 function selectLayer(id){const L=layerById(id);if(!L)return;S.selL=id;if(L.type==='master'){if(S.tab==='fuente')S.tab='tiempo';if(SRC.includes(S.selU))S.selU=firstFx(L)||'grano';}
@@ -889,7 +889,10 @@ function buildInsp(){if(OUT)return;
       <button class="switch" id="uSwitch" role="switch" aria-checked="${L.vis}" aria-label="Mostrar capa"><i></i></button><button class="ib" id="uReset" aria-label="Restablecer ${esc(u.name)}">${IC.reset}</button></div>`
     :`<div class="ihead"><div class="ico">${IC[uid]}</div><div><h2>${esc(u.name)}</h2><p>${esc(u.desc)}. En ${esc(L.type==='master'?'la salida general':L.name)}.</p></div>
       <button class="switch" id="uSwitch" role="switch" aria-checked="${on}" aria-label="Encender ${esc(u.name)}"><i></i></button><button class="ib" id="uReset" aria-label="Restablecer ${esc(u.name)}">${IC.reset}</button></div>`;
-  const others=u.c.filter(c=>c[1]!=='knob'),knobs=u.c.filter(c=>c[1]==='knob');
+  /* Fondo shows only what its style uses: Sólido is one color, Degradé three colors and the angle */
+  const FHIDE={'Sólido':['c2','c3','c4','tam','mov','lob','ang'],'Degradé':['c4','tam','mov','lob'],'Manchas':['lob','ang'],'Recortes':['ang']};
+  const shown=c=>!(uid==='fondo'&&(FHIDE[P.estilo?.v]||[]).includes(c[0]));
+  const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c));
   const note=isSrc&&L.p.mascara.v!=='Ninguna'?`<p class="note">Esta capa se ve solo donde la capa de abajo tiene ${L.p.mascara.v.startsWith('Alfa')?'forma':'luz'}; la de abajo deja de verse.</p>`:'';
   box.innerHTML=`${head}<div class="icontent">${note}
     ${u.presets?`<div class="presets">${Object.entries(GMAPS).map(([n,g])=>`<button data-preset="${esc(n)}" style="--g0:${g[0]};--g1:${g[1]};--g2:${g[2]}"><i></i>${esc(n)}</button>`).join('')}</div>`:''}
@@ -953,7 +956,7 @@ insp.addEventListener('click',e=>{
   const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const opt=e.target.closest('.opts button');if(opt){const box=opt.parentElement,k=box.dataset.k;P[k].v=opt.dataset.v;box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===opt));
-    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
+    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&k==='estilo')){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
   const kl=e.target.closest('.kl');if(kl&&!document.body.classList.contains('learning'))openPop(kl.parentElement);});
 insp.addEventListener('submit',async e=>{const f=e.target.closest('[data-gfont]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),btn=f.querySelector('button');
   btn.disabled=true;const name=await loadGFont(inp.value);btn.disabled=false;if(!name)return;
