@@ -340,3 +340,4 @@ body[data-mode=out] #mirror{inset:auto;transform-origin:0 0;object-fit:fill}
 .opts.trgal button img{width:100%;aspect-ratio:1;border-radius:6px;background:#0c0c0e;display:block}
 .opts.trgal button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opts.trgal button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue)}
+body.kpick #out,body.kpick #mirror{cursor:crosshair}
