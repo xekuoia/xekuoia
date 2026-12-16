@@ -1545,8 +1545,8 @@ function applyScene(name){
   const txt=S.layers.find(l=>l.type==='letra');S.selL=txt?txt.id:S.layers[S.layers.length-1].id;S.tab='fuente';S.selU=layerById(S.selL).type;
   afterStructural();
 }
-function blankScene(){freeAll();S.scene='';S.blank=true;S.layers=[];S.master=newMaster();S.selL='master';S.tab='tiempo';S.selU='tiempo';afterStructural();
-  toast('Lienzo vacío. Sumá capas con + Capa o soltá archivos en el monitor.');}
+function blankScene(quiet){freeAll();S.scene='';S.blank=true;S.layers=[];S.master=newMaster();S.selL='master';S.tab='tiempo';S.selU='tiempo';afterStructural();
+  if(!quiet)toast('Lienzo vacío. Sumá capas con + Capa o soltá archivos en el monitor.');}
 const REC={on:false,full:false,dest:null,q:'Normal',audio:true};
 /* live quality: fullscreen and the output window can draw lighter so the graphics card never chokes */
 const VIVOQ=['auto','1','.75','.5'];
@@ -2388,13 +2388,13 @@ function autosHTML(){const rows=[];
 
 /* ================= top bar ================= */
 const sceneSel=$('#scene'),fmtBox=$('#fmt'),FMTI={'9:16':['v','Vertical'],'16:9':['h','Horizontal'],'1:1':['s','Cuadrado']};
-function syncTop(){if(OUT){document.body.dataset.layout='side';return;}$('#bpm').value=S.bpm;syncDur();sceneSel.value=SCENES[S.scene]?S.scene:S.blank&&!S.layers.length?'__none':'';fmtBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
+function syncTop(){if(OUT){document.body.dataset.layout='side';return;}$('#bpm').value=S.bpm;syncDur();sceneSel.value=SCENES[S.scene]?S.scene:'';fmtBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
   document.body.dataset.layout='side';/* v3: the panel always goes to the side; it gives the monitor more area in every format, and it collapses with P */}
 const recBtn=$('#recBtn');
 function setRec(v){S.rec=v;recBtn.setAttribute('aria-pressed',v);if(v)toast(S.playing?'Grabando: girá perillas y quedan en el loop.':'Grabación lista: dale play y girá perillas.');}
 if(!OUT){
-/* "Sin plantilla" only shows the state (a template that was changed); "Ninguno" always starts from zero, in black */
-sceneSel.innerHTML='<option value="" disabled hidden>Sin plantilla</option>'+Object.keys(SCENES).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="__none">Ninguno (negro)</option>';
+/* the pill rests on "Elegir preset" (blank canvas or a changed template); "Ninguno" always starts from zero, in black */
+sceneSel.innerHTML='<option value="" disabled hidden>Elegir preset</option>'+Object.keys(SCENES).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="__none">Ninguno (negro)</option>';
 sceneSel.addEventListener('change',()=>{if(sceneSel.value==='__none')blankScene();else if(SCENES[sceneSel.value])applyScene(sceneSel.value);});
 fmtBox.innerHTML=Object.keys(FORMATS).map(f=>`<button data-f="${f}" aria-pressed="false" aria-label="${FMTI[f][1]} ${f}">${IC[FMTI[f][0]]}${f}</button>`).join('');
 fmtBox.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.dataset.f===S.fmt)return;S.fmt=b.dataset.f;syncTop();setRes(baseRes());persist();refresh();});
@@ -4160,7 +4160,7 @@ async function applyProject(data,bundle={},keep=[]){
   if(missing.length)openRelink(missing);mediaTidy();
 }
 function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.name='Proyecto sin nombre';
-  clearScenes();applyScene('Analógico 16 mm');buildBin();drawSound();updateProjBtn();markClean();mediaTidy();
+  clearScenes();S.fmt='16:9';blankScene(true);buildBin();drawSound();updateProjBtn();markClean();mediaTidy();
   toast('Proyecto nuevo.',{label:'Deshacer',fn:()=>applyProject(prev,{},keep)});}
 /* relink missing files */
 const RELINK={open:false,items:[]};
@@ -4271,7 +4271,7 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
+const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
@@ -4730,7 +4730,7 @@ drSync();if(LANG==='en')walkTr(document.body);
 setPlayIcon();
 if(!gl)toast('Este navegador no tiene WebGL 2: los efectos no van a funcionar.');
 if(OUT){/* waits for state */}
-else{S.fmt='9:16';applyScene('Analógico 16 mm');updateProjBtn();
+else{S.fmt='16:9';blankScene(true);updateProjBtn();
   try{localStorage.removeItem('bastidor-v4');localStorage.removeItem('xekuoia-bin');}catch(e){}
   setTimeout(()=>{READY=true;rescueOffer();},0);}
 try{const l=localStorage.getItem('bastidor-lang');if(l)setLang(l);else if(!/^es/i.test(navigator.language||''))setLang('en');else setLang('es');}catch(e){setLang('es');}
