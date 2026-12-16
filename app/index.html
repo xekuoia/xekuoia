@@ -1079,6 +1079,19 @@ body[data-mode=out] #mirror{inset:auto;transform-origin:0 0;object-fit:fill}
 .opts.trgal button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opts.trgal button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue)}
 body.kpick #out,body.kpick #mirror{cursor:crosshair}
+/* Media: gallery of loaded clips (cards), first card uploads a new one */
+.mgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
+.mgal>button,.mgal>.mup{position:relative;display:flex;flex-direction:column;gap:4px;padding:4px 4px 6px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:inherit;font:inherit;font-size:10.5px;line-height:1.15;text-align:left;cursor:pointer;min-width:0}
+.mgal>button img,.mgal>button em,.mgal>.mup i{width:100%;aspect-ratio:16/10;border-radius:8px;object-fit:cover;display:block;background:#0c0c0e}
+.mgal>button em{background:repeating-conic-gradient(#1b1b20 0 25%,#0c0c0e 0 50%) 0 0/12px 12px}
+.mgal>button small{position:absolute;top:8px;left:8px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.6);font-size:9.5px}
+.mgal>button span,.mgal>.mup span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.mgal>button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue),0 0 14px -4px var(--hue)}
+.mgal>.mup{border-style:dashed}
+.mgal>.mup i{display:grid;place-items:center;font-style:normal;font-size:24px;background:transparent;border:1px dashed var(--edge)}
+.mgal>.mup input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.mgal>.mup:focus-within,.mgal>button:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+.mgal>.mnone{opacity:.7}
 </style>
 </head>
 <body data-layout="side">
@@ -1680,7 +1693,9 @@ async function addFiles(files,o={}){
     if(svgs.length===1&&models.length+(T?1:0)===1){const f=svgs[0],it=BIN.find(b=>b.blob===f);
       toast('Logo 3D creado a partir del SVG.',{label:'Usar como imagen plana',fn:()=>{if(it){const i=BIN.indexOf(it);if(i>=0)BIN.splice(i,1);S.layers=S.layers.filter(l=>!(l.type==='modelo'&&l.p.clip.v===it.id));}addFiles([f],{flatSvg:true});}});}
     else if(NL.length)newToast(NL,models.length>1?`${models.length} objetos 3D nuevos.`:'Objeto 3D cargado.');else if(T)toast('Objeto 3D cargado.');}
-  if(added.length){
+  if(added.length){const T=o.intoLayer;
+    if(T&&T.type==='media'&&S.layers.includes(T)){const it=added.shift();T.p.clip.v=it.id;T.name=layerName('media',it.id);S.selL=T.id;
+      if(!added.length){S.tab='fuente';S.selU='media';syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();toast('Cargado en esta capa: '+it.name);keySuggest([T]);return;}}
     const NL=added.map(it=>newLayer('media',{clip:it.id}));placeNew(NL);
     S.tab='fuente';S.selU='media';syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
     newToast(NL,added.length>1?`${added.length} capas nuevas de media.`:'Capa nueva: '+added[0].name);keySuggest(NL);
@@ -2273,10 +2288,9 @@ addRow.innerHTML=SRC.map(t=>`<button data-add="${t}" style="--hue:${HUE.fuentes}
 $('#addBtn').addEventListener('click',()=>{addRow.hidden=!addRow.hidden;$('#addBtn').setAttribute('aria-expanded',!addRow.hidden);});
 addRow.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const type=b.dataset.add;
   const vis=BIN.filter(b=>b.kind!=='model'),ms=BIN.filter(b=>b.kind==='model');
-  if(type==='media'&&!vis.length){$('#fileIn')?.click();addRow.hidden=true;return;}
   if(type==='modelo'&&!ms.length){$('#modelIn').click();addRow.hidden=true;return;}
-  const L=newLayer(type,type==='media'?{clip:vis[0].id}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?{estilo:'Sólido',c1:'#000000'}:{});placeNew([L]);
-  S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();newToast([L],type==='fondo'?'Fondo nuevo abajo de todo, para no tapar lo que se ve.':'');});
+  const L=newLayer(type,type==='media'?{clip:0}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?{estilo:'Sólido',c1:'#000000'}:{});placeNew([L]);
+  S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();newToast([L],type==='fondo'?'Fondo nuevo abajo de todo, para no tapar lo que se ve.':type==='media'?'Capa de media nueva, transparente. Elegí qué mostrar en la galería.':'');if(type==='media')setTimeout(mediaGalFocus,60);});
 }
 function selectLayer(id){const L=layerById(id);if(!L)return;S.selL=id;if(L.type==='master'){if(S.tab==='fuente')S.tab='tiempo';if(SRC.includes(S.selU))S.selU=firstFx(L)||'grano';}
   else if(S.tab==='fuente')S.selU=L.type;else if(SRC.includes(S.selU))S.selU=firstFx(L)||'tiempo';
@@ -2351,7 +2365,11 @@ function ctlHTML(P,u,c){
   if(type==='nodes')return nodeToolsHTML(selLayer());
   if(type==='pin')return pinHTML();
   if(type==='model'){const ms=BIN.filter(b=>b.kind==='model');return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><div class="clips">${ms.map(b=>`<button data-model="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}<label class="addimg">+ Subir modelo<input type="file" accept=".obj,.mtl,.glb,.gltf,.stl,.svg,image/*" multiple data-upmodel="1"></label></div>${u==='geo'?'<p class="note" style="margin:8px 0 0">Subí un objeto 3D (OBJ, GLB, STL o un logo SVG). Si tiene muchos polígonos, se simplifica solo.</p>':ms.length?'<p class="note" style="margin:8px 0 0">Arrastrá el objeto en el monitor para moverlo. Con <kbd>Shift</kbd> lo girás, con <kbd>Alt</kbd> lo rotás de costado y con la rueda del mouse lo acercás o alejás.</p>':'<p class="note" style="margin:8px 0 0">Subí un archivo OBJ, GLB, STL o un logo en SVG. Si el OBJ tiene materiales, subilo junto con su .mtl y sus texturas.</p>'}</div>`;}
-  if(type==='clip'){const vis=BIN.filter(b=>b.kind!=='model');return `<div class="fld" style="flex-basis:100%"><span>Clip</span>${vis.length?`<div class="clips">${vis.map(b=>`<button data-clip="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}</div>`:'<p class="note">Sin clips. Soltá una imagen o un video en el monitor.</p>'}</div>`;}
+  if(type==='clip'){const vis=BIN.filter(b=>b.kind!=='model').reverse(),none=!vis.some(b=>b.id===v);
+    return `<div class="fld mgalf" style="flex-basis:100%"><span>${none?'Elegí qué mostrar':'Media'}</span>${none?`<p class="note">${vis.length?'La capa arranca transparente. Elegí algo de lo que ya cargaste o subí uno nuevo.':'La capa arranca transparente. Subí una imagen o un video.'}</p>`:''}<div class="mgal" role="group" aria-label="Media cargada">`
+      +`<label class="mup"><input type="file" data-upmedia="1" multiple accept="image/*,video/*"><i>+</i><span>Subir nuevo</span></label>`
+      +vis.map(b=>`<button data-clip="${b.id}" aria-pressed="${b.id===v}" title="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:'<em></em>'}<small>${b.kind==='video'?'Video':'Imagen'}</small><span>${esc(b.name.replace(/\.[^.]+$/,''))}</span></button>`).join('')
+      +(none?'':`<button data-clip="0" aria-pressed="false" class="mnone"><em></em><span>Sin media</span></button>`)+`</div></div>`;}
   return '';}
 function buildInsp(){if(OUT)return;
   const L=selLayer(),uid=S.tab==='fuente'?L.type:S.selU,u=U[uid],box=$('#insp');
@@ -2437,14 +2455,14 @@ insp.addEventListener('click',e=>{
     else{KPICK=KPICK&&KPICK.lid===L.id?null:{lid:L.id};document.body.classList.toggle('kpick',!!KPICK);buildInsp();if(KPICK)toast('Tocá el fondo en el monitor. Esc para cancelar.');}return;}
   const rc=e.target.closest('[data-receta]');if(rc&&uid==='geo'){const R=GEO_RECETAS[rc.dataset.receta];if(R){for(const k in R)if(P[k])P[k].v=R[k];buildInsp();custom();refresh();}return;}
   const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;if(L.type==='modelo')L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
-  const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
+  const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);if(P.clip.v)keySuggest([L]);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const opt=e.target.closest('.opts button');if(opt){const box=opt.parentElement,k=box.dataset.k;P[k].v=opt.dataset.v;box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===opt));
     if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&k==='estilo')||uid==='geo'){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
   const kl=e.target.closest('.kl');if(kl&&!document.body.classList.contains('learning'))openPop(kl.parentElement);});
 insp.addEventListener('submit',async e=>{const f=e.target.closest('[data-gfont]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),btn=f.querySelector('button');
   btn.disabled=true;const name=await loadGFont(inp.value);btn.disabled=false;if(!name)return;
   const L=selLayer();if(L.type==='letra'){L.p.fuente.v=name;custom();}buildInsp();refresh();toast('Fuente agregada: '+name+'.');});
-insp.addEventListener('change',e=>{if(e.target.matches('[data-upmodel]')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';addFiles(fs,{intoLayer:selLayer()});return;}if(!e.target.matches('[data-upimg]')||!e.target.files[0])return;const f=e.target.files[0],L=selLayer();
+insp.addEventListener('change',e=>{if(e.target.matches('[data-upmedia]')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';addFiles(fs,{intoLayer:selLayer()});return;}if(e.target.matches('[data-upmodel]')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';addFiles(fs,{intoLayer:selLayer()});return;}if(!e.target.matches('[data-upimg]')||!e.target.files[0])return;const f=e.target.files[0],L=selLayer();
   const it=addClip(f,f.name,0,()=>{L.p.img.v=it.id;if(L.p.forma&&L.p.forma.v!=='Imagen'&&L.p.mapa.v==='No')L.p.mapa.v='Forma de la imagen';buildBin();buildInsp();custom();refresh();});sendClip(it);});
 insp.addEventListener('input',e=>{const L=selLayer(),uid=S.tab==='fuente'?L.type:S.selU,P=SRC.includes(uid)?L.p:L.fx[uid].p;
   const sw=e.target.closest('.sw');if(sw){P[sw.dataset.k].v=e.target.value;sw.style.setProperty('--c',e.target.value);custom();refresh();return;}
@@ -3843,6 +3861,7 @@ function cleanPin(v,def){if(!Array.isArray(v)||v.length!==8)return def;const o=v
 function simDt(st){const now=performance.now();let dt=SIMFIX?1/FPS:(now-(st.last||now))/1000;st.last=now;return clamp(dt,0,1/15);}
 let SIMFIX=false;
 function layerAdded(L){liveKick();}
+function mediaGalFocus(){const g=document.querySelector('#insp .mgal');if(!g)return;g.scrollIntoView({block:'nearest',behavior:'smooth'});}
 /* Capas nuevas entran abajo para no tapar lo que se ve en vivo: un Fondo va al fondo de todo;
    el resto, justo arriba de los fondos de base (o arriba de la primera capa). Se marcan en la lista
    y el aviso ofrece subirlas arriba de todo. */
@@ -4698,7 +4717,7 @@ const DICT={'Capa nueva abajo, para no tapar lo que se ve.':'New layer added at 
 'Hacé clic en lo que quieras controlar. Escape para terminar.':'Click what you want to control. Escape to finish.','Ahora mové un control o tocá un pad del controlador.':'Now move a control or hit a pad on the controller.','Para una perilla usá una perilla del controlador, no un pad.':'For a knob, use a knob on the controller, not a pad.',
 '(capa borrada)':'(deleted layer)','Reproducir o pausar':'Play or pause',
 'Salida general':'Main output','Sin efectos':'No effects','Sin efectos sobre todo':'No effects on everything','con máscara':'masked','apagada':'off','Tecla para mostrar solo esta capa':'Key to show only this layer',
-'Fondo':'Background','Media':'Media','Trama':'Pattern','Texto':'Text','Visualizador':'Visualizer',
+'Fondo':'Background','Media':'Media','Elegí qué mostrar':'Choose what to show','Subir nuevo':'Upload new','Sin media':'No media','Media cargada':'Loaded media','Video':'Video','Imagen':'Image','La capa arranca transparente. Elegí algo de lo que ya cargaste o subí uno nuevo.':'The layer starts transparent. Pick something you already loaded or upload a new one.','La capa arranca transparente. Subí una imagen o un video.':'The layer starts transparent. Upload an image or a video.','Capa de media nueva, transparente. Elegí qué mostrar en la galería.':'New media layer, transparent. Choose what to show in the gallery.','Trama':'Pattern','Texto':'Text','Visualizador':'Visualizer',
 'Tiempo':'Time','Movimiento':'Motion','Distorsión':'Distortion','Color':'Color','Textura':'Texture','Activos':'Active','Automatización':'Automation',
 'Esta capa no tiene efectos encendidos. Elegí una familia y prendé uno con el punto de su esquina.':'This layer has no active effects. Pick a family and turn one on with the dot in its corner.',
 'Mostrar capa':'Show layer','En la salida general':'On the main output',
@@ -4788,7 +4807,7 @@ const DICT={'Capa nueva abajo, para no tapar lo que se ve.':'New layer added at 
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],

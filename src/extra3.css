@@ -341,3 +341,16 @@ body[data-mode=out] #mirror{inset:auto;transform-origin:0 0;object-fit:fill}
 .opts.trgal button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opts.trgal button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue)}
 body.kpick #out,body.kpick #mirror{cursor:crosshair}
+/* Media: gallery of loaded clips (cards), first card uploads a new one */
+.mgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
+.mgal>button,.mgal>.mup{position:relative;display:flex;flex-direction:column;gap:4px;padding:4px 4px 6px;border-radius:12px;border:1px solid var(--edge);background:var(--glass);color:inherit;font:inherit;font-size:10.5px;line-height:1.15;text-align:left;cursor:pointer;min-width:0}
+.mgal>button img,.mgal>button em,.mgal>.mup i{width:100%;aspect-ratio:16/10;border-radius:8px;object-fit:cover;display:block;background:#0c0c0e}
+.mgal>button em{background:repeating-conic-gradient(#1b1b20 0 25%,#0c0c0e 0 50%) 0 0/12px 12px}
+.mgal>button small{position:absolute;top:8px;left:8px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.6);font-size:9.5px}
+.mgal>button span,.mgal>.mup span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.mgal>button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue),0 0 14px -4px var(--hue)}
+.mgal>.mup{border-style:dashed}
+.mgal>.mup i{display:grid;place-items:center;font-style:normal;font-size:24px;background:transparent;border:1px dashed var(--edge)}
+.mgal>.mup input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.mgal>.mup:focus-within,.mgal>button:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+.mgal>.mnone{opacity:.7}
