@@ -229,7 +229,7 @@ const REC={on:false,full:false,dest:null,q:'Normal',audio:true};
 const VIVOQ=['auto','1','.75','.5'];
 const VIVO={q:(()=>{try{const v=localStorage.getItem('xekuoia-vivo');return VIVOQ.includes(v)?v:'auto';}catch(e){return 'auto';}})(),auto:1};
 const liveScale=()=>VIVO.q==='auto'?VIVO.auto:+VIVO.q;
-const baseRes=()=>REC.full?1:(OUT||document.fullscreenElement)?liveScale():PREVIEW;
+const baseRes=()=>REC.full?1:(OUT||document.fullscreenElement||mirrorOn())?liveScale():PREVIEW;
 function afterStructural(){auxSweep();resizeRec();syncTop();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();setRes(baseRes());resetAllFB();refresh();persist();}
 let saveT;
 const serial=()=>({gfonts:S.gfonts.slice(),fmt:S.fmt,dur:S.dur,bpm:S.bpm,scene:S.scene,layers:S.layers.map(l=>({id:l.id,type:l.type,vis:l.vis,name:l.name,p:l.p,fx:l.fx})),master:{fx:S.master.fx}});
@@ -1195,7 +1195,14 @@ $('#midiBtn').addEventListener('click',e=>{midiSheet.classList.contains('open')?
 /* ================= live output (second screen) ================= */
 let bc=null;try{bc=new BroadcastChannel('bastidor-live');}catch(e){}
 let childWin=null;const OUTS=new Map();
-function post(msg){try{bc&&bc.postMessage(msg);}catch(e){}if(childWin&&!childWin.closed){try{childWin.postMessage({bastidor:1,...msg},'*');}catch(e){}}}
+/* the mirror: an output opened with the button copies this canvas frame by frame (same image, no delay, one renderer
+   instead of two) instead of drawing its own copy. Meanwhile the monitor draws at live quality. */
+const MIRS=new Map();let MIRWAS=false;
+function mirrorOn(){if(OUT)return false;for(const k of OUTS.keys())if(MIRS.get(k))return true;return false;}
+function mirrorCheck(){const m=mirrorOn();if(m===MIRWAS)return;MIRWAS=m;setRes(baseRes());resetAllFB();refresh();}
+/* messages go by BroadcastChannel and, to a window opened from here, by postMessage too: a number lets the output drop the copy */
+const SID=Math.random().toString(36).slice(2,8);let SEQ=0;
+function post(msg){if(!OUT)msg={...msg,s:SID,n:++SEQ};try{bc&&bc.postMessage(msg);}catch(e){}if(childWin&&!childWin.closed){try{childWin.postMessage({bastidor:1,...msg},'*');}catch(e){}}}
 let stateQueued=false,XFPOST=0;
 let lastStateAt=0;
 function markState(){if(OUT)return;if(READY)RESCUE.due=true;if(stateQueued)return;stateQueued=true;const wait=XFPOST?0:Math.max(0,40-(performance.now()-lastStateAt));const go=()=>{stateQueued=false;lastStateAt=performance.now();if(OUTS.size||childWin)post({type:'state',state:serial(),xf:XFPOST});XFPOST=0;};wait?setTimeout(()=>requestAnimationFrame(go),wait):requestAnimationFrame(go);}
@@ -1204,13 +1211,15 @@ const clipMsg=it=>it.remote?{type:'clip',id:it.id,name:it.name,url:it.url,kind:i
 const sendClip=it=>{if(!OUT&&(OUTS.size||childWin))post(clipMsg(it));};
 
 function sendAll(){post({type:'state',state:serial()});for(const b of BIN)post(clipMsg(b));post({type:'boost',v:BOOST});sendClock();postAudio(S.t);}
+const LIVEIN={s:'',n:0};
 function onLive(m){
   if(!m||!m.type)return;
   if(!OUT){
-    if(m.type==='hello'||m.type==='alive'){if(Number.isFinite(m.load)&&m.load>0&&m.load<1e4){const prev=LOAD.out;LOAD.out={ema:m.load,at:Date.now(),sc:+m.sc||1,vr:Number.isFinite(+m.vr)&&+m.vr>0&&+m.vr<1e12?+m.vr:0};if(prev&&LOAD.out.sc<prev.sc)toast('La salida venía exigida: bajó la resolución para que no se trabe.');}const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
-    if(m.type==='bye'){OUTS.delete(m.from);updateOutStatus();}
+    if(m.type==='hello'||m.type==='alive'){if(Number.isFinite(m.load)&&m.load>0&&m.load<1e4){const prev=LOAD.out;LOAD.out={ema:m.load,at:Date.now(),sc:+m.sc||1,vr:Number.isFinite(+m.vr)&&+m.vr>0&&+m.vr<1e12?+m.vr:0};if(prev&&LOAD.out.sc<prev.sc)toast('La salida venía exigida: bajó la resolución para que no se trabe.');}const isNew=!OUTS.has(m.from);OUTS.set(m.from,Date.now());if('mir' in m)MIRS.set(m.from,m.mir===1);if(m.type==='hello'||isNew)sendAll();updateOutStatus();}
+    if(m.type==='bye'){OUTS.delete(m.from);MIRS.delete(m.from);updateOutStatus();}
     return;}
   // output side
+  if(m.s){if(m.s!==LIVEIN.s){LIVEIN.s=m.s;LIVEIN.n=0;}if(m.n<=LIVEIN.n)return;LIVEIN.n=m.n;}
   if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outConnected();}
   else if(m.type==='clip'){if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>{});else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
   else if(m.type==='aud'){Object.assign(AF.lvl,m.lvl);AF.spec=m.spec;AF.wave=m.wave;}
@@ -1219,9 +1228,9 @@ function onLive(m){
 }
 bc&&bc.addEventListener('message',e=>onLive(e.data));
 window.addEventListener('message',e=>{if(e.data&&e.data.bastidor)onLive(e.data);});
-function updateOutStatus(){const now=Date.now();for(const [k,v] of OUTS)if(now-v>6000)OUTS.delete(k);const n=OUTS.size;
+function updateOutStatus(){const now=Date.now();for(const [k,v] of OUTS)if(now-v>6000){OUTS.delete(k);MIRS.delete(k);}const n=OUTS.size;mirrorCheck();
   for(const id of ['#outLed','#outLed2']){const l=$(id);if(l)l.classList.toggle('ok',n>0);}
-  const s=$('#outStat');if(s)s.innerHTML=n?`<span class="led ok"></span>${n===1?'Una salida conectada.':n+' salidas conectadas.'}`:'Ninguna salida conectada todavía.';}
+  const s=$('#outStat');if(s)s.innerHTML=n?`<span class="led ok"></span>${n===1?'Una salida conectada.':n+' salidas conectadas.'}${mirrorOn()?' <span class="dim">Copia el monitor cuadro por cuadro, sin demora.</span>':''}`:'Ninguna salida conectada todavía.';}
 if(!OUT)setInterval(updateOutStatus,3000);
 function drawOutSheet(){
   const url=IN_ARTIFACT?ARTIFACT_URL+'#salida':location.href.split('#')[0]+'#salida';
@@ -1300,13 +1309,33 @@ const OC={playing:false,t:0,at:Date.now()};const ME='o'+Math.random().toString(3
 function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='Conectada. Clic o F para pantalla completa.';setTimeout(()=>$('#outMsg').classList.add('hide'),2500);}}
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
 function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(!c||c.kind!=='video')continue;c.el.currentTime=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);
-  c.el.playbackRate=+L.p.vel.v;if(OC.playing&&L.vis)c.el.play().catch(()=>{});else c.el.pause();}}
-function outLoop(){const t=outT();S.t=t;if(S.layers.length)render(t);requestAnimationFrame(outLoop);}
+  c.el.playbackRate=+L.p.vel.v;if(OC.playing&&L.vis&&!MIR.on)c.el.play().catch(()=>{});else c.el.pause();}}
+/* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
+   It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
+   drawing) or when a layer has a corner map only for the live output (the monitor doesn't draw that one). */
+const MIR={on:false,cv:null,ctx:null,pin:'',box:''};
+const OUTONLY='Solo en la salida en vivo';
+function mirSrc(){try{const o=window.opener;if(!o||o.closed||o.document.visibilityState!=='visible'||o.location.hash==='#salida')return null;const c=o.document.getElementById('out');return c instanceof o.HTMLCanvasElement?c:null;}catch(e){return null;}}
+function mirOK(){return !S.layers.some(L=>L.fx?.esquinas?.on&&L.fx.esquinas.p.donde.v===OUTONLY);}
+function mirSay(){post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale(),vr:MIR.on?0:Math.round(vramNow()),mir:MIR.on?1:0});}
+function mirSet(on){if(on===MIR.on)return;MIR.on=on;
+  if(on&&!MIR.cv){MIR.cv=document.createElement('canvas');MIR.cv.id='mirror';MIR.cv.setAttribute('aria-hidden','true');out.after(MIR.cv);MIR.ctx=MIR.cv.getContext('2d',{alpha:false});}
+  MIR.cv&&(MIR.cv.hidden=!on);out.style.visibility=on?'hidden':'';if(!on)resetAllFB();outSyncVideos();mirSay();}
+/* corner map of the whole output, only for the live output: the monitor sends it straight, so the warp goes on here as a CSS homography */
+function mirPin(){const c=MIR.cv,E=S.master.fx.esquinas,mon=c.parentElement,r=mon.getBoundingClientRect(),k=c.width/c.height;
+  let w=r.width,h=w/k;if(h>r.height){h=r.height;w=h*k;}const box=`${w}x${h}`;
+  if(box!==MIR.box){MIR.box=box;Object.assign(c.style,{width:w+'px',height:h+'px',left:(r.width-w)/2+'px',top:(r.height-h)/2+'px'});}
+  const m=E&&E.on&&E.p.donde.v===OUTONLY?pinForward(E.p.pin.v):null;
+  const css=m?`matrix3d(${[m[0],m[3]*h/w,0,m[6]/w, m[1]*w/h,m[4],0,m[7]/h, 0,0,1,0, m[2]*w,m[5]*h,0,1].map(x=>+x.toFixed(6)).join(',')})`:'';
+  if(css!==MIR.pin){MIR.pin=css;c.style.transform=css;}}
+function outLoop(){const t=outT();S.t=t;const src=mirSrc();mirSet(!!src&&mirOK());
+  if(MIR.on){const c=MIR.cv;if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height;MIR.box='';}try{MIR.ctx.drawImage(src,0,0);}catch(e){mirSet(false);}mirPin();}
+  else if(S.layers.length)render(t);requestAnimationFrame(outLoop);}
 if(OUT){
   $('#outMsg').hidden=false;
   S.master=newMaster();setRes(baseRes());
   const hello=()=>{post({type:'hello',from:ME});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'hello',from:ME},'*');}catch(e){}};
-  hello();setInterval(()=>{post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale(),vr:Math.round(vramNow())});if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
+  hello();setInterval(()=>{mirSay();if(window.opener)try{window.opener.postMessage({bastidor:1,type:'alive',from:ME},'*');}catch(e){}},2000);
   setTimeout(()=>{if(!gotState)$('#outMsgT').textContent='No encuentro la ventana principal. Dejá xekuoia abierto en otra pestaña de este mismo navegador y recargá esta.';},4000);
   addEventListener('pagehide',()=>post({type:'bye',from:ME}));
   document.addEventListener('click',goFull);document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')goFull();});
@@ -2422,8 +2451,10 @@ function creceLayer(c,P,t,L){
 
 /* ================= Mapping de esquinas: corner pin, per layer or on the whole output ================= */
 /* homography that takes the unit square to the quad (TL, TR, BR, BL); the shader needs the inverse */
-function pinInverse(v){const [x0,y0,x1,y1,x2,y2,x3,y3]=v,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;if(Math.abs(den)<1e-9)return null;
-  const g=(sx*dy2-dx2*sy)/den,h=(dx1*sy-sx*dy1)/den,a=x1-x0+g*x1,b=x3-x0+h*x3,c=x0,d=y1-y0+g*y1,e=y3-y0+h*y3,f=y0;
+/* forward map, unit square to the four corners: [a b c d e f g h] of M = [a b c; d e f; g h 1] */
+function pinForward(v){const [x0,y0,x1,y1,x2,y2,x3,y3]=v,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;if(Math.abs(den)<1e-9)return null;
+  const g=(sx*dy2-dx2*sy)/den,h=(dx1*sy-sx*dy1)/den;return [x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h];}
+function pinInverse(v){const m=pinForward(v);if(!m)return null;const [a,b,c,d,e,f,g,h]=m;
   /* forward M = [a b c; d e f; g h 1]; inverse by adjugate */
   const A=e-f*h,B=c*h-b,C=b*f-c*e,D=f*g-d,E=a-c*g,F2=c*d-a*f,G=d*h-e*g,Hh=b*g-a*h,I=a*e-b*d;
   return new Float32Array([A,D,G,B,E,Hh,C,F2,I]);/* column-major for uniformMatrix3fv */}
@@ -2938,7 +2969,7 @@ if(!OUT){setTimeout(diskMeter,1500);setInterval(diskMeter,4000);}
 function drawLoad(){drawMeters();const el=$('#loadLbl');if(!el||OUT)return;const o=LOAD.out&&Date.now()-LOAD.out.at<6000?LOAD.out.ema:0,e=Math.max(LOAD.ema,o);
   const lvl=e<24?'':e<40?'mid':'hi';el.className='lp '+lvl;el.hidden=false;el.innerHTML=`<b></b>${lvl==='hi'?'Carga alta':lvl==='mid'?'Carga media':'Carga baja'}`;}
 function loadLoop(now){if(LOAD.last&&document.visibilityState==='visible'){const d=now-LOAD.last;
-    if(d<2000){LOAD.ema+=(Math.min(d,250)-LOAD.ema)*.05;const live=OUT||document.fullscreenElement;
+    if(d<2000){LOAD.ema+=(Math.min(d,250)-LOAD.ema)*.05;const live=OUT||document.fullscreenElement||mirrorOn();
       if(live&&VIVO.q==='auto'&&VIVO.auto>.5&&LOAD.ema>42&&!REC.on&&!SIMFIX){LOAD.slow+=Math.min(d,250);if(LOAD.slow>3000){VIVO.auto=VIVO.auto>.75?.75:.5;LOAD.slow=0;LOAD.ema=20;vivoApply();
         if(!OUT)toast('La compu venía exigida: bajé la resolución para que no se trabe.');}}else LOAD.slow=0;}}
   LOAD.last=now;if(now-LOAD.shown>600){LOAD.shown=now;drawLoad();}requestAnimationFrame(loadLoop);}
@@ -3036,7 +3067,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Soltá tus archivos':'Drop your files','Cada imagen o video entra como capa nueva. La música marca el pulso.':'Each image or video comes in as a new layer. Music sets the pulse.',
 'Reproducir':'Play','Pausar':'Pause','Posición en el loop':'Loop position','Capturar cuadro':'Capture frame','Exportar':'Export','Banco de media':'Media bank','Capas y efectos':'Layers and effects',
 'Capas':'Layers','+ Capa':'+ Layer','Familias de efectos':'Effect families','Formato del lienzo':'Canvas format','Idioma':'Language',
-'Salida en vivo':'Live output','Una segunda ventana que muestra solo el lienzo, sincronizada con todo lo que hacés acá. Ideal para el proyector o una pantalla externa.':'A second window that shows only the canvas, in sync with everything you do here. Made for a projector or an external screen.',
+'Salida en vivo':'Live output','Copia el monitor cuadro por cuadro, sin demora.':'Copies the monitor frame by frame, with no delay.','Una segunda ventana que muestra solo el lienzo, sincronizada con todo lo que hacés acá. Ideal para el proyector o una pantalla externa.':'A second window that shows only the canvas, in sync with everything you do here. Made for a projector or an external screen.',
 'Ninguna salida conectada.':'No output connected.','Ninguna salida conectada todavía.':'No output connected yet.','Abrí la salida.':'Open the output.','Arrastrá esa ventana a la pantalla del proyector.':'Drag that window to the projector screen.',
 'Hacé clic sobre ella o tocá F para pantalla completa.':'Click it or press F for full screen.',
 'Abrir salida en otra ventana':'Open output in another window','Copiar enlace':'Copy link','Una salida conectada.':'One output connected.',
@@ -3135,7 +3166,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Completa':'Full',
 'Mitad':'Half',
 'Vale para la pantalla completa y la salida. En Automática, si la compu no da abasto, baja sola la resolución para que no se trabe.':'Applies to fullscreen and the output. On Automatic, if the computer can’t keep up, it lowers the resolution by itself so it doesn’t freeze.',
-'El audio suena solo en esta ventana. La salida se dibuja por su cuenta, con la calidad que elijas acá.':'Audio plays only in this window. The output draws on its own, at the quality you pick here.',
+'El audio suena solo en esta ventana. Abierta con el botón, la salida copia el monitor cuadro por cuadro: se ve lo mismo y sin demora. Abierta desde un enlace copiado, se dibuja por su cuenta, con la calidad que elijas acá.':'Audio plays only in this window. Opened with the button, the output copies the monitor frame by frame: it shows the same thing with no delay. Opened from a copied link, it draws on its own, at the quality you pick here.',
 'Carga baja':'Low load',
 'Carga media':'Medium load',
 'Carga alta':'High load',
