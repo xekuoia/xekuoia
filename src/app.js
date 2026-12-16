@@ -345,7 +345,7 @@ async function addFiles(files,o={}){
   if(added.length){
     const NL=added.map(it=>newLayer('media',{clip:it.id}));placeNew(NL);
     S.tab='fuente';S.selU='media';syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
-    newToast(NL,added.length>1?`${added.length} capas nuevas de media.`:'Capa nueva: '+added[0].name);
+    newToast(NL,added.length>1?`${added.length} capas nuevas de media.`:'Capa nueva: '+added[0].name);keySuggest(NL);
   }
 }
 let ABLOB=null,AHASH='';
@@ -1033,6 +1033,7 @@ function buildInsp(){if(OUT)return;
   const note=isSrc&&L.p.mascara.v!=='Ninguna'?`<p class="note">Esta capa se ve solo donde la capa de abajo tiene ${L.p.mascara.v.startsWith('Alfa')?'forma':'luz'}; la de abajo deja de verse.</p>`:'';
   box.innerHTML=`${head}<div class="icontent">${note}
     ${u.presets?`<div class="presets">${Object.entries(GMAPS).map(([n,g])=>`<button data-preset="${esc(n)}" style="--g0:${g[0]};--g1:${g[1]};--g2:${g[2]}"><i></i>${esc(n)}</button>`).join('')}</div>`:''}
+    ${uid==='media'&&clipOf(L)?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Fondo</span><div class="opts"><button data-croma="on" aria-pressed="${L.fx.croma.on}">Quitar fondo (croma)</button>${L.fx.croma.on?'<button data-croma="go">Ajustar croma</button>':''}</div></div></div>`:''}
     ${uid==='croma'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Buscar el color</span><div class="opts"><button data-croma="pick" aria-pressed="${!!(KPICK&&KPICK.lid===L.id)}">Tomar del monitor</button><button data-croma="auto">Detectar el fondo</button></div></div></div>${L.type==='master'?'<p class="note">En la salida general el croma borra ese color de todo. Suele andar mejor prendido en la capa del video.</p>':''}`:''}
     ${uid==='geo'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Recetas</span><div class="opts" data-receta-box="1">${Object.keys(GEO_RECETAS).map(n=>`<button data-receta="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`:''}
     ${others.length?`<div class="row">${others.map(c=>ctlHTML(P,uid,c)).join('')}</div>`:''}
@@ -1093,6 +1094,7 @@ insp.addEventListener('click',e=>{
   if(e.target.closest('#uReset')){for(const k in DEF[uid]){if(k==='clip'||k==='trazos'||k==='red'||k==='txt'||k==='img')continue;P[k]={v:DEF[uid][k]};}buildInsp();buildCats();buildLayers();custom();refresh();return;}
   const pre=e.target.closest('[data-preset]');if(pre){const g=GMAPS[pre.dataset.preset];['g0','g1','g2'].forEach((k,i)=>P[k].v=g[i]);if(!L.fx.mapa.on)L.fx.mapa.on=true;buildInsp();buildBrowser();buildLayers();custom();refresh();return;}
   const ib=e.target.closest('[data-img]');if(ib){P.img.v=+ib.dataset.img;if(P.forma&&P.forma.v!=='Imagen'&&P.mapa.v==='No')P.mapa.v='Forma de la imagen';buildInsp();custom();refresh();return;}
+  const ck0=e.target.closest('[data-croma]');if(ck0&&uid==='media'){if(ck0.dataset.croma==='go')keyOpen(L);else toggleFx(L.id,'croma');buildInsp();return;}
   const ck=e.target.closest('[data-croma]');if(ck&&uid==='croma'){if(ck.dataset.croma==='auto'){const c=keyDetect(L);if(c){P.color.v=c;if(!L.fx.croma.on)toggleFx(L.id,'croma',true);buildInsp();custom();refresh();toast('Listo: el fondo es '+c+'.');}else toast('No encontré un color parejo en los bordes. Tocá «Tomar del monitor» y tocá el fondo.');}
     else{KPICK=KPICK&&KPICK.lid===L.id?null:{lid:L.id};document.body.classList.toggle('kpick',!!KPICK);buildInsp();if(KPICK)toast('Tocá el fondo en el monitor. Esc para cancelar.');}return;}
   const rc=e.target.closest('[data-receta]');if(rc&&uid==='geo'){const R=GEO_RECETAS[rc.dataset.receta];if(R){for(const k in R)if(P[k])P[k].v=R[k];buildInsp();custom();refresh();}return;}
@@ -2211,14 +2213,21 @@ function layerSnap(L,sc=.25){if(!L||!DRAW[L.type])return null;const c=mkCv(),w=c
   try{g.setTransform(k,0,0,k,0,0);DRAW[L.type](g,L.p,layerTime(L,S.t).tq,L);return g.getImageData(0,0,w,h);}catch(e){return null;}}
 const keyHex=(r,g,b)=>'#'+[r,g,b].map(x=>Math.round(clamp(x,0,255)).toString(16).padStart(2,'0')).join('');
 /* the most common colour along the edges of the frame (grouped by hue, so shadows on the screen count as the same colour; greys and black do not count), if it is a real colour and covers enough of the edge */
-function keyDetect(L){const im=L.type==='master'?null:layerSnap(L);if(!im)return null;const {width:w,height:h,data:d}=im,bw=Math.max(2,Math.round(Math.min(w,h)*.06)),B=new Map();let n=0;
+function keyDetect(L,minFrac=.2){const im=L.type==='master'?null:layerSnap(L);if(!im)return null;const {width:w,height:h,data:d}=im,bw=Math.max(2,Math.round(Math.min(w,h)*.06)),B=new Map();let n=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x>=bw&&x<w-bw&&y>=bw&&y<h-bw)continue;const i=(y*w+x)*4;if(d[i+3]<200)continue;n++;
     const R0=d[i],G0=d[i+1],B0=d[i+2],U0=-.169*R0-.331*G0+.5*B0,V0=.5*R0-.419*G0-.081*B0,m=Math.hypot(U0,V0);if(m<12)continue;
     const key=Math.round((Math.atan2(V0,U0)+Math.PI)/(Math.PI*2)*24)%24;let b=B.get(key);if(!b)B.set(key,b=[]);b.push([m,R0,G0,B0]);}
-  let best=null;for(const b of B.values())if(!best||b.length>best.length)best=b;if(!best||best.length<Math.max(20,n*.2))return null;
+  let best=null;for(const b of B.values())if(!best||b.length>best.length)best=b;if(!best||best.length<Math.max(20,n*minFrac))return null;
   /* the lit half of the screen decides: shadows near the edges would make the colour too dark */
   best.sort((p,q)=>q[0]-p[0]);const top=best.slice(0,Math.max(1,best.length>>1));let r=0,g=0,b=0;for(const p of top){r+=p[1];g+=p[2];b+=p[3];}
   return keyHex(r/top.length,g/top.length,b/top.length);}
+function keyOpen(L){S.selL=L.id;S.tab='color';S.selU='croma';buildLayers();buildCats();buildBrowser();buildInsp();}
+/* a new video whose edges are one strong colour is probably shot on a chroma screen: offer to remove it */
+function keySuggest(Ls){const tries={n:0},go=()=>{const vids=Ls.filter(L=>S.layers.includes(L)&&!L.fx.croma.on&&clipOf(L)?.kind==='video');if(!vids.length)return;
+    if(vids.some(L=>clipOf(L).el.readyState<2)&&++tries.n<20){setTimeout(go,250);return;}
+    const hit=vids.filter(L=>clipOf(L).el.readyState>=2&&keyDetect(L,.55));if(!hit.length)return;
+    toast(hit.length>1?'Estos videos parecen tener fondo de croma.':'Este video parece tener fondo de croma.',{label:'Quitar fondo',fn:()=>{for(const L of hit)if(S.layers.includes(L)&&!L.fx.croma.on)toggleFx(L.id,'croma',true);keyOpen(hit[hit.length-1]);}});};
+  setTimeout(go,1800);}
 function keyPickAt(e){const L=layerById(KPICK.lid);KPICK=null;document.body.classList.remove('kpick');if(!L){buildInsp();return;}
   const cv=$('#out'),r=(e.target.closest?.('#mirror')||cv).getBoundingClientRect(),cw=cv.width,ch=cv.height,sc=Math.min(r.width/cw,r.height/ch),ox=r.left+(r.width-cw*sc)/2,oy=r.top+(r.height-ch*sc)/2,X=(e.clientX-ox)/(cw*sc),Y=(e.clientY-oy)/(ch*sc);
   const im=X>=0&&X<=1&&Y>=0&&Y<=1?layerSnap(L):null;if(!im){buildInsp();toast('Tocá adentro del monitor, sobre el fondo de la capa.');return;}
@@ -3253,7 +3262,7 @@ const DICT={'Capa nueva abajo, para no tapar lo que se ve.':'New layer added at 
 'Contraste':'Contrast',
 'Mapping de esquinas':'Corner mapping',
 'Croma':'Chroma key','Quita el fondo verde o de un color parejo':'Removes a green or other even-coloured background','Color del fondo':'Background colour','Ver':'View','Resultado':'Result','Máscara':'Mask','Tolerancia':'Tolerance','Quitar reflejo':'Remove spill','Achicar borde':'Shrink edge',
-'Tomar del monitor':'Pick from monitor','Buscar el color':'Find the colour','Detectar el fondo':'Detect background','Tocá el fondo en el monitor. Esc para cancelar.':'Tap the background on the monitor. Esc to cancel.',
+'Tomar del monitor':'Pick from monitor','Quitar fondo (croma)':'Remove background (chroma key)','Ajustar croma':'Adjust chroma key','Quitar fondo':'Remove background','Este video parece tener fondo de croma.':'This video seems to have a chroma screen background.','Estos videos parecen tener fondo de croma.':'These videos seem to have a chroma screen background.','Buscar el color':'Find the colour','Detectar el fondo':'Detect background','Tocá el fondo en el monitor. Esc para cancelar.':'Tap the background on the monitor. Esc to cancel.',
 'No encontré un color parejo en los bordes. Tocá «Tomar del monitor» y tocá el fondo.':'I could not find an even colour along the edges. Use «Pick from monitor» and tap the background.',
 'Tocá adentro del monitor, sobre el fondo de la capa.':'Tap inside the monitor, on the layer’s background.','Ahí la capa está vacía. Tocá sobre el fondo del video.':'The layer is empty there. Tap on the video’s background.',
 'En la salida general el croma borra ese color de todo. Suele andar mejor prendido en la capa del video.':'On the main output the chroma key removes that colour from everything. It usually works better on the video layer.',
