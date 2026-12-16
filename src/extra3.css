@@ -333,3 +333,10 @@ body[data-pmode=escenas] .fxbar .fxl,body[data-pmode=escenas] .fxbar .fxr{displa
 /* output window mirroring the monitor */
 body[data-mode=out] .monitor{overflow:hidden}
 body[data-mode=out] #mirror{inset:auto;transform-origin:0 0;object-fit:fill}
+/* Trama: gallery of shapes and textures */
+.trg{margin-top:6px}.trg>small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:6px 0 6px}
+.opts.trgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.opts.trgal button{height:auto;padding:4px 4px 5px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;line-height:1.15;background:transparent}
+.opts.trgal button img{width:100%;aspect-ratio:1;border-radius:6px;background:#0c0c0e;display:block}
+.opts.trgal button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opts.trgal button[aria-pressed=true]{border-color:var(--hue);box-shadow:0 0 0 1px var(--hue)}
