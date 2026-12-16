@@ -467,6 +467,9 @@ body[data-layout=bottom] .llist{max-height:none}
 .lrow.sel{background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}
 .lrow.dragging{z-index:3;background:#26272d;box-shadow:0 14px 30px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.14);transition:none}
 .lrow.shift{transition:transform .22s var(--spring)}
+.lrow.nueva{animation:lnueva 2.2s var(--ease,ease) both}
+@keyframes lnueva{0%,35%{box-shadow:inset 0 0 0 1.5px var(--hue),0 0 18px -4px var(--hue)}100%{box-shadow:inset 0 0 0 1px var(--edge)}}
+@media (prefers-reduced-motion:reduce){.lrow.nueva{animation:none;box-shadow:inset 0 0 0 1.5px var(--hue)}}
 .lrow.master{grid-template-columns:minmax(0,1fr)}
 .lrow.master .lname{grid-column:1/-1}
 .grip{width:26px;height:40px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:grab;touch-action:none}
@@ -1643,8 +1646,8 @@ function addLink(raw){
   if(r.err){toast({yt:'Los enlaces de YouTube no funcionan acá. Usá un enlace de Giphy o soltá el video como archivo.',giphy:'No reconozco ese enlace de Giphy. Copiá el enlace del GIF (giphy.com/gifs/…) o el de "Copiar enlace del GIF".',url:'Eso no parece un enlace.',unknown:'Ese enlace no lleva directo a una imagen o un video. Probá con un enlace de Giphy o uno que termine en .mp4, .webm, .png o .jpg.'}[r.err]);return;}
   if(!navigator.onLine){toast(OFFLINE_MSG);return;}
   if(IN_ARTIFACT){toast('Dentro de Claude el navegador bloquea imágenes y videos de otros sitios. Los enlaces funcionan en la versión para la compu.');return;}
-  const it=addClipUrl(r.kind,r.url,r.name,0,ok=>{if(!ok)return;const sel=S.layers.findIndex(l=>l.id===S.selL),L=newLayer('media',{clip:it.id});S.layers.splice(sel<0?S.layers.length:sel+1,0,L);S.selL=L.id;S.tab='fuente';S.selU='media';
-    syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();toast(r.gif?'GIF cargado como imagen fija. Para que se mueva, usá el enlace de Giphy o un MP4.':'Capa nueva: '+r.name);});
+  const it=addClipUrl(r.kind,r.url,r.name,0,ok=>{if(!ok)return;const L=newLayer('media',{clip:it.id});placeNew([L]);S.tab='fuente';S.selU='media';
+    syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();newToast([L],r.gif?'GIF cargado como imagen fija. Para que se mueva, usá el enlace de Giphy o un MP4.':'Capa nueva: '+r.name);});
   sendClip(it);}
 function addClipUrl(kind,url,name,id,done){
   id=id||binId++;if(id>=binId)binId=id+1;const isV=kind==='video';
@@ -1671,18 +1674,16 @@ async function addFiles(files,o={}){
   if(models.length){const T=o.intoLayer;
     if(T&&T.type==='modelo'){T.p.clip.v=models[0].id;T.name=layerName('modelo',models[0].id);models.shift();}
     else if(T&&T.type==='geo'){T.p.clip.v=models[0].id;T.p.base.v='Modelo';models.shift();if(!models.length){buildBin();buildInsp();custom();refresh();toast('Objeto 3D cargado.');return;}}
-    const sel=S.layers.findIndex(l=>l.id===S.selL);let at=sel<0?S.layers.length:sel+1;
-    for(const it of models){const L=newLayer('modelo',{clip:it.id});L.name=it.name.replace(/\.[^.]+$/,'').slice(0,26);S.layers.splice(at++,0,L);S.selL=L.id;}
+    const NL=models.map(it=>{const L=newLayer('modelo',{clip:it.id});L.name=it.name.replace(/\.[^.]+$/,'').slice(0,26);return L;});if(NL.length)placeNew(NL);
     S.tab='fuente';S.selU='modelo';buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
     const svgs=files.filter(f=>isSvgFile(f)&&!o.flatSvg);
     if(svgs.length===1&&models.length+(T?1:0)===1){const f=svgs[0],it=BIN.find(b=>b.blob===f);
       toast('Logo 3D creado a partir del SVG.',{label:'Usar como imagen plana',fn:()=>{if(it){const i=BIN.indexOf(it);if(i>=0)BIN.splice(i,1);S.layers=S.layers.filter(l=>!(l.type==='modelo'&&l.p.clip.v===it.id));}addFiles([f],{flatSvg:true});}});}
-    else if(models.length||T)toast(models.length>1?`${models.length} objetos 3D nuevos.`:'Objeto 3D cargado.');}
+    else if(NL.length)newToast(NL,models.length>1?`${models.length} objetos 3D nuevos.`:'Objeto 3D cargado.');else if(T)toast('Objeto 3D cargado.');}
   if(added.length){
-    const sel=S.layers.findIndex(l=>l.id===S.selL);let at=sel<0?S.layers.length:sel+1;
-    for(const it of added){const L=newLayer('media',{clip:it.id});S.layers.splice(at++,0,L);S.selL=L.id;}
+    const NL=added.map(it=>newLayer('media',{clip:it.id}));placeNew(NL);
     S.tab='fuente';S.selU='media';syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
-    toast(added.length>1?`${added.length} capas nuevas de media.`:'Capa nueva: '+added[0].name);
+    newToast(NL,added.length>1?`${added.length} capas nuevas de media.`:'Capa nueva: '+added[0].name);
   }
 }
 let ABLOB=null,AHASH='';
@@ -1766,8 +1767,8 @@ $('#bin').addEventListener('click',e=>{
   const tile=e.target.closest('.clip');if(!tile)return;const id=+tile.dataset.id;
   if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;b.el.pause?.();URL.revokeObjectURL(b.url);BIN.splice(i,1);
     for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();mediaTidy();}
-  else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,N);S.selL=N.id;S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();}}
-  else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,N);S.selL=N.id;S.tab='fuente';S.selU='media';buildCats();buildBrowser();}}
+  else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});placeNew([N]);S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
+  else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});placeNew([N]);S.tab='fuente';S.selU='media';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
   buildBin();buildLayers();buildInsp();syncVideos();custom();refresh();
 });
 $('#bin').addEventListener('click',e=>{if(e.target.closest('#musicTile'))$('#sndBtn').click();});
@@ -2257,7 +2258,7 @@ function layerRow(L){
   const n=fxCount(L),sub=L.type==='master'?`${n?n+' efecto'+(n>1?'s':''):'Sin efectos'} sobre todo`:(n?`${n} efecto${n>1?'s':''}`:'Sin efectos')+(L.type!=='master'&&L.p.mascara.v!=='Ninguna'?', con máscara':'');
   const hue=HUE.fuentes;
   if(L.type==='master')return `<li class="lrow master${S.selL==='master'?' sel':''}" data-lid="master" style="--hue:#fff"><button class="lname"><span class="lic">${IC.master}</span><span class="lt"><b>Salida general</b><small>${esc(sub)}</small></span></button></li>`;
-  return `<li class="lrow${S.selL===L.id?' sel':''}${L.vis?'':' hid'}" data-lid="${L.id}" style="--hue:${hue}">
+  return `<li class="lrow${S.selL===L.id?' sel':''}${L.vis?'':' hid'}${JUST.has(L.id)?' nueva':''}" data-lid="${L.id}" style="--hue:${hue}">
    <button class="grip" aria-label="Mover ${esc(L.name)} (o Alt + flechas)">${IC.grip}</button>
    <button class="eye" aria-pressed="${L.vis}" aria-label="${L.vis?'Ocultar':'Mostrar'} ${esc(L.name)}" data-learn="vis">${L.vis?IC.eye:IC.eyeoff}</button>
    <button class="lname"><span class="lic">${IC[L.type]}</span><span class="lt"><b>${esc(L.name)}</b><small>${esc(sub)}</small></span>${keyBadge(L)}</button>
@@ -2274,8 +2275,8 @@ addRow.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b
   const vis=BIN.filter(b=>b.kind!=='model'),ms=BIN.filter(b=>b.kind==='model');
   if(type==='media'&&!vis.length){$('#fileIn')?.click();addRow.hidden=true;return;}
   if(type==='modelo'&&!ms.length){$('#modelIn').click();addRow.hidden=true;return;}
-  const L=newLayer(type,type==='media'?{clip:vis[0].id}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?{estilo:'Sólido',c1:'#000000'}:{});const i=S.layers.findIndex(l=>l.id===S.selL);S.layers.splice(i<0?S.layers.length:i+1,0,L);
-  S.selL=L.id;S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();});
+  const L=newLayer(type,type==='media'?{clip:vis[0].id}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?{estilo:'Sólido',c1:'#000000'}:{});placeNew([L]);
+  S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();newToast([L],type==='fondo'?'Fondo nuevo abajo de todo, para no tapar lo que se ve.':'');});
 }
 function selectLayer(id){const L=layerById(id);if(!L)return;S.selL=id;if(L.type==='master'){if(S.tab==='fuente')S.tab='tiempo';if(SRC.includes(S.selU))S.selU=firstFx(L)||'grano';}
   else if(S.tab==='fuente')S.selU=L.type;else if(SRC.includes(S.selU))S.selU=firstFx(L)||'tiempo';
@@ -3833,6 +3834,17 @@ function cleanPin(v,def){if(!Array.isArray(v)||v.length!==8)return def;const o=v
 function simDt(st){const now=performance.now();let dt=SIMFIX?1/FPS:(now-(st.last||now))/1000;st.last=now;return clamp(dt,0,1/15);}
 let SIMFIX=false;
 function layerAdded(L){liveKick();}
+/* Capas nuevas entran abajo para no tapar lo que se ve en vivo: un Fondo va al fondo de todo;
+   el resto, justo arriba de los fondos de base (o arriba de la primera capa). Se marcan en la lista
+   y el aviso ofrece subirlas arriba de todo. */
+let JUST=new Set(),justT=0;
+function newAt(type){if(type==='fondo'||!S.layers.length)return 0;let i=0;while(i<S.layers.length&&S.layers[i].type==='fondo')i++;return Math.max(1,i);}
+function placeNew(Ls){let at=newAt(Ls[0].type);for(const L of Ls)S.layers.splice(at++,0,L);S.selL=Ls[Ls.length-1].id;
+  JUST=new Set(Ls.map(L=>L.id));clearTimeout(justT);justT=setTimeout(()=>{JUST=new Set();$('#llist')?.querySelectorAll('.lrow.nueva').forEach(r=>r.classList.remove('nueva'));},2400);
+  requestAnimationFrame(()=>$('#llist .lrow.nueva')?.scrollIntoView({block:'nearest',behavior:'smooth'}));}
+function newToast(Ls,msg){const top=S.layers[S.layers.length-1]===Ls[Ls.length-1];
+  if(top){toast(msg||'Capa nueva.');return;}
+  toast(msg||'Capa nueva abajo, para no tapar lo que se ve.',{label:'Subir arriba de todo',fn:()=>{for(const L of Ls)if(S.layers.includes(L))moveLayer(L.id,S.layers.length-1);}});}
 
 /* ================= aux WebGL: ink (stable fluids) and Trama textures ================= */
 let AUX=null;
@@ -4548,7 +4560,7 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
+const DICT={'Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
