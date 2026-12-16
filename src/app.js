@@ -42,7 +42,7 @@ const IC={
  trama:P('<circle cx="6" cy="6" r="1.6" fill="currentColor"/><circle cx="12" cy="6" r="1.6" fill="currentColor"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/><circle cx="12" cy="18" r="1.6" fill="currentColor"/><circle cx="18" cy="18" r="1.6" fill="currentColor"/>'),
  letra:P('<path d="M5 19 11 5h2l6 14M8 14h8"/>'),
  fluido:P('<path d="M4 15c2-3 4-3 6 0s4 3 6 0 3-2 4-1"/><path d="M5 9c1.6-2 3.4-2 5 0s3.4 2 5 0"/><circle cx="17" cy="19" r="1.4" fill="currentColor" stroke="none"/>'),
- crece:P('<path d="M12 21v-7M12 14c0-4-3-6-6-6 0 3 2 6 6 6zM12 12c0-4 2.5-7 6.5-7 0 4-2.5 7-6.5 7z"/>'),
+ geo:P('<path d="M12 3l7 4v8l-7 4-7-4V7z"/><path d="M5 7l7 4 7-4M12 11v8"/>'),
  esquinas:P('<path d="M5 6l14-2 1 15-15 1z"/><circle cx="5" cy="6" r="1.7" fill="currentColor"/><circle cx="19" cy="4" r="1.7" fill="currentColor"/><circle cx="20" cy="19" r="1.7" fill="currentColor"/><circle cx="5" cy="20" r="1.7" fill="currentColor"/>'),
  audio:P('<path d="M4 15v-4M8 18V7M12 20V4M16 17V8M20 14v-3"/>'),
  dibujo:P('<path d="M4 20c2-1 3-3 5-3s2 2 4 2 3-2 3-2"/><path d="m14 4 5 5-7 7-3 1 1-3z"/>'),
@@ -93,6 +93,7 @@ const MATTES=['Ninguna','Alfa de la capa de abajo','Luma de la capa de abajo'];
 /* Trama: shapes drawn per cell, and procedural textures (after Blender's texture nodes) drawn by a shader */
 const TR_FORMAS=['Círculos','Anillos','Cuadrados','Rombos','Triángulos','Hexágonos','Estrellas','Cruces','Líneas','Zigzag','Arcos','Diagonales','Imagen'];
 const TR_TEX=['Voronoi','Mosaico','Grietas','Burbujas','Ruido','Crestas','Mármol','Madera','Bandas','Magia','Ladrillos','Damero','Gabor','Estática'];
+const GEO_BASES=['Círculo','Polígono','Cubo','Esfera','Toro','Modelo'],GEO_OPS=['Ninguno','Subdividir','Extruir','Copiar en puntos','Espiral','Grilla','Torcer','Ruido','Desarmar'],GEO_PIEZAS=['Cubo','Esfera','Pirámide'],GEO_MAT=['Degradé','Color','Cromo','Alambre','Puntos'];
 const LAYERCTL=[['blend','sel','Fusión',BLENDS],['mascara','sel','Máscara',MATTES],['opac','knob','Opacidad',0,1,.01]];
 const MATERIALS=['Original','Color','Cromo','Alambre','Puntos'];
 const UNITS=[
@@ -111,8 +112,9 @@ const UNITS=[
    ['esc','knob','Escala',.2,3,.01],['rot','knob','Giro',-180,180,1],['x','knob','Pos X',-1,1,.01],['y','knob','Pos Y',-1,1,.01],...LAYERCTL]},
  {id:'fluido',cat:'fuentes',name:'Tinta',desc:'Tinta y fluido que se empujan con el mouse, el lápiz o el ritmo',c:[['empuje','sel','La empujan',['Mouse y lápiz','El ritmo']],['paleta','sel','Paleta',['Arcoíris','Un color','Dos colores']],['c1','col','Color 1'],['c2','col','Color 2'],
    ['tam','knob','Tamaño de la gota',.2,3,.01],['fuerza','knob','Fuerza',0,2,.01],['disipa','knob','Se apaga',0,1,.01],['remolino','knob','Remolinos',0,1,.01],['visc','knob','Espesor',0,1,.01],['brillo','knob','Brillo',.2,2,.01],['reacc','knob','Reacción al sonido',0,1,.01],...LAYERCTL]},
- {id:'crece',cat:'fuentes',name:'Crecimiento',desc:'Formas orgánicas que crecen desde un texto o un logo',c:[['semilla','sel','Crece desde',['Texto','Imagen']],['txt','txt','Texto'],['img','imgsel','Imagen'],['patron','sel','Patrón',['Coral','Laberinto','Células','Huellas','Ondas']],['sembrar','sel','Sembrar',['Al empezar el loop','Siempre']],['color','col','Color'],['color2','col','Fondo'],['fondo','sel','Fondo',['Transparente','Color']],
-   ['vel','knob','Velocidad',1,30,1],['escala','knob','Escala del patrón',.5,3,.01],['contraste','knob','Contraste',0,1,.01],['reacc','knob','Reacción al sonido',0,1,.01],...LAYERCTL]},
+ {id:'geo',cat:'fuentes',name:'Forma 3D',desc:'Una forma 3D que se arma con pasos, como los nodos de Blender',c:[['base','sel','Base',GEO_BASES],['clip','model','Modelo'],['paso1','sel','Paso 1',GEO_OPS],['paso2','sel','Paso 2',GEO_OPS],['paso3','sel','Paso 3',GEO_OPS],['pieza','sel','Pieza para copiar',GEO_PIEZAS],['material','sel','Material',GEO_MAT],['color','col','Color'],['color2','col','Color 2'],
+   ['cant1','knob','Paso 1',0,1,.01],['cant2','knob','Paso 2',0,1,.01],['cant3','knob','Paso 3',0,1,.01],['lados','knob','Lados',3,12,1],['mov','knob','Movimiento',0,1,.01],['reacc','knob','Reacción al sonido',0,1,.01],
+   ['esc','knob','Escala',.1,3,.01],['rx','knob','Giro X',0,360,1],['ry','knob','Giro Y',0,360,1],['giro','knob','Vueltas por loop',-4,4,1],['x','knob','Pos X',-2,2,.01],['y','knob','Pos Y',-2,2,.01],['persp','knob','Perspectiva',0,1,.01],['luz','knob','Luz',0,360,1],['grosor','knob','Grosor',.5,8,.1],...LAYERCTL]},
  {id:'trama',cat:'fuentes',name:'Trama',desc:'Patrón repetido',c:[['forma','sel','Forma',[...TR_FORMAS,...TR_TEX]],['mapa','sel','Dibujar con imagen',['No','Forma de la imagen','Forma invertida']],['img','imgsel','Imagen'],['tenir','sel','Teñir la imagen',['Sí','No']],['color','col','Color'],
    ['n','knob','Columnas',2,24,1],['tam','knob','Tamaño',2,200,1],['rot','knob','Giro',-180,180,1],['ola','knob','Ola',0,1,.01],['desf','knob','Desfase',0,1,.01],...LAYERCTL]},
  {id:'letra',cat:'fuentes',name:'Texto',desc:'Tipografía cinética al ritmo',c:[['txt','txt','Texto'],['fuente','sel','Fuente',FONT_LIST],['modo','sel','Aparición',['Palabra por palabra','Acumular palabras','Todo junto']],
@@ -143,7 +145,7 @@ const UNITS=[
  {id:'luz',cat:'textura',name:'Fugas de luz',desc:'Light leaks y quemado de película',c:[['cant','knob','Cantidad',0,1,.01],['calidez','knob','Tono',0,1,.01],['vueltas','knob','Vueltas',0,4,1],['quemado','knob','Quemado',0,1,.01]]}
 ];
 const U=Object.fromEntries(UNITS.map(u=>[u.id,u]));
-const SRC=['fondo','media','modelo','dibujo','nodos','fluido','crece','trama','letra','audio'];
+const SRC=['fondo','media','modelo','dibujo','nodos','fluido','geo','trama','letra','audio'];
 const FXU=UNITS.filter(u=>!SRC.includes(u.id));
 const LCOM={blend:'Normal',mascara:'Ninguna',opac:1};
 const DEF={
@@ -152,7 +154,7 @@ const DEF={
  dibujo:{trazos:[],aparicion:'Fija',temblor:0,esc:1,rot:0,x:0,y:0,...LCOM},
  nodos:{red:{n:[],e:[]},trazo:'Línea',forma:'Círculo',paleta:'Dos colores',color:'#F4F1EC',color2:'#FF3DA8',simetria:'No',aparicion:'Fija',grosor:3,tam:16,neon:.35,plexo:0,viajeros:.25,vibra:.1,explota:0,copias:0,reacc:.5,esc:1,rot:0,x:0,y:0,...LCOM},
  fluido:{empuje:'Mouse y lápiz',paleta:'Arcoíris',c1:'#FF3DA8',c2:'#00A3FF',tam:1,fuerza:1,disipa:.35,remolino:.45,visc:.2,brillo:1,reacc:.5,...LCOM},
- crece:{semilla:'Texto',txt:'xekuoia',img:0,patron:'Coral',sembrar:'Al empezar el loop',color:'#F4F1EC',color2:'#0E0D12',fondo:'Transparente',vel:12,escala:1,contraste:.6,reacc:.3,...LCOM},
+ geo:{base:'Esfera',clip:0,paso1:'Subdividir',paso2:'Extruir',paso3:'Ninguno',pieza:'Cubo',material:'Degradé',color:'#F4F1EC',color2:'#FF3DA8',cant1:.3,cant2:.6,cant3:.5,lados:6,mov:.6,reacc:.6,esc:1,rx:20,ry:0,giro:1,x:0,y:0,persp:.4,luz:45,grosor:2,...LCOM},
  modelo:{clip:0,auto:'Gira',z:0,material:'Original',color:'#F4F1EC',color2:'#FF3DA8',esc:1,prof:1,rx:20,ry:0,rz:0,giro:1,x:0,y:0,persp:.4,luz:45,luzint:1,grosor:2,...LCOM},
  trama:{forma:'Círculos',mapa:'No',img:0,tenir:'Sí',color:'#F4F1EC',n:6,tam:40,rot:0,ola:.5,desf:.3,...LCOM,opac:.3},
  letra:{txt:'escribí algo',fuente:'Anton',modo:'Palabra por palabra',color:'#F4F1EC',cs:'#17282d',tam:200,ppb:1,sombra:0,track:0,x:0,y:0,esc:1,rot:0,...LCOM},
@@ -331,6 +333,7 @@ async function addFiles(files,o={}){
   }
   if(models.length){const T=o.intoLayer;
     if(T&&T.type==='modelo'){T.p.clip.v=models[0].id;T.name=layerName('modelo',models[0].id);models.shift();}
+    else if(T&&T.type==='geo'){T.p.clip.v=models[0].id;T.p.base.v='Modelo';models.shift();if(!models.length){buildBin();buildInsp();custom();refresh();toast('Objeto 3D cargado.');return;}}
     const sel=S.layers.findIndex(l=>l.id===S.selL);let at=sel<0?S.layers.length:sel+1;
     for(const it of models){const L=newLayer('modelo',{clip:it.id});L.name=it.name.replace(/\.[^.]+$/,'').slice(0,26);S.layers.splice(at++,0,L);S.selL=L.id;}
     S.tab='fuente';S.selU='modelo';buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
@@ -514,7 +517,7 @@ const DRAW={
  },
  dibujo(c,P,t,L){drawLayer(c,P,t,L);},
  nodos(c,P,t,L){nodesLayer(c,P,t,L);},
- fluido(c,P,t,L){fluidoLayer(c,P,t,L);},crece(c,P,t,L){creceLayer(c,P,t,L);},
+ fluido(c,P,t,L){fluidoLayer(c,P,t,L);},geo(c,P,t,L){geoLayer(c,P,t,L);},
  modelo(c,P,t,L){const it=BIN.find(b=>b.id===P.clip.v&&b.kind==='model');if(!it||!it.mesh)return;const cv=R3.draw(it.mesh,W,H,modelOpts(P,t));if(cv)c.drawImage(cv,0,0,W,H);},
  trama(c,P,t,L){
   const form=P.forma.v;if(TR_TEX.includes(form)){tramaTex(c,P,t,L);return;}
@@ -998,7 +1001,7 @@ function ctlHTML(P,u,c){
   if(type==='draw')return drawToolsHTML(selLayer());
   if(type==='nodes')return nodeToolsHTML(selLayer());
   if(type==='pin')return pinHTML();
-  if(type==='model'){const ms=BIN.filter(b=>b.kind==='model');return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><div class="clips">${ms.map(b=>`<button data-model="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}<label class="addimg">+ Subir modelo<input type="file" accept=".obj,.mtl,.glb,.gltf,.stl,.svg,image/*" multiple data-upmodel="1"></label></div>${ms.length?'<p class="note" style="margin:8px 0 0">Arrastrá el objeto en el monitor para moverlo. Con <kbd>Shift</kbd> lo girás, con <kbd>Alt</kbd> lo rotás de costado y con la rueda del mouse lo acercás o alejás.</p>':'<p class="note" style="margin:8px 0 0">Subí un archivo OBJ, GLB, STL o un logo en SVG. Si el OBJ tiene materiales, subilo junto con su .mtl y sus texturas.</p>'}</div>`;}
+  if(type==='model'){const ms=BIN.filter(b=>b.kind==='model');return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><div class="clips">${ms.map(b=>`<button data-model="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}<label class="addimg">+ Subir modelo<input type="file" accept=".obj,.mtl,.glb,.gltf,.stl,.svg,image/*" multiple data-upmodel="1"></label></div>${u==='geo'?'<p class="note" style="margin:8px 0 0">Subí un objeto 3D (OBJ, GLB, STL o un logo SVG). Si tiene muchos polígonos, se simplifica solo.</p>':ms.length?'<p class="note" style="margin:8px 0 0">Arrastrá el objeto en el monitor para moverlo. Con <kbd>Shift</kbd> lo girás, con <kbd>Alt</kbd> lo rotás de costado y con la rueda del mouse lo acercás o alejás.</p>':'<p class="note" style="margin:8px 0 0">Subí un archivo OBJ, GLB, STL o un logo en SVG. Si el OBJ tiene materiales, subilo junto con su .mtl y sus texturas.</p>'}</div>`;}
   if(type==='clip'){const vis=BIN.filter(b=>b.kind!=='model');return `<div class="fld" style="flex-basis:100%"><span>Clip</span>${vis.length?`<div class="clips">${vis.map(b=>`<button data-clip="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}</div>`:'<p class="note">Sin clips. Soltá una imagen o un video en el monitor.</p>'}</div>`;}
   return '';}
 function buildInsp(){if(OUT)return;
@@ -1014,11 +1017,12 @@ function buildInsp(){if(OUT)return;
   const FHIDE={'Sólido':['c2','c3','c4','tam','mov','lob','ang'],'Degradé':['c4','tam','mov','lob'],'Manchas':['lob','ang'],'Recortes':['ang']};
   /* Trama: textures do not use the tint option, and their knobs mean scale, thickness, motion and distortion */
   const trTex=uid==='trama'&&TR_TEX.includes(P.forma?.v),TRLBL={n:'Escala',tam:'Grosor',ola:'Movimiento',desf:'Distorsión'};
-  const shown=c=>!(uid==='fondo'&&(FHIDE[P.estilo?.v]||[]).includes(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen');
-  const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c)).map(c=>trTex&&TRLBL[c[0]]?[c[0],c[1],TRLBL[c[0]],...c.slice(3)]:c);
+  const shown=c=>!(uid==='fondo'&&(FHIDE[P.estilo?.v]||[]).includes(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen')&&!(uid==='geo'&&geoHide(P,c[0]));
+  const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c)).map(c=>trTex&&TRLBL[c[0]]?[c[0],c[1],TRLBL[c[0]],...c.slice(3)]:uid==='geo'&&/^cant\d$/.test(c[0])?[c[0],c[1],c[0].slice(4)+'. '+P['paso'+c[0].slice(4)].v,...c.slice(3)]:c);
   const note=isSrc&&L.p.mascara.v!=='Ninguna'?`<p class="note">Esta capa se ve solo donde la capa de abajo tiene ${L.p.mascara.v.startsWith('Alfa')?'forma':'luz'}; la de abajo deja de verse.</p>`:'';
   box.innerHTML=`${head}<div class="icontent">${note}
     ${u.presets?`<div class="presets">${Object.entries(GMAPS).map(([n,g])=>`<button data-preset="${esc(n)}" style="--g0:${g[0]};--g1:${g[1]};--g2:${g[2]}"><i></i>${esc(n)}</button>`).join('')}</div>`:''}
+    ${uid==='geo'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Recetas</span><div class="opts" data-receta-box="1">${Object.keys(GEO_RECETAS).map(n=>`<button data-receta="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`:''}
     ${others.length?`<div class="row">${others.map(c=>ctlHTML(P,uid,c)).join('')}</div>`:''}
     <div class="knobs">${knobs.map(c=>knobHTML(L.id,uid,c)).join('')}</div></div>`;
   box.querySelectorAll('.kn').forEach(paintKnob);collectLive();updateDrawMode();}
@@ -1075,17 +1079,18 @@ insp.addEventListener('click',e=>{
   if(e.target.closest('#uSwitch')){if(isSrc){L.vis=!L.vis;syncVideos();buildLayers();buildInsp();custom();refresh();}else toggleFx(L.id,uid);return;}
   if(e.target.closest('#uReset')){for(const k in DEF[uid]){if(k==='clip'||k==='trazos'||k==='red'||k==='txt'||k==='img')continue;P[k]={v:DEF[uid][k]};}buildInsp();buildCats();buildLayers();custom();refresh();return;}
   const pre=e.target.closest('[data-preset]');if(pre){const g=GMAPS[pre.dataset.preset];['g0','g1','g2'].forEach((k,i)=>P[k].v=g[i]);if(!L.fx.mapa.on)L.fx.mapa.on=true;buildInsp();buildBrowser();buildLayers();custom();refresh();return;}
-  const ib=e.target.closest('[data-img]');if(ib){P.img.v=+ib.dataset.img;if(P.forma&&P.forma.v!=='Imagen'&&P.mapa.v==='No')P.mapa.v='Forma de la imagen';if(P.semilla)P.semilla.v='Imagen';buildInsp();custom();refresh();return;}
-  const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
+  const ib=e.target.closest('[data-img]');if(ib){P.img.v=+ib.dataset.img;if(P.forma&&P.forma.v!=='Imagen'&&P.mapa.v==='No')P.mapa.v='Forma de la imagen';buildInsp();custom();refresh();return;}
+  const rc=e.target.closest('[data-receta]');if(rc&&uid==='geo'){const R=GEO_RECETAS[rc.dataset.receta];if(R){for(const k in R)if(P[k])P[k].v=R[k];buildInsp();custom();refresh();}return;}
+  const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;if(L.type==='modelo')L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const opt=e.target.closest('.opts button');if(opt){const box=opt.parentElement,k=box.dataset.k;P[k].v=opt.dataset.v;box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===opt));
-    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&k==='estilo')){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
+    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&k==='estilo')||uid==='geo'){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
   const kl=e.target.closest('.kl');if(kl&&!document.body.classList.contains('learning'))openPop(kl.parentElement);});
 insp.addEventListener('submit',async e=>{const f=e.target.closest('[data-gfont]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),btn=f.querySelector('button');
   btn.disabled=true;const name=await loadGFont(inp.value);btn.disabled=false;if(!name)return;
   const L=selLayer();if(L.type==='letra'){L.p.fuente.v=name;custom();}buildInsp();refresh();toast('Fuente agregada: '+name+'.');});
 insp.addEventListener('change',e=>{if(e.target.matches('[data-upmodel]')&&e.target.files.length){const fs=[...e.target.files];e.target.value='';addFiles(fs,{intoLayer:selLayer()});return;}if(!e.target.matches('[data-upimg]')||!e.target.files[0])return;const f=e.target.files[0],L=selLayer();
-  const it=addClip(f,f.name,0,()=>{L.p.img.v=it.id;if(L.p.semilla)L.p.semilla.v='Imagen';if(L.p.forma&&L.p.forma.v!=='Imagen'&&L.p.mapa.v==='No')L.p.mapa.v='Forma de la imagen';buildBin();buildInsp();custom();refresh();});sendClip(it);});
+  const it=addClip(f,f.name,0,()=>{L.p.img.v=it.id;if(L.p.forma&&L.p.forma.v!=='Imagen'&&L.p.mapa.v==='No')L.p.mapa.v='Forma de la imagen';buildBin();buildInsp();custom();refresh();});sendClip(it);});
 insp.addEventListener('input',e=>{const L=selLayer(),uid=S.tab==='fuente'?L.type:S.selU,P=SRC.includes(uid)?L.p:L.fx[uid].p;
   const sw=e.target.closest('.sw');if(sw){P[sw.dataset.k].v=e.target.value;sw.style.setProperty('--c',e.target.value);custom();refresh();return;}
   if(e.target.matches('.ta')){P[e.target.dataset.k].v=e.target.value;custom();refresh();}});
@@ -1924,9 +1929,9 @@ void main(){
  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(uEye-vW),l=normalize(uL);
  if(uMode==2){vec3 r=reflect(-v,n);float y=r.y;vec3 sky=mix(uC2*.45,vec3(1.),smoothstep(-.05,.85,y)),gnd=mix(uC1*.55,vec3(.03),smoothstep(0.,-.7,y));
   vec3 e=y>0.?sky:gnd;e+=vec3(1.)*smoothstep(.035,0.,abs(y))*.8;e+=pow(max(dot(r,l),0.),60.)*uLi;float fr=pow(1.-max(dot(n,v),0.),3.);o=vec4(mix(e,vec3(1.),fr*.35),1.);return;}
- vec4 b=uMode==0?uBase*texture(uTex,vT):vec4(uC1,1.);if(b.a<.03)discard;
+ vec4 b=uMode==0?uBase*texture(uTex,vT):uMode==5?vec4(vB,1.):vec4(uC1,1.);if(b.a<.03)discard;
  float d=max(dot(n,l),0.);vec3 h=normalize(l+v);float sp=pow(max(dot(n,h),0.),48.)*.3*uLi;
- vec3 amb=uMode==1?mix(uC2*.35,vec3(.42),.5+.5*n.y):vec3(.3+.14*n.y);
+ vec3 amb=uMode==1?mix(uC2*.35,vec3(.42),.5+.5*n.y):uMode==5?vec3(.34+.16*n.y):vec3(.3+.14*n.y);
  o=vec4((b.rgb*(amb+d*uLi*.85)+sp)*b.a,b.a);}`));
     g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){this.failed=true;this.g=null;return null;}
     for(const k of ['uMVP','uM','uPt','uMode','uBase','uC1','uC2','uL','uEye','uLi','uTex','uW','uZ'])this.u[k]=g.getUniformLocation(p,k);
@@ -1945,19 +1950,31 @@ void main(){
     const vb=(data,loc,k)=>{const o=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,o);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,k,g.FLOAT,false,0,0);};
     vb(P,0,3);vb(N,1,3);vb(B,3,3);g.bindVertexArray(null);return b.wire={vao,n};},
   /* o: {mat,c1,c2,esc,rx,ry,rz,x,y,persp,luz,li} — angles in degrees */
-  draw(mesh,w,h,o){const g=this.init();if(!g||!mesh)return null;const cv=this.cv;w=Math.max(1,w|0);h=Math.max(1,h|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  /* camera, light and colors shared by models and by Forma 3D */
+  prep(w,h,o,mode){const g=this.g,cv=this.cv;w=Math.max(1,w|0);h=Math.max(1,h|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
     g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.useProgram(this.p);
     const D=Math.PI/180,hy=w>=h?1.25:1.25*h/w,hx=hy*w/h;let Pm,eye;
     if(o.persp<.02){Pm=M4.ortho(-hx,hx,-hy,hy,-20,20);eye=[0,0,20];}else{const f=(12+o.persp*58)*D,dist=hy/Math.tan(f/2);Pm=M4.mul(M4.persp(f,w/h,Math.max(.02,dist-4),dist+8),M4.tr(0,0,-dist));eye=[0,0,dist];}
     const z=o.z||0,zs=o.persp<.02?2.4/Math.max(.3,2.4-z):1;let M=M4.tr(o.x*hx,-o.y*hy,o.persp<.02?0:z);M=M4.mul(M,M4.rz(-o.rz*D));M=M4.mul(M,M4.ry(o.ry*D));M=M4.mul(M,M4.rx(o.rx*D));M=M4.mul(M,M4.sc(o.esc*zs));
-    const U=this.u,b=this.gpu(mesh),mode=Math.max(0,MATERIALS.indexOf(o.mat)),hex=c=>{const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];};
+    const U=this.u,hex=c=>{const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];};
     g.uniformMatrix4fv(U.uMVP,false,M4.mul(Pm,M));g.uniformMatrix4fv(U.uM,false,M);g.uniform1i(U.uMode,mode);g.uniform3fv(U.uC1,hex(o.c1));g.uniform3fv(U.uC2,hex(o.c2));
-    g.uniform3fv(U.uL,[Math.sin(o.luz*D),.6,Math.cos(o.luz*D)]);g.uniform3fv(U.uEye,eye);g.uniform1f(U.uLi,o.li);g.uniform1f(U.uZ,o.prof??1);g.uniform1f(U.uPt,Math.max(1.5,Math.min(w,h)/360*o.gro));g.uniform1f(U.uW,Math.max(.6,o.gro*Math.min(w,h)/1080));g.uniform1i(U.uTex,0);g.activeTexture(g.TEXTURE0);
+    g.uniform3fv(U.uL,[Math.sin(o.luz*D),.6,Math.cos(o.luz*D)]);g.uniform3fv(U.uEye,eye);g.uniform1f(U.uLi,o.li);g.uniform1f(U.uZ,o.prof??1);g.uniform1f(U.uPt,Math.max(1.5,Math.min(w,h)/360*o.gro));g.uniform1f(U.uW,Math.max(.6,o.gro*Math.min(w,h)/1080));g.uniform1i(U.uTex,0);g.activeTexture(g.TEXTURE0);},
+  draw(mesh,w,h,o){const g=this.init();if(!g||!mesh)return null;const cv=this.cv,mode=Math.max(0,MATERIALS.indexOf(o.mat));this.prep(w,h,o,mode);const U=this.u,b=this.gpu(mesh);
     g.bindVertexArray(b.vao);
     if(mode===3){const wr=this.wire(mesh,b);g.bindVertexArray(wr.vao);g.drawArrays(g.TRIANGLES,0,wr.n);}
     else if(mode===4){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.drawArrays(g.POINTS,0,mesh.P.length/3);g.depthMask(true);g.disable(g.BLEND);}
     else for(const gr of mesh.groups){g.uniform4fv(U.uBase,gr.color);g.bindTexture(g.TEXTURE_2D,mode===0&&gr.tex?b.tex.get(gr.tex):this.white);g.drawElements(g.TRIANGLES,gr.count,b.it,gr.start*(b.it===g.UNSIGNED_INT?4:2));}
-    g.bindVertexArray(null);return cv;}};
+    g.bindVertexArray(null);return cv;},
+  /* geometry that changes every frame (Forma 3D): flat triangles, buffers reused */
+  drawDyn(e,w,h,o,mode){const g=this.init();if(!g||!e.n)return null;this.prep(w,h,o,mode);const U=this.u;
+    if(!this.dyn){const vao=g.createVertexArray();g.bindVertexArray(vao);const bufs=[0,1,3].map(loc=>{const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,3,g.FLOAT,false,0,0);return b;});
+      g.disableVertexAttribArray(2);g.bindVertexArray(null);this.dyn={vao,bufs};}
+    const D=this.dyn,len=e.n*3;g.bindVertexArray(D.vao);g.vertexAttrib2f(2,0,0);
+    [e.P,e.N,e.B].forEach((arr,i)=>{g.bindBuffer(g.ARRAY_BUFFER,D.bufs[i]);g.bufferData(g.ARRAY_BUFFER,arr.subarray(0,len),g.DYNAMIC_DRAW);});
+    g.uniform4fv(U.uBase,[1,1,1,1]);g.bindTexture(g.TEXTURE_2D,this.white);
+    if(mode===4){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.drawArrays(g.POINTS,0,e.n);g.depthMask(true);g.disable(g.BLEND);}
+    else g.drawArrays(g.TRIANGLES,0,e.n);
+    g.bindVertexArray(null);return this.cv;}};
 const modelOpts=(P,t)=>({mat:P.material.v,c1:P.color.v,c2:P.color2.v,esc:pv(P,'esc',t),rx:pv(P,'rx',t),ry:pv(P,'ry',t)+(P.auto.v==='Quieto'?0:360*Math.round(pv(P,'giro',t))*(t/S.dur)),z:pv(P,'z',t),rz:pv(P,'rz',t),
   x:pv(P,'x',t),y:pv(P,'y',t),persp:pv(P,'persp',t),luz:pv(P,'luz',t),li:pv(P,'luzint',t),gro:pv(P,'grosor',t),prof:pv(P,'prof',t)});
 /* --- bank items --- */
@@ -2430,7 +2447,7 @@ if(!OUT){const insp=$('#insp');
 
 if(!OUT){$('#modelIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addFiles(fs);});}
 
-/* ================= helpers for the live layers (ink, growth) ================= */
+/* ================= helpers for the live layers (ink) ================= */
 const mkCv=()=>document.createElement('canvas');
 const sizeCv=(cv,w,h)=>{w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}else cv.getContext('2d').clearRect(0,0,w,h);return cv.getContext('2d');};
 function clipSize(it){const el=it.el;return it.kind==='video'?[el.videoWidth,el.videoHeight]:[el.naturalWidth,el.naturalHeight];}
@@ -2441,7 +2458,7 @@ function simDt(st){const now=performance.now();let dt=SIMFIX?1/FPS:(now-(st.last
 let SIMFIX=false;
 function layerAdded(L){liveKick();}
 
-/* ================= aux WebGL: ink (stable fluids) and growth (reaction-diffusion) ================= */
+/* ================= aux WebGL: ink (stable fluids) and Trama textures ================= */
 let AUX=null;
 function aux(){if(AUX!==null)return AUX||null;const cv=mkCv();const g=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true,antialias:false});
   if(!g||!g.getExtension('EXT_color_buffer_float')){AUX=false;return null;}g.getExtension('OES_texture_float_linear');
@@ -2468,7 +2485,7 @@ function auxShow(c,pr,uni,tex){const A=AUX;if(A.cv.width!==comp.width||A.cv.heig
 const AUXST=new Map();
 function auxSweep(){for(const [id,st] of AUXST)if(!S.layers.some(l=>l.id===id)){for(const k in st)if(st[k]&&(st[k].tex||st[k].r))auxFree(st[k]);AUXST.delete(id);}}
 function auxState(L,w,h,make){let st=AUXST.get(L.id);if(st&&(st.w!==w||st.h!==h)){for(const k in st)if(st[k]&&st[k].tex||st[k]&&st[k].r)auxFree(st[k]);st=null;}if(!st){st={w,h,...make()};AUXST.set(L.id,st);}return st;}
-const noAux=c=>{if(!noAux.said&&!OUT){noAux.said=1;toast('Este navegador no puede calcular la tinta ni el crecimiento. Usá Chrome o Edge en la compu.');}};
+const noAux=c=>{if(!noAux.said&&!OUT){noAux.said=1;toast('Este navegador no puede calcular la tinta. Usá Chrome o Edge en la compu.');}};
 
 /* --- Tinta: stable fluids --- */
 const FL={
@@ -2508,39 +2525,122 @@ function fluidoLayer(c,P,t,L){
     auxRun(pr('adv'),st.dye.w,{px,dt,dis:.02+pv(P,'disipa',t)*1.5},{V:st.vel.r.tex,X:st.dye.r.tex});st.dye.swap();}
   auxShow(c,pr('show'),{b:pv(P,'brillo',t)*(1+lvl*.5)},{X:st.dye.r.tex});}
 
-/* --- Crecimiento: Gray-Scott reaction-diffusion seeded with a shape --- */
-const RD={
- step:`uniform sampler2D X,Sd; uniform vec2 px; uniform float F,K,seed,tm; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} void main(){ vec2 c=texture(X,uv).xy;
-   vec2 l=texture(X,uv+vec2(px.x,0)).xy+texture(X,uv-vec2(px.x,0)).xy+texture(X,uv+vec2(0,px.y)).xy+texture(X,uv-vec2(0,px.y)).xy;
-   vec2 d=texture(X,uv+px).xy+texture(X,uv-px).xy+texture(X,uv+vec2(px.x,-px.y)).xy+texture(X,uv-vec2(px.x,-px.y)).xy;
-   vec2 lap=l*.2+d*.05-c; float r=c.x*c.y*c.y; vec2 n=c+vec2(1.*lap.x-r+F*(1.-c.x),.5*lap.y+r-(F+K)*c.y);
-   float s=texture(Sd,uv).a*seed*step(.985,h(floor(uv/px)+fract(tm)*91.7)); n.y=max(n.y,s*.9); n.x=min(n.x,1.-s*.5); o=vec4(clamp(n,0.,1.),0,1); }`,
- init:`uniform sampler2D Sd; uniform vec2 px; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} void main(){ float s=texture(Sd,uv).a; float e=s*(1.-texture(Sd,uv+vec2(px.x*2.,0)).a*texture(Sd,uv-vec2(px.x*2.,0)).a*texture(Sd,uv+vec2(0,px.y*2.)).a*texture(Sd,uv-vec2(0,px.y*2.)).a);
-   float b=max(e,s*step(.8,h(floor(uv/px)))); o=vec4(1.-b*.5,b*.9,0,1); }`,
- show:`uniform sampler2D X; uniform vec3 c1,c2; uniform float bg,ct; void main(){ float v=texture(X,uv).y; float e=mix(.12,.02,ct); float a=smoothstep(.2-e,.2+e,v);
-   vec3 c=mix(c2,c1,a); float A=max(a,bg); o=vec4(c*A,A); }`};
-const RDPAT={Coral:[.0545,.062],Laberinto:[.029,.057],'Células':[.0367,.0649],Huellas:[.037,.06],Ondas:[.025,.05]};
-function creceSeed(P,t,w,h,st){
-  const g=sizeCv(st.seedCv=st.seedCv||mkCv(),w,h),mode=P.semilla.v;g.fillStyle='#fff';
-  if(mode==='Texto'){const txt=String(P.txt.v||'').trim()||'xekuoia';const lines=txt.split('\n').slice(0,6);let size=w*.9/Math.max(...lines.map(l=>l.length||1))*1.6;size=Math.min(size,h*.7/lines.length);
-    g.font=`400 ${size}px "Anton"`;g.textAlign='center';g.textBaseline='middle';lines.forEach((l,i)=>g.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*size*1.05));}
-  else if(mode==='Imagen'){const it=BIN.find(b=>b.id===P.img.v&&b.kind!=='model');if(it){const [iw,ih]=clipSize(it);if(iw){const k=Math.min(w/iw,h/ih)*.85;g.drawImage(it.el,(w-iw*k)/2,(h-ih*k)/2,iw*k,ih*k);
-      const d=g.getImageData(0,0,w,h),a=d.data;let opaque=true;for(const i of [0,(w-1)*4,(w*(h-1))*4,(w*h-1)*4])if(a[i+3]<250)opaque=false;
-      if(opaque){for(let i=0;i<a.length;i+=4){const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255;a[i+3]=l<.5?255:0;}g.putImageData(d,0,0);}}}}
-  return st.seedCv;}
-function creceLayer(c,P,t,L){
-  if(!aux()){noAux();return;}
-  const sc=pv(P,'escala',t),base=Math.round(clamp(300/sc,90,640)),asp=W/H,w=asp<1?Math.round(base*asp):base,h=asp<1?base:Math.round(base/asp);
-  const st=auxState(L,w,h,()=>({x:auxDbl(w,h),seedTex:null,lastT:-1,init:false}));
-  const always=P.sembrar.v==='Siempre';
-  const loop=st.lastT>=0&&t+1e-4<st.lastT-S.dur*.5;
-  const sig=P.semilla.v+'|'+P.txt.v+'|'+P.img.v+'|'+w;
-  if(!st.init||loop||sig!==st.sig||always){st.seedTex=auxUpload(creceSeed(P,t,w,h,st),st.seedTex);}
-  if(!st.init||(loop&&!always)||sig!==st.sig){auxRun(auxProg('rdinit',RD.init),st.x.r,{px:[1/w,1/h]},{Sd:st.seedTex});st.init=true;st.sig=sig;}
-  st.lastT=t;
-  const [F,K]=RDPAT[P.patron.v]||RDPAT.Coral,lvl=envAt(t,'all')*pv(P,'reacc',t),steps=SIMFIX?Math.round(pv(P,'vel',t)):Math.round(pv(P,'vel',t)*clamp(simDt(st)*FPS,0,2));
-  const pr=auxProg('rdstep',RD.step);for(let i=0;i<steps+Math.round(lvl*8);i++){auxRun(pr,st.x.w,{px:[1/w,1/h],F,K,seed:always?1:0,tm:(i*.137+performance.now()*.001)%1},{X:st.x.r.tex,Sd:st.seedTex});st.x.swap();}
-  auxShow(c,auxProg('rdshow',RD.show),{c1:hex3(P.color.v),c2:hex3(P.color2.v),bg:P.fondo.v==='Color'?1:0,ct:pv(P,'contraste',t)},{X:st.x.r.tex});}
+/* --- Forma: a small geometry-nodes stack. A base shape goes through up to three steps, rebuilt every frame on the CPU with a polygon cap,
+   and drawn by the 3D renderer of Objeto 3D. Polygons are {v:[[x,y,z],...],id}; every step returns new arrays (vertices can be shared). --- */
+const GEO_CAP=9000;
+function polyInfo(v){let cx=0,cy=0,cz=0,nx=0,ny=0,nz=0;const n=v.length;
+  for(let i=0;i<n;i++){const a=v[i],b=v[(i+1)%n];cx+=a[0];cy+=a[1];cz+=a[2];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
+  const l=Math.hypot(nx,ny,nz)||1;return {c:[cx/n,cy/n,cz/n],n:[nx/l,ny/l,nz/l],s:Math.sqrt(l/2)};}
+/* closed shapes: make every face look away from a reference point */
+function geoOut(G,ref=[0,0,0]){for(const p of G){const f=polyInfo(p.v),d=(f.c[0]-ref[0])*f.n[0]+(f.c[1]-ref[1])*f.n[1]+(f.c[2]-ref[2])*f.n[2];if(d<0)p.v.reverse();}return G;}
+function geoFan(n,r){const G=[],pt=i=>{const a=Math.PI/2+i/n*TAU;return [Math.cos(a)*r,Math.sin(a)*r,0];};for(let i=0;i<n;i++)G.push({v:[[0,0,0],pt(i),pt(i+1)],id:i});return G;}
+function geoBox(x0,x1,y0,y1,z0,z1){const c=(i)=>[i&1?x1:x0,i&2?y1:y0,i&4?z1:z0];
+  const G=[[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6],[0,1,3,2],[4,6,7,5]].map((f,i)=>({v:f.map(c),id:i}));return geoOut(G,[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2]);}
+function geoIco(r,lev,cy=0){const t=(1+Math.sqrt(5))/2,V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const nz=p=>{const l=Math.hypot(...p);return [p[0]/l*r,p[1]/l*r,p[2]/l*r];};
+  let T=F.map(f=>f.map(i=>nz(V[i])));
+  for(let k=0;k<lev;k++){const o=[];for(const [a,b,c] of T){const m=(p,q)=>nz([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2]),ab=m(a,b),bc=m(b,c),ca=m(c,a);o.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]);}T=o;}
+  return geoOut(T.map((v,i)=>({v:v.map(p=>[p[0],p[1]+cy,p[2]]),id:i})),[0,cy,0]);}
+function geoTorus(R,r,nu,nv){const G=[],p=(i,j)=>{const a=i/nu*TAU,b=j/nv*TAU,k=R+r*Math.cos(b);return [Math.cos(a)*k,r*Math.sin(b),Math.sin(a)*k];};
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)G.push({v:[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],id:i*nv+j});
+  const f=polyInfo(G[0].v),a=Math.atan2(f.c[2],f.c[0]),ref=[Math.cos(a)*R,0,Math.sin(a)*R];if((f.c[0]-ref[0])*f.n[0]+(f.c[1]-ref[1])*f.n[1]+(f.c[2]-ref[2])*f.n[2]<0)for(const q of G)q.v.reverse();return G;}
+/* an uploaded model: centred, scaled to radius 1, and simplified by merging nearby vertices until it is low poly */
+const GEOMODEL=new WeakMap();
+function geoModel(mesh){if(GEOMODEL.has(mesh))return GEOMODEL.get(mesh);const P=mesh.P,I=mesh.I,nv=P.length/3;
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<nv;i++)for(let k=0;k<3;k++){const v=P[i*3+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v;}
+  const c=[0,1,2].map(k=>(mn[k]+mx[k])/2);let R=1e-9;for(let i=0;i<nv;i++)R=Math.max(R,Math.hypot(P[i*3]-c[0],P[i*3+1]-c[1],P[i*3+2]-c[2]));
+  const pt=i=>[(P[i*3]-c[0])/R,(P[i*3+1]-c[1])/R,(P[i*3+2]-c[2])/R];let G=[];
+  if(I.length/3<=2400){for(let i=0;i<I.length;i+=3)G.push({v:[pt(I[i]),pt(I[i+1]),pt(I[i+2])],id:i/3});}
+  else for(let res=64;res>=4;res=Math.floor(res*.75)){const cell=new Map(),idx=new Int32Array(nv),acc=[];
+      for(let i=0;i<nv;i++){const p=pt(i),key=((Math.floor((p[0]+1)*res/2)*(res+1)+Math.floor((p[1]+1)*res/2))*(res+1)+Math.floor((p[2]+1)*res/2));let j=cell.get(key);
+        if(j===undefined){j=acc.length;cell.set(key,j);acc.push([0,0,0,0]);}const a=acc[j];a[0]+=p[0];a[1]+=p[1];a[2]+=p[2];a[3]++;idx[i]=j;}
+      const V=acc.map(a=>[a[0]/a[3],a[1]/a[3],a[2]/a[3]]),seen=new Set();G=[];
+      for(let i=0;i<I.length;i+=3){const a=idx[I[i]],b=idx[I[i+1]],d=idx[I[i+2]];if(a===b||b===d||a===d)continue;const k=[a,b,d].sort((x,y)=>x-y).join(',');if(seen.has(k))continue;seen.add(k);G.push({v:[V[a],V[b],V[d]],id:G.length});}
+      if(G.length<=2400)break;}
+  GEOMODEL.set(mesh,G);return G;}
+const GEOPZ={};
+function geoPiece(k){if(GEOPZ[k])return GEOPZ[k];
+  const G=k==='Esfera'?geoIco(.5,0,.5):k==='Pirámide'?geoOut([{v:[[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5]]},{v:[[-.5,0,-.5],[.5,0,-.5],[0,1,0]]},{v:[[.5,0,-.5],[.5,0,.5],[0,1,0]]},{v:[[.5,0,.5],[-.5,0,.5],[0,1,0]]},{v:[[-.5,0,.5],[-.5,0,-.5],[0,1,0]]}].map((p,i)=>({...p,id:i})),[0,.3,0]):geoBox(-.5,.5,0,1,-.5,.5);
+  return GEOPZ[k]=G;}
+const GEOBASE=new Map();
+function geoBase(P,L){const b=P.base.v;let mesh=null;
+  if(b==='Modelo'){const it=BIN.find(x=>x.id===P.clip.v&&x.kind==='model');if(!it||!it.mesh)return null;mesh=it.mesh;}
+  const sig=b+'|'+(b==='Polígono'?Math.round(P.lados.v):'');const st=GEOBASE.get(L.id);if(st&&st.sig===sig&&st.mesh===mesh)return st.G;
+  const G=b==='Modelo'?geoModel(mesh):b==='Círculo'?geoFan(24,1):b==='Polígono'?geoFan(Math.round(clamp(P.lados.v,3,12)),1):b==='Cubo'?geoBox(-.7,.7,-.7,.7,-.7,.7):b==='Toro'?geoTorus(.72,.3,18,8):geoIco(1,1);
+  GEOBASE.set(L.id,{sig,mesh,G});return G;}
+function vnoise(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),sz=fz*fz*(3-2*fz),h=(i,j,k)=>hash3(X+i,Y+j,Z+k),l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(h(0,0,0),h(1,0,0),sx),l(h(0,1,0),h(1,1,0),sx),sy),l(l(h(0,0,1),h(1,0,1),sx),l(h(0,1,1),h(1,1,1),sx),sy),sz);}
+const geoTri=G=>{const o=[];for(const p of G){const v=p.v;if(v.length===3){o.push(p);continue;}for(let i=1;i<v.length-1;i++)o.push({v:[v[0],v[i],v[i+1]],id:(p.id*5+i)%999983});}return o;};
+const geoMap=(G,f)=>G.map(p=>({v:p.v.map(f),id:p.id}));
+const geoOsc=(id,u)=>.5+.5*Math.sin(TAU*(u+hash(id,3)));
+/* rotate point q around unit axis k by angle a */
+function rotAx(q,k,a){const c=Math.cos(a),s=Math.sin(a),d=(k[0]*q[0]+k[1]*q[1]+k[2]*q[2])*(1-c);return [q[0]*c+(k[1]*q[2]-k[2]*q[1])*s+k[0]*d,q[1]*c+(k[2]*q[0]-k[0]*q[2])*s+k[1]*d,q[2]*c+(k[0]*q[1]-k[1]*q[0])*s+k[2]*d];}
+/* X: {u: loop phase 0..1, m: movement 0..1, lv: sound level, pz: piece} */
+function geoStep(G,op,a,X){const {u,m,lv}=X,cnt=G.length,still=1-m;
+  switch(op){
+  case 'Subdividir':{let T=geoTri(G);if(T.length>GEO_CAP)return G;let lev=1+Math.floor(clamp(a)*2.99);
+    while(lev-->0&&T.length*4<=GEO_CAP){const o=[];for(const p of T){const [A,B,C]=p.v,mid=(x,y)=>[(x[0]+y[0])/2,(x[1]+y[1])/2,(x[2]+y[2])/2],ab=mid(A,B),bc=mid(B,C),ca=mid(C,A),i=p.id*4;
+        o.push({v:[A,ab,ca],id:i%999983},{v:[ab,B,bc],id:(i+1)%999983},{v:[ca,bc,C],id:(i+2)%999983},{v:[ab,bc,ca],id:(i+3)%999983});}T=o;}
+    return T;}
+  case 'Extruir':{let room=GEO_CAP-cnt;const o=[];
+    for(const p of G){const k=p.v.length;if(room<k||a<=0){o.push(p);continue;}room-=k;const f=polyInfo(p.v),h=a*.8*(still+m*geoOsc(p.id,u))*(1+lv*1.5),ins=.55+.3*(1-a);
+      const top=p.v.map(q=>[f.c[0]+(q[0]-f.c[0])*ins+f.n[0]*h,f.c[1]+(q[1]-f.c[1])*ins+f.n[1]*h,f.c[2]+(q[2]-f.c[2])*ins+f.n[2]*h]);
+      o.push({v:top,id:p.id});for(let i=0;i<k;i++){const j=(i+1)%k;o.push({v:[p.v[i],p.v[j],top[j],top[i]],id:p.id});}}
+    return o;}
+  case 'Copiar en puntos':{const pc=geoPiece(X.pz),pf=pc.length,n=Math.min(cnt,Math.floor((GEO_CAP-cnt)/pf));if(n<1||a<=0)return G;const o=G.slice(),step=cnt/n;
+    for(let q=0;q<n;q++){const p=G[Math.floor(q*step)],f=polyInfo(p.v),nn=f.n,up=Math.abs(nn[1])<.9?[0,1,0]:[1,0,0];
+      let x=[nn[1]*up[2]-nn[2]*up[1],nn[2]*up[0]-nn[0]*up[2],nn[0]*up[1]-nn[1]*up[0]];const xl=Math.hypot(...x)||1;x=x.map(v=>v/xl);const z=[x[1]*nn[2]-x[2]*nn[1],x[2]*nn[0]-x[0]*nn[2],x[0]*nn[1]-x[1]*nn[0]];
+      const s0=clamp(f.s*.6,.04,.6),w=s0*(.35+.4*a),hh=s0*(.4+1.6*a)*(still+m*geoOsc(p.id+7,u))*(1+lv*2);
+      for(const pp of pc)o.push({v:pp.v.map(r=>[f.c[0]+x[0]*r[0]*w+nn[0]*r[1]*hh+z[0]*r[2]*w,f.c[1]+x[1]*r[0]*w+nn[1]*r[1]*hh+z[1]*r[2]*w,f.c[2]+x[2]*r[0]*w+nn[2]*r[1]*hh+z[2]*r[2]*w]),id:(p.id*13+pp.id+1)%999983});}
+    return o;}
+  case 'Espiral':{const n=Math.min(3+Math.round(a*21),Math.floor(GEO_CAP/Math.max(1,cnt)));if(n<2)return G;const o=[],turn=TAU*u*Math.round(m*2);
+    for(let i=0;i<n;i++){const f=i/(n-1),ang=f*TAU*1.5+turn,y=(f-.5)*2.1,sc=.3*(.55+.45*Math.sin(f*Math.PI))*(1+lv*.8*geoOsc(i,u)),ca=Math.cos(ang+f*3),sa=Math.sin(ang+f*3),px=Math.cos(ang)*.95,pz=Math.sin(ang)*.95;
+      for(const p of G)o.push({v:p.v.map(q=>[px+(q[0]*ca-q[2]*sa)*sc,y+q[1]*sc,pz+(q[0]*sa+q[2]*ca)*sc]),id:(p.id+i*7919)%999983});}
+    return o;}
+  case 'Grilla':{const n=Math.min(2+Math.round(a*7),Math.floor(Math.sqrt(GEO_CAP/Math.max(1,cnt))));if(n<2)return G;const o=[],sp=2.3/n,sc=sp*.4,dm=Math.hypot(n,n)/2;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const cx=(i-(n-1)/2)*sp,cz=(j-(n-1)/2)*sp,d=Math.hypot(i-(n-1)/2,j-(n-1)/2)/dm,
+        sy=1+m*2.2*(.5+.5*Math.sin(TAU*(2*u-d*.8)))+lv*3*(1-d*.7);
+      for(const p of G)o.push({v:p.v.map(q=>[cx+q[0]*sc,-.5+(q[1]+1)*sc*sy,cz+q[2]*sc]),id:(p.id+(i*n+j)*7919)%999983});}
+    return o;}
+  case 'Torcer':{let y0=1e9,y1=-1e9;for(const p of G)for(const q of p.v){if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}const hy=Math.max(.2,(y1-y0)/2),ym=(y0+y1)/2,amt=a*TAU*.75*(still+m*Math.sin(TAU*u))*(1+lv*.6);
+    return geoMap(G,q=>{const an=amt*(q[1]-ym)/hy,c=Math.cos(an),s=Math.sin(an);return [q[0]*c-q[2]*s,q[1],q[0]*s+q[2]*c];});}
+  case 'Ruido':{const k=a*.55*(1+lv*1.2),ox=Math.cos(TAU*u)*m*.9,oy=Math.sin(TAU*u)*m*.9;
+    return geoMap(G,q=>{const x=q[0]*1.8+ox,y=q[1]*1.8+oy,z=q[2]*1.8;return [q[0]+(vnoise(x,y,z)-.5)*k,q[1]+(vnoise(x+17.3,y,z)-.5)*k,q[2]+(vnoise(x,y+31.7,z)-.5)*k];});}
+  case 'Desarmar':{const e=a*(still+m*(.5-.5*Math.cos(TAU*u)))+lv*.6;if(e<=0)return G;
+    return G.map(p=>{const f=polyInfo(p.v),d=e*.9*(.4+hash(p.id,1)),an=e*Math.PI*(hash(p.id,2)-.5)*2,ax0=[hash(p.id,4)-.5,hash(p.id,5)-.5,hash(p.id,6)-.5],al=Math.hypot(...ax0)||1,ax=ax0.map(v=>v/al),sh=1-.35*Math.min(1,e);
+      return {v:p.v.map(q=>{const r=rotAx([(q[0]-f.c[0])*sh,(q[1]-f.c[1])*sh,(q[2]-f.c[2])*sh],ax,an);return [f.c[0]+f.n[0]*d+r[0],f.c[1]+f.n[1]*d+r[1],f.c[2]+f.n[2]*d+r[2]];}),id:p.id};});}
+  }
+  return G;}
+/* triangles for the renderer: flat normals; the third attribute is the wire barycentric or the gradient color */
+let GEOBUF=null;
+function geoEmit(G,mat,c1,c2){let nt=0;for(const p of G)nt+=p.v.length-2;const need=nt*9;
+  if(!GEOBUF||GEOBUF.P.length<need){const sz=Math.max(need,4096)*1.5|0;GEOBUF={P:new Float32Array(sz),N:new Float32Array(sz),B:new Float32Array(sz)};}
+  const {P,N,B}=GEOBUF,wire=mat==='Alambre',grad=mat==='Degradé',A=hex3(c1),C=hex3(c2);let o=0;
+  for(const p of G){const v=p.v,f=polyInfo(v);let col=null;
+    if(grad){const tt=clamp(.5+f.c[1]*.35)*.75+hash(p.id,5)*.25;col=[A[0]+(C[0]-A[0])*tt,A[1]+(C[1]-A[1])*tt,A[2]+(C[2]-A[2])*tt];}
+    for(let i=1;i<v.length-1;i++)for(let k=0;k<3;k++){const q=k===0?v[0]:v[i+k-1];P[o]=q[0];P[o+1]=q[1];P[o+2]=q[2];N[o]=f.n[0];N[o+1]=f.n[1];N[o+2]=f.n[2];
+      if(wire){B[o]=k===0;B[o+1]=k===1;B[o+2]=k===2;}else if(col){B[o]=col[0];B[o+1]=col[1];B[o+2]=col[2];}else B[o]=B[o+1]=B[o+2]=0;o+=3;}}
+  return {P,N,B,n:nt*3};}
+const GEO_MODE={'Degradé':5,'Color':1,'Cromo':2,'Alambre':3,'Puntos':4};
+function geoLayer(c,P,t,L){
+  let G=geoBase(P,L);if(!G||!G.length)return;
+  const lv=envAt(t,'all')*pv(P,'reacc',t),X={u:(((t/S.dur)%1)+1)%1,m:pv(P,'mov',t),lv,pz:P.pieza.v};
+  for(const i of [1,2,3]){const op=P['paso'+i].v;if(op!=='Ninguno')G=geoStep(G,op,pv(P,'cant'+i,t),X);}
+  const mat=P.material.v,e=geoEmit(G,mat,P.color.v,P.color2.v);
+  const o={c1:P.color.v,c2:P.color2.v,esc:pv(P,'esc',t),rx:pv(P,'rx',t),ry:pv(P,'ry',t)+360*Math.round(pv(P,'giro',t))*(t/S.dur),rz:0,x:pv(P,'x',t),y:pv(P,'y',t),z:0,
+    persp:pv(P,'persp',t),luz:pv(P,'luz',t),li:1,gro:pv(P,'grosor',t),prof:1};
+  const cv=R3.drawDyn(e,W,H,o,GEO_MODE[mat]??5);if(cv)c.drawImage(cv,0,0,W,H);}
+const geoHide=(P,k)=>k==='clip'?P.base.v!=='Modelo':k==='lados'?P.base.v!=='Polígono':k==='pieza'?![1,2,3].some(i=>P['paso'+i].v==='Copiar en puntos'):/^cant\d$/.test(k)?P['paso'+k.slice(4)].v==='Ninguno':k==='grosor'?!['Alambre','Puntos'].includes(P.material.v):false;
+const GEO_RECETAS={
+ 'Flor de picos':{base:'Esfera',paso1:'Subdividir',cant1:.3,paso2:'Extruir',cant2:.6,paso3:'Ninguno',material:'Degradé',mov:.6,reacc:.6,rx:20,esc:1},
+ 'Erizo':{base:'Esfera',paso1:'Subdividir',cant1:.3,paso2:'Copiar en puntos',cant2:.7,paso3:'Ninguno',pieza:'Pirámide',material:'Degradé',mov:.7,reacc:.6,rx:20,esc:1},
+ 'Torre de anillos':{base:'Toro',paso1:'Espiral',cant1:.7,paso2:'Torcer',cant2:.35,paso3:'Ninguno',material:'Cromo',mov:.5,reacc:.5,rx:15,esc:1},
+ 'Grilla que sube':{base:'Cubo',paso1:'Grilla',cant1:.7,paso2:'Ninguno',paso3:'Ninguno',material:'Degradé',mov:.7,reacc:.8,rx:35,esc:1},
+ 'Fractal':{base:'Cubo',paso1:'Copiar en puntos',cant1:.6,paso2:'Copiar en puntos',cant2:.6,paso3:'Ninguno',pieza:'Cubo',material:'Degradé',mov:.5,reacc:.5,rx:25,esc:.8},
+ 'Espiral':{base:'Polígono',lados:6,paso1:'Extruir',cant1:.4,paso2:'Espiral',cant2:.9,paso3:'Ninguno',material:'Alambre',mov:.5,reacc:.5,rx:15,esc:1},
+ 'Se desarma':{base:'Esfera',paso1:'Subdividir',cant1:.5,paso2:'Desarmar',cant2:.7,paso3:'Ninguno',material:'Degradé',mov:1,reacc:.5,rx:20,esc:1},
+ 'Cristal':{base:'Esfera',paso1:'Ruido',cant1:.5,paso2:'Extruir',cant2:.25,paso3:'Ninguno',material:'Cromo',mov:.6,reacc:.5,rx:20,esc:1}};
 
 /* ================= Mapping de esquinas: corner pin, per layer or on the whole output ================= */
 /* homography that takes the unit square to the quad (TL, TR, BR, BL); the shader needs the inverse */
@@ -2578,8 +2678,8 @@ if(!OUT){const cv=$('#out');let fd=null;
     if(b.dataset.pin==='reset'){L.fx.esquinas.p.pin.v=[0,0,1,0,1,1,0,1];pinHandles();}
     buildInsp();custom();refresh();});}
 
-/* --- the ink and the growth keep moving while paused --- */
-const liveLayer=L=>L.vis&&(L.type==='fluido'||L.type==='crece');
+/* --- the ink keeps moving while paused --- */
+const liveLayer=L=>L.vis&&L.type==='fluido';
 let vivoRaf=0;
 function liveKick(){if(OUT||vivoRaf)return;vivoRaf=requestAnimationFrame(liveStep);}
 function liveStep(){vivoRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an)||$('#veil')?.classList.contains('open'))return;const any=S.layers.some(liveLayer);
@@ -2622,7 +2722,7 @@ body:`
 <dt>Dibujo</dt><dd>Pintá sobre el monitor con pincel, marcador, lápiz, aerosol o borrador. Con tableta, la presión cambia el grosor. Puede dibujarse solo durante el loop.</dd>
 <dt>Nodos</dt><dd>Redes de líneas y puntos, como un logo en línea y punto. Trazá con el mouse o el lápiz de la tableta: las esquinas se vuelven nodos y los toques los suman de a uno. Elegís el tipo de trazo (curva, circuito, rayo, punteado), la forma de los nodos, la paleta y efectos como neón, plexo, chispas, explosión, copias y simetría de caleidoscopio. La presión del lápiz cambia el tamaño de cada nodo.</dd>
 <dt>Tinta</dt><dd>Tinta líquida que empujás arrastrando el mouse o el lápiz sobre el monitor, o que se mueve sola al ritmo.</dd>
-<dt>Crecimiento</dt><dd>Formas orgánicas, como coral o laberinto, que crecen desde un texto o un logo.</dd>
+<dt>Forma 3D</dt><dd>Una forma 3D que se arma con pasos, como los Geometry Nodes de Blender. Elegí una base (círculo, polígono, cubo, esfera, toro o tu propio modelo) y hasta tres pasos: subdividir, extruir, copiar en puntos, espiral, grilla, torcer, ruido o desarmar. Las recetas son puntos de partida listos.</dd>
 <dt>Trama</dt><dd>Un patrón repetido: formas (círculos, hexágonos, estrellas, arcos…), texturas tipo Blender (Voronoi, grietas, ruido, mármol, madera, ladrillos…) o tu propio logo.</dd>
 <dt>Texto</dt><dd>Tipografía cinética al ritmo, con fuentes incluidas o de Google Fonts.</dd>
 <dt>Visualizador</dt><dd>Barras u ondas que dibujan el sonido.</dd>
@@ -2731,7 +2831,7 @@ body:`
 <dt>Drawing</dt><dd>Paint on the monitor with brush, marker, pencil, spray or eraser. With a tablet, pressure changes the thickness. It can draw itself over the loop.</dd>
 <dt>Nodes</dt><dd>Line-and-dot networks, like a line-and-dot logo. Draw with the mouse or the tablet pen: corners become nodes and taps add them one at a time. Pick the stroke (curve, circuit, lightning, dotted), the node shape, the palette and effects like neon, plexus, sparks, explosion, copies and kaleidoscope symmetry. Pen pressure changes the size of each node.</dd>
 <dt>Ink</dt><dd>Liquid ink you push by dragging the mouse or the pen on the monitor, or that moves on its own to the beat.</dd>
-<dt>Growth</dt><dd>Organic shapes, like coral or a maze, that grow from a text or a logo.</dd>
+<dt>3D Shape</dt><dd>A 3D shape built in steps, like Blender’s Geometry Nodes. Pick a base (circle, polygon, cube, sphere, torus or your own model) and up to three steps: subdivide, extrude, copy on points, spiral, grid, twist, noise or break apart. Recipes are ready-made starting points.</dd>
 <dt>Pattern</dt><dd>A repeating pattern of shapes or of your own logo.</dd>
 <dt>Text</dt><dd>Kinetic type on the beat, with built-in fonts or Google Fonts.</dd>
 <dt>Visualizer</dt><dd>Bars or waves that draw the sound.</dd>
@@ -3077,7 +3177,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Brillo':'Glow',
 'Tinta':'Ink',
 'Tinta y fluido que se empujan con el mouse, el lápiz o el ritmo':'Ink and fluid pushed with the mouse, the pen or the beat',
-'Formas orgánicas que crecen desde un texto o un logo':'Organic shapes that grow from a text or a logo',
+'Una forma 3D que se arma con pasos, como los nodos de Blender':'A 3D shape built in steps, like Blender nodes','Forma 3D':'3D Shape','Polígono':'Polygon','Cubo':'Cube','Esfera':'Sphere','Toro':'Torus','Paso 1':'Step 1','Paso 2':'Step 2','Paso 3':'Step 3','Subdividir':'Subdivide','Extruir':'Extrude','Copiar en puntos':'Copy on points','Espiral':'Spiral','Grilla':'Grid','Torcer':'Twist','Desarmar':'Break apart','Pieza para copiar':'Piece to copy','Pirámide':'Pyramid','Lados':'Sides','Recetas':'Recipes','Flor de picos':'Spike flower','Erizo':'Urchin','Torre de anillos':'Ring tower','Grilla que sube':'Rising grid','Fractal':'Fractal','Se desarma':'Falls apart','Cristal':'Crystal','Subí un objeto 3D (OBJ, GLB, STL o un logo SVG). Si tiene muchos polígonos, se simplifica solo.':'Upload a 3D object (OBJ, GLB, STL or an SVG logo). If it has many polygons, it gets simplified automatically.',
 'La empujan':'Pushed by',
 'Mouse y lápiz':'Mouse and pen',
 'El ritmo':'The beat',
@@ -3087,7 +3187,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Se apaga':'Fades',
 'Remolinos':'Swirls',
 'Espesor':'Thickness',
-'Crecimiento':'Growth',
+
 'Crece desde':'Grows from',
 'Patrón':'Pattern',
 'Coral':'Coral',
@@ -3107,7 +3207,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Dónde':'Where',
 'Monitor y salida':'Monitor and output',
 'Solo en la salida en vivo':'Only on the live output',
-'Este navegador no puede calcular la tinta ni el crecimiento. Usá Chrome o Edge en la compu.':'This browser can’t compute ink or growth. Use Chrome or Edge on a computer.',
+'Este navegador no puede calcular la tinta. Usá Chrome o Edge en la compu.':'This browser can’t compute ink. Use Chrome or Edge on a computer.',
 'Arrastrá los cuatro puntos sobre el monitor hasta que la imagen calce con la pared, la tela o el objeto donde proyectás. Elegí':'Drag the four dots on the monitor until the image fits the wall, cloth or object you project on. Choose',
 'para que el monitor quede derecho.':'to keep the monitor straight.',
 'Volver al rectángulo':'Back to rectangle',
@@ -3286,7 +3386,7 @@ const DICT={'Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Manten
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
