@@ -309,7 +309,7 @@ function addLink(raw){
   if(!navigator.onLine){toast(OFFLINE_MSG);return;}
   if(IN_ARTIFACT){toast('Dentro de Claude el navegador bloquea imágenes y videos de otros sitios. Los enlaces funcionan en la versión para la compu.');return;}
   const it=addClipUrl(r.kind,r.url,r.name,0,ok=>{if(!ok)return;const L=newLayer('media',{clip:it.id});placeNew([L]);S.tab='fuente';S.selU='media';
-    syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();newToast([L],r.gif?'GIF cargado como imagen fija. Para que se mueva, usá el enlace de Giphy o un MP4.':'Capa nueva: '+r.name);});
+    syncVideos();buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();newToast([L],r.gif?'GIF cargado como imagen fija. Para que se mueva, usá el enlace de Giphy o un MP4.':'Capa nueva: '+r.name);keySuggest([L]);});
   sendClip(it);}
 function addClipUrl(kind,url,name,id,done){
   id=id||binId++;if(id>=binId)binId=id+1;const isV=kind==='video';
@@ -2227,11 +2227,11 @@ function keyDetect(L,minFrac=.2){const im=L.type==='master'?null:layerSnap(L);if
   best.sort((p,q)=>q[0]-p[0]);const top=best.slice(0,Math.max(1,best.length>>1));let r=0,g=0,b=0;for(const p of top){r+=p[1];g+=p[2];b+=p[3];}
   return keyHex(r/top.length,g/top.length,b/top.length);}
 function keyOpen(L){S.selL=L.id;S.tab='color';S.selU='croma';buildLayers();buildCats();buildBrowser();buildInsp();}
-/* a new video whose edges are one strong colour is probably shot on a chroma screen: offer to remove it */
-function keySuggest(Ls){const tries={n:0},go=()=>{const vids=Ls.filter(L=>S.layers.includes(L)&&!L.fx.croma.on&&clipOf(L)?.kind==='video');if(!vids.length)return;
-    if(vids.some(L=>clipOf(L).el.readyState<2)&&++tries.n<20){setTimeout(go,250);return;}
-    const hit=vids.filter(L=>clipOf(L).el.readyState>=2&&keyDetect(L,.55));if(!hit.length)return;
-    toast(hit.length>1?'Estos videos parecen tener fondo de croma.':'Este video parece tener fondo de croma.',{label:'Quitar fondo',fn:()=>{for(const L of hit)if(S.layers.includes(L)&&!L.fx.croma.on)toggleFx(L.id,'croma',true);keyOpen(hit[hit.length-1]);}});};
+/* a new video, GIF or image (also from Giphy) whose edges are one strong colour is probably shot on a chroma screen: offer to remove it */
+function keySuggest(Ls){const tries={n:0},ready=L=>{const c=clipOf(L);return c.kind==='video'?c.el.readyState>=2:c.el.complete&&c.el.naturalWidth>0;},go=()=>{const vids=Ls.filter(L=>S.layers.includes(L)&&!L.fx.croma.on&&clipOf(L)&&clipOf(L).kind!=='model');if(!vids.length)return;
+    if(vids.some(L=>!ready(L))&&++tries.n<40){setTimeout(go,250);return;}
+    const hit=vids.filter(L=>ready(L)&&keyDetect(L,.55));if(!hit.length)return;const allV=hit.every(L=>clipOf(L).kind==='video');
+    toast(hit.length>1?(allV?'Estos videos parecen tener fondo de croma.':'Estos clips parecen tener fondo de croma.'):(allV?'Este video parece tener fondo de croma.':'Esta imagen parece tener fondo de croma.'),{label:'Quitar fondo',fn:()=>{for(const L of hit)if(S.layers.includes(L)&&!L.fx.croma.on)toggleFx(L.id,'croma',true);keyOpen(hit[hit.length-1]);}});};
   setTimeout(go,1800);}
 function keyPickAt(e){const L=layerById(KPICK.lid);KPICK=null;document.body.classList.remove('kpick');if(!L){buildInsp();return;}
   const cv=$('#out'),r=(e.target.closest?.('#mirror')||cv).getBoundingClientRect(),cw=cv.width,ch=cv.height,sc=Math.min(r.width/cw,r.height/ch),ox=r.left+(r.width-cw*sc)/2,oy=r.top+(r.height-ch*sc)/2,X=(e.clientX-ox)/(cw*sc),Y=(e.clientY-oy)/(ch*sc);
@@ -3268,7 +3268,7 @@ const DICT={'Capa nueva abajo, para no tapar lo que se ve.':'New layer added at 
 'Contraste':'Contrast',
 'Mapping de esquinas':'Corner mapping',
 'Croma':'Chroma key','Quita el fondo verde o de un color parejo':'Removes a green or other even-coloured background','Color del fondo':'Background colour','Ver':'View','Resultado':'Result','Máscara':'Mask','Tolerancia':'Tolerance','Quitar reflejo':'Remove spill','Achicar borde':'Shrink edge',
-'Tomar del monitor':'Pick from monitor','Quitar fondo (croma)':'Remove background (chroma key)','Ajustar croma':'Adjust chroma key','Quitar fondo':'Remove background','Este video parece tener fondo de croma.':'This video seems to have a chroma screen background.','Estos videos parecen tener fondo de croma.':'These videos seem to have a chroma screen background.','Buscar el color':'Find the colour','Detectar el fondo':'Detect background','Tocá el fondo en el monitor. Esc para cancelar.':'Tap the background on the monitor. Esc to cancel.',
+'Tomar del monitor':'Pick from monitor','Quitar fondo (croma)':'Remove background (chroma key)','Ajustar croma':'Adjust chroma key','Quitar fondo':'Remove background','Este video parece tener fondo de croma.':'This video seems to have a chroma screen background.','Estos videos parecen tener fondo de croma.':'These videos seem to have a chroma screen background.','Estos clips parecen tener fondo de croma.':'These clips seem to have a chroma screen background.','Esta imagen parece tener fondo de croma.':'This image seems to have a chroma screen background.','Buscar el color':'Find the colour','Detectar el fondo':'Detect background','Tocá el fondo en el monitor. Esc para cancelar.':'Tap the background on the monitor. Esc to cancel.',
 'No encontré un color parejo en los bordes. Tocá «Tomar del monitor» y tocá el fondo.':'I could not find an even colour along the edges. Use «Pick from monitor» and tap the background.',
 'Tocá adentro del monitor, sobre el fondo de la capa.':'Tap inside the monitor, on the layer’s background.','Ahí la capa está vacía. Tocá sobre el fondo del video.':'The layer is empty there. Tap on the video’s background.',
 'En la salida general el croma borra ese color de todo. Suele andar mejor prendido en la capa del video.':'On the main output the chroma key removes that colour from everything. It usually works better on the video layer.',
