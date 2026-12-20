@@ -165,7 +165,7 @@ const DEF={
  esquinas:{pin:[0,0,1,0,1,1,0,1],donde:'Monitor y salida'},
  camara:{dir:'Horizontal',punch:.4,barrido:8,estela:.6,sac:0,giro:0},desenfoque:{modo:'Direccional',cant:.3,ang:0},
  onda:{onda:.2,frec:3,vel:1},turbulencia:{cant:.4,escala:3,vueltas:1},ojo:{cant:.4},datamosh:{cant:.25,bloque:24},sort:{cant:.7,umbral:.55,largo:140,ang:90},
- rgb:{ab:.4,ang:0,radial:1},mapa:{g0:'#120404',g1:'#ff3b30',g2:'#ffd6b0',mix:1,bal:.5},umbral:{nivel:.5,suave:.05,mix:1},glow:{cant:.4,umbral:.6,radio:.5,halo:.3},croma:{color:'#00b140',ver:'Resultado',tol:.35,suave:.25,reflejo:.5,borde:0},
+ rgb:{ab:.4,ang:0,radial:1},mapa:{g0:'#120404',g1:'#ff3b30',g2:'#ffd6b0',mix:1,bal:.5},umbral:{nivel:.5,suave:.05,mix:1},glow:{cant:.4,umbral:.6,radio:.5,halo:.3},croma:{color:'#00b140',ver:'Resultado',tol:1,suave:.25,reflejo:.5,borde:0},
  grano:{formato:'35 mm',cant:.3,boil:0,vin:.3},semitono:{tam:10,ang:15,mix:.8},dither:{niveles:3,escala:2,mix:1},pixel:{tam:8,niveles:16},
  analogico:{tipo:'VHS',cant:.7,lineas:.5,curva:.5},luz:{cant:.5,calidez:.15,vueltas:1,quemado:.2}
 };
