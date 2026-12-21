@@ -971,6 +971,8 @@ function layerRow(L){
 }
 /* los Fondos son la base: no tienen tecla y nunca se apagan al tocar, así la pantalla no queda en negro */
 const keyLayers=()=>[...S.layers].reverse().filter(l=>l.type!=='fondo');
+/* the inspector switch of the open layer follows the eye, the keys and the pads */
+function inspVis(){const L=selLayer(),b=$('#uSwitch');if(b&&S.tab==='fuente'&&L&&L.type!=='master'&&b.getAttribute('aria-checked')!==String(L.vis))buildInsp();}
 function keyBadge(L){if(!KEYS.on)return '';const i=keyLayers().indexOf(L);if(i<0||i>11)return '';return `<span class="keys" title="Tecla para mostrar solo esta capa">${i<9?`<kbd>${i+1}</kbd>`:''}<kbd>${KEYLBL[i]}</kbd></span>`;}
 function buildLayers(){if(OUT)return;$('#llist').innerHTML=layerRow(S.master)+[...S.layers].reverse().map(layerRow).join('');updateDrawMode();}
 const addRow=$('#addRow');
@@ -1028,7 +1030,7 @@ function moveLayer(id,to){const i=S.layers.findIndex(l=>l.id===id);if(i<0)return
 const llist=$('#llist');let ldrag=null;
 if(!OUT){
 llist.addEventListener('click',e=>{if(ldrag?.moved)return;const row=e.target.closest('.lrow');if(!row)return;const id=row.dataset.lid,L=layerById(id);
-  if(e.target.closest('.eye')){L.vis=!L.vis;syncVideos();buildLayers();custom();refresh();return;}
+  if(e.target.closest('.eye')){L.vis=!L.vis;syncVideos();buildLayers();inspVis();custom();refresh();return;}
   if(e.target.closest('.lx')){deleteLayer(id);return;}
   if(e.target.closest('.ld')){askDup(id);return;}
   if(e.target.closest('.grip'))return;
@@ -1643,7 +1645,7 @@ function idOf(tg){return tg.kind==='scene'?`scene:${tg.n}`:tg.kind==='param'?`pa
 function applyTarget(tg,val,isNote){
   if(tg.kind==='param'){const c=ctrl(tg.u,tg.k);if(isNote)return;setParam(tg.l,tg.u,tg.k,c[3]+val/127*(c[4]-c[3]));}
   else if(tg.kind==='fx'){if(isNote||val>=64)toggleFx(tg.l,tg.u);}
-  else if(tg.kind==='vis'){if(isNote||val>=64){const L=layerById(tg.l);if(L){L.vis=!L.vis;syncVideos();buildLayers();custom();refresh();}}}
+  else if(tg.kind==='vis'){if(isNote||val>=64){const L=layerById(tg.l);if(L){L.vis=!L.vis;syncVideos();buildLayers();inspVis();custom();refresh();}}}
   else if(tg.kind==='scene'){if(isNote||val>=64)recallScene(+tg.n,{fromCtl:true});}
   else if(tg.kind==='play'){if(isNote||val>=64)togglePlay();}
   else if(tg.kind==='rec'){if(isNote||val>=64)setRec(!S.rec);}
@@ -1730,7 +1732,7 @@ function applyKeys(release){
   else if(KEYSAVE){if(KEYS.mode==='Mientras se aprieta')for(const L of S.layers)if(KEYSAVE.has(L.id))L.vis=KEYSAVE.get(L.id);KEYSAVE=null;}
   const n=HELD.size,vel=n?[...HELD.values()].reduce((a,h)=>a+h.vel,0)/n/127:0;
   CHORDB=n>=2?Math.min(2,KEYS.chord*(n-1)*(.5+.5*vel)):0;BOOST_T=Math.max(CHORDB,WHEEL*1.6);
-  syncVideos();buildLayers();persist();if(!S.playing){render(S.t);}kickBoost();}
+  syncVideos();buildLayers();inspVis();persist();if(!S.playing){render(S.t);}kickBoost();}
 function stepBoost(){const d=BOOST_T-BOOST;BOOST+=d*(d>0?.45:.07);if(Math.abs(d)<.002)BOOST=BOOST_T;post({type:'boost',v:BOOST});}
 function kickBoost(){if(S.playing)return;cancelAnimationFrame(boostRaf);const step=()=>{stepBoost();if(!(AUD.mode==='live'&&AUD.an))render(S.t);if(BOOST!==BOOST_T)boostRaf=requestAnimationFrame(step);};boostRaf=requestAnimationFrame(step);}
 if(!OUT){
@@ -2918,7 +2920,7 @@ body:`
 <dt>Exportar</dt><dd>Genera un MP4 del loop en Full HD, con el track si cargaste uno. Capturar cuadro guarda una imagen PNG.</dd>
 <dt>Guardar proyecto</dt><dd>Un archivo liviano (.json) con capas, efectos y animaciones. Tus archivos no van adentro: al abrirlo, la app te pide volver a soltarlos.</dd>
 <dt>Guardar con archivos</dt><dd>Un .zip con todo junto, para otra compu o como respaldo.</dd>
-<dt>Abrir</dt><dd>Desde el botón del proyecto o soltando el archivo sobre el monitor.</dd>
+<dt>Abrir</dt><dd>Desde el botón del proyecto o soltando el archivo sobre el monitor. Abre con solo el Fondo a la vista (o en negro, si no tiene) y las demás capas ocultas, con sus efectos listos: lanzalas con el ojo, las teclas o las escenas.</dd>
 </dl>
 <p>Cada sesión empieza de cero: si cerrás la pestaña sin guardar, el trabajo se pierde. El punto naranja junto al nombre del proyecto avisa que hay cambios sin guardar.</p></section>
 
@@ -3027,7 +3029,7 @@ body:`
 <dt>Export</dt><dd>Makes a Full HD MP4 of the loop, with the track if you loaded one. Capture frame saves a PNG image.</dd>
 <dt>Save project</dt><dd>A light file (.json) with layers, effects and animations. Your files aren’t inside: when you open it, the app asks you to drop them in again.</dd>
 <dt>Save with files</dt><dd>A .zip with everything together, for another computer or as a backup.</dd>
-<dt>Open</dt><dd>From the project button or by dropping the file on the monitor.</dd>
+<dt>Open</dt><dd>From the project button or by dropping the file on the monitor. It opens with only the Background showing (or black, if there is none) and the other layers hidden, effects ready: launch them with the eye, the keys or the scenes.</dd>
 </dl>
 <p>Every session starts fresh: if you close the tab without saving, the work is lost. The orange dot next to the project name means there are unsaved changes.</p></section>
 
@@ -3197,6 +3199,10 @@ async function saveProjectZip(){
   await saveFile(`${projSlug()}.xekuoia.zip`,makeZip(entries),toast);markClean();
   if(miss.length)toast('No entraron al paquete porque faltan: '+miss.join(', ')+'.');}
 const isProjectFile=f=>/\.xekuoia\.(json|zip)$/i.test(f.name)||/\.zip$/i.test(f.name)||(f.type==='application/json'||/\.json$/i.test(f.name));
+/* a project opens ready to play live: only the Fondo shows (or plain black if it has none) and every other layer waits hidden,
+   effects untouched. Only for opening a file: undo and session rescue bring the layers back exactly as they were */
+function curtain(st){const ls=(Array.isArray(st.layers)?st.layers:[]).filter(l=>l&&typeof l==='object'&&SRC.includes(l.type)),fs=ls.filter(l=>l.type==='fondo');
+  const base=fs.find(l=>l.vis!==false)||fs[0];let n=0;for(const l of ls){if(l!==base)n++;l.vis=l===base;}return n;}
 async function openProjectFile(f){
   let data,bundle={};
   try{if(/\.zip$/i.test(f.name)||f.type.includes('zip')){const z=await readZip(f);if(!z['project.json'])throw new Error('x');data=JSON.parse(new TextDecoder().decode(z['project.json']));
@@ -3204,9 +3210,9 @@ async function openProjectFile(f){
     else data=JSON.parse(await f.text());}
   catch(e){toast('Ese archivo no es un proyecto de xekuoia.');return;}
   if(!data||typeof data!=='object'||data.app!=='xekuoia'||!data.state||typeof data.state!=='object'){toast('Ese archivo no es un proyecto de xekuoia.');return;}
-  const prev=projectData(),keep=BIN.slice();
+  const prev=projectData(),keep=BIN.slice(),hid=curtain(data.state);
   await applyProject(data,bundle,keep);
-  toast(`Proyecto abierto: ${PROJ.name}.`,{label:'Deshacer',fn:()=>applyProject(prev,{},BIN.slice())});
+  toast(`Proyecto abierto: ${PROJ.name}.${hid?' Las capas están ocultas: lanzalas con el ojo o las teclas.':''}`,{label:'Deshacer',fn:()=>applyProject(prev,{},BIN.slice())});
 }
 async function applyProject(data,bundle={},keep=[]){
   pause();for(const sh of SHEETS())closeSheet(sh);const hold=keep.map(b=>({hash:b.hash,blob:b.blob}));
@@ -3571,6 +3577,7 @@ const PATS=[[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado
  [/^No encontré "(.+)" en Google Fonts\. Revisá cómo se escribe o pegá el enlace de la fuente\.$/,m=>`Couldn’t find "${m[1]}" on Google Fonts. Check the spelling or paste the font’s link.`],
  [/^Faltan (1 archivo|\d+ archivos) de este proyecto\. Soltalos acá o elegilos: se reconectan por nombre y tamaño\.$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from this project. Drop them here or choose them: they relink by name and size.`],
  [/^Faltan (1 archivo|\d+ archivos) de la sesión anterior\.$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from the last session.`],
+ [/^Proyecto abierto: (.+)\. Las capas están ocultas: lanzalas con el ojo o las teclas\.$/,m=>`Project opened: ${m[1]}. Layers are hidden: launch them with the eye or the keys.`],
  [/^Proyecto abierto: (.+)\.$/,m=>`Project opened: ${m[1]}.`],
  [/^No entraron al paquete porque faltan: (.+)\.$/,m=>`Left out of the package because they’re missing: ${m[1]}.`],
  [/^(Video|Imagen|Track de audio), ([\d,]+) MB$/,m=>`${T_(m[1])}, ${m[2].replace(',','.')} MB`],
