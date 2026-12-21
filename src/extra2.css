@@ -204,3 +204,12 @@ body.recording #vidBtn{display:none}
 #pinBox{position:absolute;inset:0;pointer-events:none;z-index:5}
 #pinBox .pinh{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #fff;background:#FF3DA8;box-shadow:0 0 0 3px rgba(0,0,0,.35);pointer-events:auto;cursor:grab;touch-action:none;padding:0}
 #pinBox .pinh:active{cursor:grabbing}
+
+/* virtual audio cable */
+.cabhit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(126,224,106,.45);background:rgba(126,224,106,.08);font-size:13px}
+.cab{margin-top:12px;border-top:1px solid var(--edge);padding-top:10px;font-size:13px}
+.cab summary{cursor:pointer;color:var(--ink);min-height:28px;display:list-item;line-height:28px}
+.cab p{margin:6px 0 8px}
+.cab ol{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;line-height:1.45;color:var(--ink2)}
+.cab a{color:var(--ink);text-decoration:underline}
+.src .cabok{color:#7ee06a;margin:0}
