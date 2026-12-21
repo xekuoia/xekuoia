@@ -213,3 +213,4 @@ body.recording #vidBtn{display:none}
 .cab ol{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;line-height:1.45;color:var(--ink2)}
 .cab a{color:var(--ink);text-decoration:underline}
 .src .cabok{color:#7ee06a;margin:0}
+.cabhit.warn{border-color:rgba(255,180,168,.5);background:rgba(255,180,168,.07)}
