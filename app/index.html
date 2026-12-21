@@ -462,7 +462,7 @@ body[data-layout=bottom] .browser{border-right:1px solid var(--edge)}
 .addrow svg{width:15px;height:15px;color:var(--hue)}
 .llist{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:250px;overflow:auto}
 body[data-layout=bottom] .llist{max-height:none}
-.lrow{position:relative;display:grid;grid-template-columns:26px 32px minmax(0,1fr) 30px;align-items:center;gap:2px;height:46px;padding:0 4px 0 0;border-radius:13px;
+.lrow{position:relative;display:grid;grid-template-columns:26px 32px minmax(0,1fr) 28px 30px;align-items:center;gap:2px;height:46px;padding:0 4px 0 0;border-radius:13px;
   transition:background-color .15s ease;}
 .lrow.sel{background:var(--glass2);box-shadow:inset 0 0 0 1px var(--edge)}
 .lrow.dragging{z-index:3;background:#26272d;box-shadow:0 14px 30px -10px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.14);transition:none}
@@ -489,6 +489,7 @@ body[data-layout=bottom] .llist{max-height:none}
 .lt small{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow.master .lname{padding-left:8px}
 .lx{opacity:.7}
+.ld{opacity:.55}.ld svg{width:14px;height:14px}.lrow:hover .ld,.lrow.sel .ld,.ld:focus-visible{opacity:.9}
 .clips{display:flex;flex-wrap:wrap;gap:8px}
 .clips button{width:56px;height:56px;border-radius:12px;border:1px solid var(--edge);padding:0;overflow:hidden;background:var(--glass)}
 .clips button img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1266,6 +1267,13 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
     <div class="acts"><button class="btn" id="fitNo">Dejar como está</button><button class="btn solid" id="fitYes">Ajustar</button></div>
   </div>
 </div>
+<div class="veil" id="dupAsk" role="dialog" aria-modal="true" aria-labelledby="dupT" aria-describedby="dupInfo">
+  <div class="dlg">
+    <h3 id="dupT">Duplicar capa</h3>
+    <p id="dupInfo"></p>
+    <div class="acts"><button class="btn" id="dupNo">Cancelar</button><button class="btn" id="dupSame">Mismo video</button><button class="btn solid" id="dupNew">Cargar otro video</button></div>
+  </div>
+</div>
 <div class="veil" id="relink" role="dialog" aria-modal="true" aria-labelledby="relinkT">
   <div class="dlg">
     <h3 id="relinkT">Reconectar archivos</h3>
@@ -1421,6 +1429,7 @@ const IC={
  pixel:P('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="currentColor" stroke="none"/><path d="M14 14h6v6h-6z"/>'),
  analogico:P('<rect x="2.5" y="5" width="19" height="13" rx="3"/><path d="M8 21h8M5.5 9.5h13M5.5 13.5h13" opacity=".6"/>'),
  luz:P('<path d="M3 21C9 15 15 9 21 3"/><circle cx="16" cy="8" r="4" fill="currentColor" opacity=".5" stroke="none"/><circle cx="7" cy="17" r="2.5" fill="currentColor" opacity=".35" stroke="none"/>'),
+ dup:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
  x:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
  eye:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>',
  eyeoff:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M5.3 5.8C3 7.4 1.8 10 1.8 10s3 5.5 8.2 5.5c1.6 0 3-.5 4.1-1.2M8.6 4.6c.5-.1.9-.1 1.4-.1 5.2 0 8.2 5.5 8.2 5.5s-.7 1.3-2 2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -2300,6 +2309,7 @@ function layerRow(L){
    <button class="grip" aria-label="Mover ${esc(L.name)} (o Alt + flechas)">${IC.grip}</button>
    <button class="eye" aria-pressed="${L.vis}" aria-label="${L.vis?'Ocultar':'Mostrar'} ${esc(L.name)}" data-learn="vis">${L.vis?IC.eye:IC.eyeoff}</button>
    <button class="lname"><span class="lic">${IC[L.type]}</span><span class="lt"><b>${esc(L.name)}</b><small>${esc(sub)}</small></span>${keyBadge(L)}</button>
+   <button class="ib ld" aria-label="Duplicar ${esc(L.name)}" title="Duplicar (Ctrl+D)">${IC.dup}</button>
    <button class="ib lx" aria-label="Eliminar ${esc(L.name)}">${IC.x}</button></li>`;
 }
 /* los Fondos son la base: no tienen tecla y nunca se apagan al tocar, así la pantalla no queda en negro */
@@ -2325,12 +2335,45 @@ function deleteLayer(id){const i=S.layers.findIndex(l=>l.id===id);if(i<0)return;
   syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();
   toast(`Capa eliminada: ${L.name}.`,{label:'Deshacer',fn:()=>{S.layers.splice(i,0,L);S.selL=L.id;syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();}});
   setTimeout(()=>{if(!S.layers.includes(L)){freeInst(L);auxSweep();}},6000);}
+/* Duplicar capa: la copia entra justo arriba de la original, con los mismos efectos, animaciones y máscara.
+   En una capa de media pregunta si la copia usa el mismo video o uno nuevo (que se elige en la galería). */
+let DUPID=null;
+function askDup(id){const L=layerById(id);if(!L||L.type==='master')return;
+  if(L.type!=='media'||!clipOf(L)){dupLayer(id,false);return;}
+  const v=clipOf(L).kind==='video';DUPID=id;
+  $('#dupT').textContent=v?'¿Mismo video o uno nuevo?':'¿Misma imagen o una nueva?';
+  $('#dupInfo').textContent=`La copia de “${L.name}” mantiene todos sus efectos. Podés dejarle el mismo ${v?'video':'archivo'} o cambiarlo por otro.`;
+  $('#dupSame').textContent=v?'Mismo video':'Misma imagen';$('#dupNew').textContent=v?'Cargar otro video':'Cargar otra imagen';
+  $('#dupAsk').classList.add('open');setTimeout(()=>$('#dupNew').focus(),50);}
+function closeDup(){DUPID=null;$('#dupAsk').classList.remove('open');}
+function dupLayer(id,swap){const src=layerById(id),i=S.layers.indexOf(src);if(!src||i<0)return;
+  const c=JSON.parse(JSON.stringify({p:src.p,fx:src.fx},(k,v)=>k==='_g'?undefined:v));
+  const L={id:'L'+(lidN++),type:src.type,vis:true,name:src.name,p:c.p,fx:c.fx};
+  if(swap){L.p.clip.v=0;L.name=layerName('media',0);}else L.name=(src.name.replace(/ \(copia\)$/,'')+' (copia)').slice(0,60);
+  S.layers.splice(i+1,0,L);S.selL=L.id;S.tab='fuente';S.selU=L.type;
+  JUST=new Set([L.id]);clearTimeout(justT);justT=setTimeout(()=>{JUST=new Set();$('#llist')?.querySelectorAll('.lrow.nueva').forEach(r=>r.classList.remove('nueva'));},2400);
+  layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();
+  requestAnimationFrame(()=>$('#llist .lrow.nueva')?.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  const undo={label:'Deshacer',fn:()=>{if(S.layers.includes(L))deleteLayerQuiet(L);}};
+  if(swap){toast('Copia lista con los mismos efectos. Elegí el nuevo en la galería o subí uno.',undo);setTimeout(mediaGalFocus,60);}
+  else toast('Capa duplicada: '+src.name,undo);}
+function deleteLayerQuiet(L){const i=S.layers.indexOf(L);if(i<0)return;S.layers.splice(i,1);if(S.selL===L.id){const nx=S.layers[Math.min(i,S.layers.length-1)]||S.layers[i-1];S.selL=nx?nx.id:'master';S.selU=nx?nx.type:'grano';S.tab=nx?'fuente':'tiempo';}
+  syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();setTimeout(()=>{if(!S.layers.includes(L)){freeInst(L);auxSweep();}},6000);}
+if(!OUT){
+$('#dupSame').addEventListener('click',()=>{const id=DUPID;closeDup();dupLayer(id,false);});
+$('#dupNew').addEventListener('click',()=>{const id=DUPID;closeDup();dupLayer(id,true);});
+$('#dupNo').addEventListener('click',closeDup);
+$('#dupAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeDup();}});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='d'||e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('.veil.open'))return;
+  const L=layerById(S.selL);if(!L||L.type==='master')return;e.preventDefault();askDup(L.id);});
+}
 function moveLayer(id,to){const i=S.layers.findIndex(l=>l.id===id);if(i<0)return;to=clamp(to,0,S.layers.length-1);if(to===i)return;const [L]=S.layers.splice(i,1);S.layers.splice(to,0,L);buildLayers();custom();refresh();}
 const llist=$('#llist');let ldrag=null;
 if(!OUT){
 llist.addEventListener('click',e=>{if(ldrag?.moved)return;const row=e.target.closest('.lrow');if(!row)return;const id=row.dataset.lid,L=layerById(id);
   if(e.target.closest('.eye')){L.vis=!L.vis;syncVideos();buildLayers();custom();refresh();return;}
   if(e.target.closest('.lx')){deleteLayer(id);return;}
+  if(e.target.closest('.ld')){askDup(id);return;}
   if(e.target.closest('.grip'))return;
   selectLayer(id);});
 llist.addEventListener('keydown',e=>{const row=e.target.closest('.lrow');if(!row||row.dataset.lid==='master'||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
@@ -4614,7 +4657,7 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={'Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí':'Base background: it always stays at the bottom and the keys never switch it off. To leave it plain black, pick','. Para sacarlo, tocá el ojo de la capa Fondo.':'. To remove it, tap the eye on the Background layer.','Patrón':'Pattern','Patrón de':'Pattern of','Logo xekuoia':'xekuoia logo','Texto del patrón':'Pattern text','Imagen del patrón':'Pattern image','Color del patrón':'Pattern colour','Opacidad del patrón':'Pattern opacity','Separación':'Spacing','Color de base, con o sin patrón':'Base colour, with or without a pattern','Fondo base (negro con logo)':'Base background (black with logo)','Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':'New background at the very bottom, black with the logo. Pick Solid to leave it plain black.','Fondo base: negro con el logo. Sumá capas con + Capa o soltá archivos en el monitor.':'Base background: black with the logo. Add layers with + Layer or drop files on the monitor.','Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
+const DICT={'¿Mismo video o uno nuevo?':'Same video or a new one?','¿Misma imagen o una nueva?':'Same image or a new one?','Mismo video':'Same video','Misma imagen':'Same image','Cargar otro video':'Load another video','Cargar otra imagen':'Load another image','Duplicar capa':'Duplicate layer','Duplicar (Ctrl+D)':'Duplicate (Ctrl+D)','Copia lista con los mismos efectos. Elegí el nuevo en la galería o subí uno.':'Copy ready with the same effects. Pick the new one in the gallery or upload one.','Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí':'Base background: it always stays at the bottom and the keys never switch it off. To leave it plain black, pick','. Para sacarlo, tocá el ojo de la capa Fondo.':'. To remove it, tap the eye on the Background layer.','Patrón':'Pattern','Patrón de':'Pattern of','Logo xekuoia':'xekuoia logo','Texto del patrón':'Pattern text','Imagen del patrón':'Pattern image','Color del patrón':'Pattern colour','Opacidad del patrón':'Pattern opacity','Separación':'Spacing','Color de base, con o sin patrón':'Base colour, with or without a pattern','Fondo base (negro con logo)':'Base background (black with logo)','Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':'New background at the very bottom, black with the logo. Pick Solid to leave it plain black.','Fondo base: negro con el logo. Sumá capas con + Capa o soltá archivos en el monitor.':'Base background: black with the logo. Add layers with + Layer or drop files on the monitor.','Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
@@ -4865,7 +4908,7 @@ const PATS=[[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],
  [/^Cuadro (\d+) de (\d+)$/,m=>`Frame ${m[1]} of ${m[2]}`],
  [/^Listo: ([\d,]+) MB, (\w+)( con audio)?\.$/,m=>`Done: ${m[1].replace(',','.')} MB, ${m[2]}${m[3]?' with audio':''}.`],
  [/^(\d+) × (\d+), 30 cuadros por segundo, ([\d,]+) s, (\d+) capas?(, con música)?\.$/,m=>`${m[1]} × ${m[2]}, 30 frames per second, ${m[3].replace(',','.')} s, ${m[4]} layer${m[4]==='1'?'':'s'}${m[5]?', with music':''}.`],
- [/^Capa eliminada: (.+)\.$/,m=>`Layer deleted: ${T_(m[1])}.`],[/^Capa nueva: (.+)$/,m=>`New layer: ${T_(m[1])}`],[/^(\d+) capas nuevas de media\.$/,m=>`${m[1]} new media layers.`],
+ [/^Capa eliminada: (.+)\.$/,m=>`Layer deleted: ${T_(m[1])}.`],[/^Capa duplicada: (.+)$/,m=>`Layer duplicated: ${T_(m[1])}`],[/^Duplicar (.+)$/,m=>`Duplicate ${T_(m[1])}`],[/^La copia de “(.+)” mantiene todos sus efectos\. Podés dejarle el mismo (video|archivo) o cambiarlo por otro\.$/,m=>`The copy of “${m[1]}” keeps all its effects. You can keep the same ${m[2]==='video'?'video':'file'} or swap it for another one.`],[/^Capa nueva: (.+)$/,m=>`New layer: ${T_(m[1])}`],[/^(\d+) capas nuevas de media\.$/,m=>`${m[1]} new media layers.`],
  [/^Track cargado: (.+)\. El proyecto sigue en (\d+:[\d.]+)\.$/,m=>`Track loaded: ${m[1]}. The project stays at ${m[2]}.`],[/^El track dura (\d+:[\d.]+) y el proyecto, (\d+:[\d.]+)\.$/,m=>`The track lasts ${m[1]} and the project ${m[2]}.`],[/^Ajustar a (\d+:[\d.]+)$/,m=>`Fit to ${m[1]}`],
  [/^Track cargado: (.+)$/,m=>`Track loaded: ${m[1]}`],[/^Entrada en vivo: (.+)$/,m=>`Live input: ${m[1]}`],[/^Track: (.+)$/,m=>`Track: ${m[1]}`],
  [/^Guardado como (.+)\.$/,m=>`Saved as ${m[1]}.`],[/^Descargado: (.+)\.$/,m=>`Downloaded: ${m[1]}.`],
