@@ -5022,8 +5022,8 @@ async function saveProjectFolder(copy){if(SAVING)return false;let dir=null,ask=c
 const saveProject=()=>DESK&&canFolder()?saveProjectFolder():saveProjectZip();
 /* in the desktop app, the system dialog with the .json and .zip files; what was chosen arrives as a drop (see desktop/main.js) */
 async function pickProject(){const ask=window.xekuoiaPC?.pickProject;if(!ask)return openProjectFolder();let got=false;
-  const drop=e=>{e.preventDefault();e.stopImmediatePropagation();if(e.type!=='drop')return;got=true;const f=e.dataTransfer.files[0],hp=grabHandles(e.dataTransfer);
-    (async()=>{const h=(await hp||[])[0];if(h&&h.kind==='directory'){toast('Abriendo el proyecto…');openProjectList(await walkDir(h),h);}else if(f&&isProjectFile(f))openProjectFile(f);else toast('Ese archivo no es un proyecto de xekuoia.');})().catch(()=>toast('No se pudo abrir ese proyecto. Arrastrá su carpeta sobre el monitor.'));};
+  const drop=e=>{e.preventDefault();e.stopImmediatePropagation();if(e.type!=='drop')return;got=true;const f=e.dataTransfer.files[0],hp=e.dataTransfer.items[0]?.getAsFileSystemHandle();
+    (async()=>{const h=await hp;if(h&&h.kind==='directory'){toast('Abriendo el proyecto…');openProjectList(await walkDir(h),h);}else if(f&&isProjectFile(f))openProjectFile(f);else toast('Ese archivo no es un proyecto de xekuoia.');})().catch(()=>toast('No se pudo abrir ese proyecto. Arrastrá su carpeta sobre el monitor.'));};
   const ev=['dragenter','dragover','drop'];for(const t of ev)addEventListener(t,drop,true);let r='no';
   try{r=await ask();if(r==='ok'&&!got)await new Promise(f=>setTimeout(f,400));}catch(e){}finally{for(const t of ev)removeEventListener(t,drop,true);}
   if(r&&!got)openProjectFolder();}
