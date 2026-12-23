@@ -1438,6 +1438,15 @@ const IC={
  dither:P('<path d="M4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8zM16 8h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4zM8 16h4v4H8zM16 16h4v4h-4z" fill="currentColor" stroke="none" opacity=".9"/>'),
  pixel:P('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" fill="currentColor" stroke="none"/><path d="M14 14h6v6h-6z"/>'),
  analogico:P('<rect x="2.5" y="5" width="19" height="13" rx="3"/><path d="M8 21h8M5.5 9.5h13M5.5 13.5h13" opacity=".6"/>'),
+ feed:P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6.5 7.5h11v9h-11z" opacity=".7"/><path d="M10 10.5h4v3h-4z" fill="currentColor" stroke="none"/><path d="m3 4 7 6.5M21 4l-7 6.5M3 20l7-6.5M21 20l-7-6.5" opacity=".45"/>'),
+ tunel:P('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v4M12 17.4v4M2.5 12h4M17.4 12h4" opacity=".6"/>'),
+ escaner:P('<path d="M11 3v18"/><path d="M3 6h5M3 12h5M3 18h5"/><path d="M14 7h7M14 10.3h7M14 13.6h7M14 17h7" opacity=".55"/>'),
+ caleido:P('<path d="M12 2.5 20.2 7.2v9.6L12 21.5l-8.2-4.7V7.2z"/><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8"/>'),
+ deforma:P('<path d="M4 4c3 2 5-1 8 0s5 1 8 0c-1 3 1 5 0 8s1 5 0 8c-3 1-5-1-8 0s-5 1-8 0c1-3-1-5 0-8s-1-5 0-8z"/><path d="M12 4c-1.500 3 1.500 5 0 8s1.500 5 0 8M4 12c3-1.500 5 1.500 8 0s5-1.500 8 0" opacity=".6"/>'),
+ glitch:P('<path d="M3 5h12M8 9h13M3 13h9M10 17h11"/><path d="M18 5h3M3 9h2M15 13h4M4 17h3" opacity=".55"/>'),
+ letras:P('<path d="M3 10 6 3h.6L9.500 10M4 7.600h4.600"/><path d="M14 3h3.500a1.700 1.700 0 0 1 0 3.500H14zM14 6.500h4a1.750 1.750 0 0 1 0 3.500h-4z"/><path d="M9 15.500a3.200 3.200 0 1 0 0 4M14 14v7h2a3.500 3.500 0 0 0 0-7z"/>'),
+ acido:P('<circle cx="12" cy="12" r="9"/><path d="M8.500 9.500v1.200M15.500 9.500v1.200M7.500 14.200c2 3.200 7 3.200 9 0"/>'),
+ golpe:P('<path d="M13.500 2.500 5 13.500h6l-1.500 8L18.500 10h-6.300z" fill="currentColor"/>'),
  luz:P('<path d="M3 21C9 15 15 9 21 3"/><circle cx="16" cy="8" r="4" fill="currentColor" opacity=".5" stroke="none"/><circle cx="7" cy="17" r="2.5" fill="currentColor" opacity=".35" stroke="none"/>'),
  dup:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
  x:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -1465,6 +1474,9 @@ const MATTES=['Ninguna','Alfa de la capa de abajo','Luma de la capa de abajo'];
 const TR_FORMAS=['Círculos','Anillos','Cuadrados','Rombos','Triángulos','Hexágonos','Estrellas','Cruces','Líneas','Zigzag','Arcos','Diagonales','Imagen'];
 const TR_TEX=['Voronoi','Mosaico','Grietas','Burbujas','Ruido','Crestas','Mármol','Madera','Bandas','Magia','Ladrillos','Damero','Gabor','Estática'];
 const GEO_BASES=['Círculo','Polígono','Cubo','Esfera','Toro','Modelo'],GEO_OPS=['Ninguno','Subdividir','Extruir','Copiar en puntos','Espiral','Grilla','Torcer','Ruido','Desarmar'],GEO_PIEZAS=['Cubo','Esfera','Pirámide'],GEO_MAT=['Degradé','Color','Cromo','Alambre','Puntos'];
+const LET_JUEGOS={'Letras xekuoia':'xekuoia','Signos':' .:-=+*#%@','Ceros y unos':'01','Texto propio':''};
+const ACID={'Arcoíris':['#ff2d2d','#ffe600','#00d97a','#3b3bff'],Spectral:['#2B3BFF','#FF3DA8','#FF6A1F','#FFD23F'],Aurora:['#00E0B0','#00A3FF','#6B4BFF','#E040FB'],Fuego:['#0a0000','#c4160a','#ff8a00','#fff3b0'],'Tóxico':['#0a0f00','#C8FF2E','#0b7a4b','#d400ff']};
+const GOLPES=['Negativo','Blanco y negro','Un color','Destello','Apagón','Congelar','Variado'];
 const LAYERCTL=[['blend','sel','Fusión',BLENDS],['mascara','sel','Máscara',MATTES],['opac','knob','Opacidad',0,1,.01]];
 const MATERIALS=['Original','Color','Cromo','Alambre','Puntos'];
 const UNITS=[
@@ -1496,25 +1508,34 @@ const UNITS=[
  {id:'tiempo',cat:'tiempo',name:'Rampa de tiempo',desc:'Acelera y frena; cuadros a mano',c:[['cuadros','sel','Cuadros',['Fluido','12 fps','8 fps','6 fps']],['rampa','knob','Rampa',0,1,.01],['ciclos','knob','Ciclos',1,6,1]]},
  {id:'eco',cat:'tiempo',name:'Eco',desc:'Realimentación: estelas y túneles',c:[['pers','knob','Persistencia',0,.98,.01],['zoom','knob','Zoom',.9,1.1,.001],['giro','knob','Giro',-6,6,.05]]},
  {id:'desfase',cat:'tiempo',name:'Desfase temporal',desc:'Cada zona muestra otro instante',c:[['modo','sel','Dirección',['Vertical','Horizontal','Radial']],['cant','knob','Cantidad',0,1,.01]]},
+ {id:'feed',cat:'tiempo',name:'Realimentación',desc:'Estelas que se alejan y cambian de color en cada vuelta',c:[['entra','sel','Qué deja estela',['Luces','Sombras','Colores','Bordes']],['pers','knob','Persistencia',0,1,.01],['umbral','knob','Umbral',0,1,.01],['zoom','knob','Zoom',.9,1.1,.001],['giro','knob','Giro',-6,6,.05],['color','knob','Cambio de color',0,1,.01],['tinte','knob','Tinte',0,1,.01],['onda','knob','Ondulación',0,1,.01]]},
  {id:'camara',cat:'movimiento',name:'Cámara',desc:'Zoom al beat, barridos y sacudida',c:[['dir','sel','Barrido',['Horizontal','Vertical']],['punch','knob','Golpe',0,1,.01],['barrido','knob','Barrido cada',0,16,4],['estela','knob','Estela',0,1,.01],['sac','knob','Sacudida',0,1,.01],['giro','knob','Inclinación',-15,15,.5]]},
  {id:'desenfoque',cat:'movimiento',name:'Desenfoque',desc:'Motion blur direccional o radial',c:[['modo','sel','Tipo',['Direccional','Radial']],['cant','knob','Cantidad',0,1,.01],['ang','knob','Ángulo',0,360,1]]},
+ {id:'tunel',cat:'movimiento',name:'Túnel infinito',desc:'Enrolla la imagen en un túnel que avanza',c:[['vueltas','knob','Avance',-8,8,1],['tors','knob','Torsión',-1,1,.01],['copias','knob','Copias',1,8,1],['prof','knob','Profundidad',.1,1,.01],['centro','knob','Centro oscuro',0,1,.01],['x','knob','Pos X',-.5,.5,.01],['y','knob','Pos Y',-.5,.5,.01]]},
+ {id:'escaner',cat:'movimiento',name:'Escáner',desc:'Una línea recorre la imagen y la estira hasta el borde',c:[['dir','sel','Dirección',['Horizontal','Vertical']],['modo','sel','Recorrido',['Ida','Ida y vuelta','Quieto']],['pos','knob','Posición',0,1,.01],['vueltas','knob','Vueltas',1,8,1],['onda','knob','Ondulación',0,1,.01],['linea','knob','Línea de luz',0,1,.01]]},
  {id:'onda',cat:'distorsion',name:'Onda',desc:'Ondula la imagen',c:[['onda','knob','Intensidad',0,1,.01],['frec','knob','Frecuencia',0,12,.1],['vel','knob','Vueltas',0,6,1]]},
  {id:'turbulencia',cat:'distorsion',name:'Turbulencia',desc:'Desplazamiento líquido',c:[['cant','knob','Cantidad',0,1,.01],['escala','knob','Escala',.5,12,.1],['vueltas','knob','Vueltas',0,4,1]]},
  {id:'esquinas',cat:'distorsion',name:'Mapping de esquinas',desc:'Mové las cuatro esquinas para calzar la imagen en el escenario',c:[['pin','pin','Esquinas'],['donde','sel','Dónde',['Monitor y salida','Solo en la salida en vivo']]]},
  {id:'ojo',cat:'distorsion',name:'Ojo de pez',desc:'Compensación óptica',c:[['cant','knob','Curvatura',-1,1,.01]]},
  {id:'datamosh',cat:'distorsion',name:'Datamosh',desc:'Bloques arrastrados del cuadro anterior',c:[['cant','knob','Cantidad',0,1,.01],['bloque','knob','Bloque',4,64,1]]},
  {id:'sort',cat:'distorsion',name:'Pixel sort',desc:'Estira los píxeles claros',c:[['cant','knob','Cantidad',0,1,.01],['umbral','knob','Umbral',0,1,.01],['largo','knob','Largo',10,400,1],['ang','knob','Ángulo',0,360,1]]},
+ {id:'caleido',cat:'distorsion',name:'Caleidoscopio',desc:'Espejos: mandala, mitades o mosaico',c:[['modo','sel','Tipo',['Caleidoscopio','Espejo','Espejo doble','Mosaico']],['lados','knob','Lados',2,24,1],['vueltas','knob','Vueltas',-4,4,1],['zoom','knob','Zoom',.3,3,.01],['giro','knob','Giro',-180,180,1],['x','knob','Centro X',-.5,.5,.01],['y','knob','Centro Y',-.5,.5,.01]]},
+ {id:'deforma',cat:'distorsion',name:'Deformar con capa',desc:'Otra capa empuja y derrite esta imagen',c:[['con','lsel','Deformar con'],['modo','sel','Tipo',['Vidrio','Empuje']],['cant','knob','Cantidad',0,1,.01],['ang','knob','Ángulo',0,360,1],['escala','knob','Escala',.5,12,.1],['vueltas','knob','Vueltas',0,4,1]]},
  {id:'rgb',cat:'color',name:'RGB split',desc:'Separa los canales de color',c:[['ab','knob','Cantidad',0,1,.01],['ang','knob','Ángulo',0,360,1],['radial','knob','Radial',0,1,.01]]},
  {id:'mapa',cat:'color',name:'Mapa de degradé',desc:'Duotono o tritono por luz',presets:true,c:[['g0','col','Sombras'],['g1','col','Medios'],['g2','col','Luces'],['mix','knob','Mezcla',0,1,.01],['bal','knob','Balance',0,1,.01]]},
  {id:'umbral',cat:'color',name:'Umbral',desc:'Alto contraste',c:[['nivel','knob','Nivel',0,1,.01],['suave','knob','Suavidad',0,.3,.01],['mix','knob','Mezcla',0,1,.01]]},
  {id:'glow',cat:'color',name:'Glow y halation',desc:'Brillo y halo rojo de película',c:[['cant','knob','Glow',0,1,.01],['umbral','knob','Umbral',0,1,.01],['radio','knob','Radio',0,1,.01],['halo','knob','Halation',0,1,.01]]},
  {id:'croma',cat:'color',name:'Croma',desc:'Quita el fondo verde o de un color parejo',c:[['color','col','Color del fondo'],['ver','sel','Ver',['Resultado','Máscara']],['tol','knob','Tolerancia',0,1,.01],['suave','knob','Suavidad',0,1,.01],['reflejo','knob','Quitar reflejo',0,1,.01],['borde','knob','Achicar borde',0,4,.1]]},
+ {id:'acido',cat:'color',name:'Color ácido',desc:'Bandas de color que circulan según la luz',c:[['paleta','sel','Paleta',Object.keys(ACID)],['bandas','knob','Bandas',.2,6,.1],['vueltas','knob','Vueltas',-8,8,1],['niveles','knob','Escalones',2,24,1],['borde','knob','Contorno',0,1,.01],['mix','knob','Mezcla',0,1,.01]]},
+ {id:'golpe',cat:'color',name:'Golpe al beat',desc:'Cambia toda la imagen en cada golpe del tempo',c:[['modo','sel','Golpe',GOLPES],['cada','sel','Cada',['1 beat','2 beats','4 beats','8 beats']],['color','col','Color'],['cant','knob','Fuerza',0,1,.01],['dur','knob','Duración',.05,1,.01],['nivel','knob','Nivel',0,1,.01]]},
  {id:'grano',cat:'textura',name:'Grano fílmico',desc:'Grano, temblor y viñeta',c:[['formato','sel','Formato',['35 mm','16 mm','Super 8']],['cant','knob','Grano',0,1,.01],['boil','knob','Temblor',0,1,.01],['vin','knob','Viñeta',0,1,.01]]},
  {id:'semitono',cat:'textura',name:'Semitono',desc:'Trama de puntos de imprenta',c:[['tam','knob','Tamaño',3,40,1],['ang','knob','Ángulo',0,90,1],['mix','knob','Mezcla',0,1,.01]]},
  {id:'dither',cat:'textura',name:'Dither',desc:'Ordenado tipo Bayer',c:[['niveles','knob','Niveles',2,8,1],['escala','knob','Escala',1,8,1],['mix','knob','Mezcla',0,1,.01]]},
  {id:'pixel',cat:'textura',name:'Píxel',desc:'Pixelado y posterizado',c:[['tam','knob','Píxel',1,40,1],['niveles','knob','Niveles',2,16,1]]},
  {id:'analogico',cat:'textura',name:'Analógico',desc:'VHS o tubo CRT',c:[['tipo','sel','Tipo',['VHS','CRT']],['cant','knob','Cantidad',0,1,.01],['lineas','knob','Líneas',0,1,.01],['curva','knob','Curvatura',0,1,.01]]},
- {id:'luz',cat:'textura',name:'Fugas de luz',desc:'Light leaks y quemado de película',c:[['cant','knob','Cantidad',0,1,.01],['calidez','knob','Tono',0,1,.01],['vueltas','knob','Vueltas',0,4,1],['quemado','knob','Quemado',0,1,.01]]}
+ {id:'luz',cat:'textura',name:'Fugas de luz',desc:'Light leaks y quemado de película',c:[['cant','knob','Cantidad',0,1,.01],['calidez','knob','Tono',0,1,.01],['vueltas','knob','Vueltas',0,4,1],['quemado','knob','Quemado',0,1,.01]]},
+ {id:'glitch',cat:'textura',name:'Glitch de bloques',desc:'Corta la imagen en franjas y bloques corridos al ritmo',c:[['ritmo','sel','Cambia cada',['1 beat','1/2 beat','1/4 beat','1/8 beat']],['cant','knob','Cantidad',0,1,.01],['corri','knob','Corrimiento',0,1,.01],['franjas','knob','Franjas',4,80,1],['bloques','knob','Bloques',0,1,.01],['rgb','knob','RGB',0,1,.01],['colores','knob','Color',0,1,.01]]},
+ {id:'letras',cat:'textura',name:'Imagen en letras',desc:'Escribe la imagen con letras',c:[['juego','sel','Con',Object.keys(LET_JUEGOS)],['txt','txt','Texto propio'],['tinta','sel','Color',['De la imagen','Un color']],['color','col','Color de las letras'],['tam','knob','Tamaño',10,120,1],['contraste','knob','Contraste',0,1,.01],['fondo','knob','Fondo negro',0,1,.01],['mix','knob','Mezcla',0,1,.01]]}
 ];
 const U=Object.fromEntries(UNITS.map(u=>[u.id,u]));
 const SRC=['fondo','media','modelo','dibujo','nodos','fluido','geo','trama','letra','audio'];
@@ -1537,7 +1558,12 @@ const DEF={
  onda:{onda:.2,frec:3,vel:1},turbulencia:{cant:.4,escala:3,vueltas:1},ojo:{cant:.4},datamosh:{cant:.25,bloque:24},sort:{cant:.7,umbral:.55,largo:140,ang:90},
  rgb:{ab:.4,ang:0,radial:1},mapa:{g0:'#120404',g1:'#ff3b30',g2:'#ffd6b0',mix:1,bal:.5},umbral:{nivel:.5,suave:.05,mix:1},glow:{cant:.4,umbral:.6,radio:.5,halo:.3},croma:{color:'#00b140',ver:'Resultado',tol:1,suave:.25,reflejo:.5,borde:0},
  grano:{formato:'35 mm',cant:.3,boil:0,vin:.3},semitono:{tam:10,ang:15,mix:.8},dither:{niveles:3,escala:2,mix:1},pixel:{tam:8,niveles:16},
- analogico:{tipo:'VHS',cant:.7,lineas:.5,curva:.5},luz:{cant:.5,calidez:.15,vueltas:1,quemado:.2}
+ analogico:{tipo:'VHS',cant:.7,lineas:.5,curva:.5},luz:{cant:.5,calidez:.15,vueltas:1,quemado:.2},
+ feed:{entra:'Colores',pers:.96,umbral:.4,zoom:1.03,giro:.8,color:.25,tinte:.6,onda:.3},
+ tunel:{vueltas:2,tors:.25,copias:3,prof:.4,centro:.4,x:0,y:0},escaner:{dir:'Horizontal',modo:'Ida',pos:.5,vueltas:1,onda:.3,linea:.6},
+ caleido:{modo:'Caleidoscopio',lados:8,vueltas:1,zoom:1.4,giro:0,x:0,y:0},deforma:{con:'',modo:'Vidrio',cant:.5,ang:90,escala:3,vueltas:1},
+ acido:{paleta:'Arcoíris',bandas:2,vueltas:2,niveles:12,borde:.6,mix:1},golpe:{modo:'Negativo',cada:'1 beat',color:'#ff1f59',cant:1,dur:.35,nivel:.5},
+ glitch:{ritmo:'1/4 beat',cant:.5,corri:.4,franjas:28,bloques:.4,rgb:.4,colores:.3},letras:{juego:'Letras xekuoia',txt:'escribí algo',tinta:'De la imagen',color:'#F4F1EC',tam:36,contraste:.5,fondo:1,mix:1}
 };
 const ctrl=(u,k)=>U[u].c.find(c=>c[0]===k);
 const MODES=['Fijo','Rampa','Onda','Pulso','Audio'];
@@ -1612,7 +1638,8 @@ function afterStructural(){auxSweep();resizeRec();syncTop();buildBin();buildLaye
 let saveT;
 const serial=()=>({gfonts:S.gfonts.slice(),fmt:S.fmt,dur:S.dur,bpm:S.bpm,scene:S.scene,layers:S.layers.map(l=>({id:l.id,type:l.type,vis:l.vis,name:l.name,p:l.p,fx:l.fx})),master:{fx:S.master.fx}});
 function persist(){markDirty();markState();try{scnCheck();}catch(e){}}
-function freeG(g){if(!g||!gl)return;[...g.fb,g.outB,g.src].forEach(freeTarget);if(g.hist)gl.deleteTexture(g.hist);ALLOC=ALLOC.filter(t=>![...g.fb,g.outB,g.src].includes(t));}
+const gTargets=g=>[...g.fb,g.outB,g.src,g.pre,g.post,g.frz].filter(Boolean);
+function freeG(g){if(!g||!gl)return;gTargets(g).forEach(freeTarget);if(g.hist)gl.deleteTexture(g.hist);ALLOC=ALLOC.filter(t=>!gTargets(g).includes(t));}
 /* project files are untrusted input: every value is checked against what the control accepts */
 const HEX=/^#[0-9a-f]{3,8}$/i,FONTNAME=/^[\p{L}\p{N} ]{1,60}$/u,AMODES=['Fijo','Rampa','Onda','Pulso','Audio','Grabado'];
 function cleanVal(c,v,def){if(!c)return typeof v==='number'&&Number.isFinite(v)?v:def;const t=c[1];
@@ -1620,6 +1647,7 @@ function cleanVal(c,v,def){if(!c)return typeof v==='number'&&Number.isFinite(v)?
   if(t==='sel'){if(c[0]==='fuente')return typeof v==='string'&&FONTNAME.test(v)?v:def;return c[3].includes(v)?v:def;}
   if(t==='col')return typeof v==='string'&&HEX.test(v)?v:def;
   if(t==='txt')return typeof v==='string'?v.slice(0,2000):def;
+  if(t==='lsel')return typeof v==='string'&&/^(|propia|ruido|L\d{1,6})$/.test(v)?v:def;
   if(t==='draw')return cleanStrokes(v);
   if(t==='nodes')return cleanNet(v);
   if(t==='pin')return cleanPin(v,def);
@@ -1803,7 +1831,10 @@ function meters(){const t=S.t;const m=document.getElementById('meter');if(m)m.st
 function startAudio(){stopAudio();if(!abuf||!actx)return;asrc=actx.createBufferSource();asrc.buffer=abuf;asrc.loop=true;asrc.connect(actx.destination);if(REC.dest)asrc.connect(REC.dest);asrc.start(0,S.t%abuf.duration);}
 function stopAudio(){if(asrc){try{asrc.stop();}catch(e){}asrc.disconnect();asrc=null;}}
 const clipOf=L=>L&&L.type==='media'?BIN.find(b=>b.id===L.p.clip.v):null;
-function syncVideos(){const want=new Set();if(S.playing)for(const L of S.layers)if(L.vis&&L.type==='media'){const c=clipOf(L);if(c&&c.kind==='video'){want.add(c);c.el.playbackRate=+L.p.vel.v;}}
+/* a hidden layer keeps running while a visible layer (or the main output) uses it to deform its image */
+const deformsWith=(X,id)=>!!X&&X.fx.deforma.on&&X.fx.deforma.p.con.v===id;
+const inUse=L=>L.vis||deformsWith(S.master,L.id)||S.layers.some(X=>X!==L&&X.vis&&deformsWith(X,L.id));
+function syncVideos(){const want=new Set();if(S.playing)for(const L of S.layers)if(L.type==='media'&&inUse(L)){const c=clipOf(L);if(c&&c.kind==='video'){want.add(c);c.el.playbackRate=+L.p.vel.v;}}
   for(const b of BIN)if(b.kind==='video'){if(want.has(b))b.el.play().catch(()=>{});else b.el.pause();}}
 function buildBin(){
   if(OUT)return;
@@ -2102,6 +2133,7 @@ uniform sampler2DArray hist; uniform sampler2D srcT,prev; uniform vec2 res; unif
 uniform vec2 camOff,blurVec; uniform float camZoom,camRot,blurAmt,blurAng,blurRad;
 uniform float fish,turb,turbScale,turbPh,wave,waveFreq,wavePh,boil,slit,slitMode;
 uniform float rgb,rgbAng,rgbRad,sortAmt,sortTh,sortLen,sortAng,pers,ecoZoom,ecoRot,mosh,moshBlock,pinOn; uniform mat3 pinH;
+uniform float fbk,fbMode,fbTh,fbZoom,fbRot,fbHue,fbTint,fbWarp,fbPh;
 uniform float keyOn,keyTol,keySoft,keySpill,keyErode,keyShow; uniform vec2 keyUV;
 ${LIB}
 float backOf(vec2 q){ if(slit<=0.) return 0.; float f= slitMode<.5? 1.-q.y : slitMode<1.5? q.x : clamp(length((q-.5)*vec2(res.x/res.y,1.))*1.5,0.,1.); return floor(f*slit*${HL-1}.+.5); }
@@ -2130,6 +2162,15 @@ void main(){
   if(sortAmt>0.){ vec2 sd=vec2(cos(sortAng),sin(sortAng))*sortLen/res; float lc=lum(c.rgb);
     if(lc>sortTh){ vec4 best=c; float bl=lc; for(int i=1;i<=18;i++){ vec4 s=src(q-sd*float(i)/18.); float ls=lum(s.rgb); if(ls<sortTh) break; if(ls>bl){bl=ls;best=s;} } c=mix(c,best,sortAmt); } }
   if(pers>0.){ vec2 pp=uv-.5; pp.x*=a; float s2=sin(ecoRot),c2=cos(ecoRot); pp=mat2(c2,-s2,s2,c2)*pp; pp/=ecoZoom; pp.x/=a; c=max(c,texture(prev,pp+.5)*pers); }
+  if(fbk>0.){ vec3 r=c.rgb/max(c.a,1e-4); float k,hi=max(r.r,max(r.g,r.b)),lo=min(r.r,min(r.g,r.b));
+    if(fbMode<.5) k=smoothstep(fbTh-.12,fbTh+.12,lum(r)); else if(fbMode<1.5) k=1.-smoothstep(fbTh-.12,fbTh+.12,lum(r)); else if(fbMode<2.5) k=max(smoothstep(fbTh*.8-.1,fbTh*.8+.1,hi-lo),smoothstep(.85,.97,lum(r)));
+    else { vec2 e=vec2(1.5*res.y/1080.)/res; k=smoothstep(fbTh*.35,fbTh*.35+.1,length(vec2(lum(src(q+vec2(e.x,0.)).rgb)-lum(src(q-vec2(e.x,0.)).rgb),lum(src(q+vec2(0.,e.y)).rgb)-lum(src(q-vec2(0.,e.y)).rgb)))); }
+    vec2 pp=uv-.5; pp.x*=a; float s2=sin(fbRot),c2=cos(fbRot); pp=mat2(c2,-s2,s2,c2)*pp/fbZoom; pp.x/=a; pp+=.5;
+    if(fbWarp>0.){ vec2 w=vec2(cos(fbPh),sin(fbPh))*1.5,sp=pp*vec2(a,1.)*4.; pp+=(vec2(n(sp+w),n(sp+9.3-w))-.5)*fbWarp*.03; }
+    vec4 f=texture(prev,pp); vec3 ax=vec3(.57735); float ch=cos(fbHue),sh=sin(fbHue); f.rgb=f.rgb*ch+cross(ax,f.rgb)*sh+ax*dot(ax,f.rgb)*(1.-ch);
+    f=max(f*fbk-1./255.,0.); f.rgb=min(f.rgb,vec3(f.a));
+    c.rgb=mix(c.rgb,min(c.rgb*(.5+.5*cos(fbPh+6.2832*vec3(0.,.33,.67)))*1.8,vec3(c.a)),fbTint);
+    c=c*k+f*(1.-c.a*k); }
   if(mosh>0.){ vec2 blk=floor(uv*res/moshBlock); float r=h(blk+seed6*13.1); if(r<mosh){ vec2 mv=(vec2(h(blk+3.1+seed6),h(blk+7.7+seed6))-.5)*moshBlock*1.6/res; c=mix(c,texture(prev,uv+mv),.93);} }
   o=c;
 }`;
@@ -2184,7 +2225,63 @@ void main(){ vec4 bb=texture(base,uv); vec4 L=texture(lay,vec2(uv.x,flipL>.5?1.-
   vec3 s=L.rgb/max(L.a,1e-4); o=vec4(mix(bb.rgb,B(bb.rgb,s),a),1.); }`;
 const FSD=`#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D tex; void main(){o=vec4(texture(tex,uv).rgb,1.);}`;
-let PA,PB,PC,PD,LOC=new Map(),dummy2,dummyA;
+/* geometry pass, before the main chain: deform with another layer, kaleidoscope, tunnel, block glitch and scanner */
+const FSX=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D srcT,modT; uniform vec2 res; uniform float flipS,flipM;
+uniform float dfOn,dfAmt,dfMode,dfAng,dfScale,dfPh,dfNoise,kOn,kN,kPh,kZoom,kRot,tOn,tPh,tTw,tN,tDepth,tDark,gOn,gAmt,gShift,gRows,gBlk,gRgb,gCol,gStep,sOn,sDir,sPos,sWave,sLine,sPh; uniform vec2 kC,tC;
+${LIB}
+vec4 S(vec2 q){ return texture(srcT,vec2(q.x,flipS>.5?1.-q.y:q.y)); }
+float M(vec2 q){ vec4 c=texture(modT,vec2(q.x,flipM>.5?1.-q.y:q.y)); return lum(c.rgb); }
+mat2 R(float x){ float c=cos(x),s=sin(x); return mat2(c,-s,s,c); }
+vec4 D(vec2 q){
+  if(dfOn>.5){ float a=res.x/res.y; vec2 dir=vec2(cos(dfAng)/a,sin(dfAng));
+    if(dfNoise>.5){ vec2 ph=vec2(cos(dfPh),sin(dfPh))*1.2,sp=q*vec2(a,1.)*dfScale; vec2 f=vec2(fbm(sp+ph),fbm(sp+7.3-ph))-.47; q+=dfMode<.5?f*vec2(1./a,1.)*dfAmt*.7:dir*f.x*dfAmt*.9; }
+    else if(dfMode<.5){ vec2 g=vec2(0.); for(int i=1;i<=3;i++){ float e=.006*float(i*i); g+=vec2(M(q+vec2(e/a,0.))-M(q-vec2(e/a,0.)),M(q+vec2(0.,e))-M(q-vec2(0.,e))); } q-=g/3.*vec2(1./a,1.)*dfAmt*.4; }
+    else q+=dir*(M(q)-.5)*dfAmt*.6; }
+  return S(q); }
+void main(){
+  float a=res.x/res.y; vec2 q=uv; float line=0.,dark=1.; vec2 rgbOff=vec2(0.); vec3 blockC=vec3(-1.); float inv=0.;
+  if(sOn>.5){ vec2 z=sDir<.5?q:vec2(1.-q.y,q.x); float d=z.x-sPos; if(d>0.) z=vec2(sPos,z.y+sWave*.12*sin(d*13.-sPh)*d); line=sLine*exp(-abs(d)*150.)*step(.001,sPos)*step(sPos,.999); q=sDir<.5?z:vec2(z.y,1.-z.x); }
+  if(gOn>.5){ float row=floor(q.y*gRows); vec2 bg=floor(q*vec2(6.*a,18.)); bool hit=h(vec2(gStep,3.7))<.35+gAmt;
+    if(hit){ if(h(vec2(row,gStep))<gAmt*.75) q.x+=(h(vec2(row,gStep+5.3))-.5)*gShift;
+      float b=h(bg+gStep*1.31); if(b<gBlk*.3){ q+=(vec2(h(bg+gStep+1.7),h(bg+gStep+4.1))-.5)*vec2(1.2,.6)*gShift; if(b<gBlk*gCol*.08) inv=1.; else if(b<gBlk*gCol*.16) blockC=.5+.5*cos(6.2832*(h(bg+gStep+8.)+vec3(0.,.33,.67))); }
+      rgbOff.x=gRgb*(.01+.04*h(vec2(gStep,9.1))); } }
+  if(tOn>.5){ vec2 c=(q-.5-tC)*vec2(a,1.); float r=max(length(c),1e-3),an=atan(c.y,c.x)/6.2832,d=tDepth/r; float tw=an*tN+(d-tDepth*2.)*tTw*.5; q=vec2(abs(fract(tw)*2.-1.)*.9+.05,abs(fract(d*.5+tPh)*2.-1.)*.9+.05); dark=smoothstep(tDark*.06,tDark*.5+.002,r); }
+  if(kOn>.5){ vec2 c=(q-.5)*vec2(a,1.);
+    if(kOn<1.5){ float r=length(c),w=6.2832/max(2.,kN),an=atan(c.y,c.x)+kRot; an=abs(mod(an,w)-w*.5); c=R(kPh)*(r*vec2(cos(an),sin(an))); }
+    else { c=R(-kRot)*c; if(kOn<2.5) c.x=-abs(c.x); else if(kOn<3.5) c=-abs(c); else { vec2 g=c*kN*.5; c=(abs(fract(g*.5)*2.-1.)-.5); } c=R(kPh)*c; }
+    q=c/kZoom*vec2(1./a,1.)+.5+kC; }
+  vec4 c=D(q); if(rgbOff.x>0.){ vec4 l=D(q+rgbOff),r=D(q-rgbOff); c=vec4(l.r,c.g,r.b,max(c.a,max(l.a,r.a))); }
+  if(inv>.5) c.rgb=c.a-c.rgb; if(blockC.r>=0.) c.rgb=blockC*c.a;
+  c*=dark; c=clamp(c+vec4(.85,1.,.95,1.)*line,0.,1.); o=c;
+}`;
+/* look pass, after the main chain: acid colours, image written with letters and beat hits */
+const FSY=`#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D tex,atlas; uniform vec2 res; uniform float kres;
+uniform float acMix,acN,acPh,acLv,acEdge,ltMix,ltSize,ltMode,ltCount,ltOwn,ltBg,ltCon,hit,hitMode,hitTh; uniform vec3 p0,p1,p2,p3,ltCol,hitCol;
+${LIB}
+vec3 un(vec4 c){ return c.rgb/max(c.a,1e-4); }
+vec3 pal(float x){ x=fract(x)*4.; return x<1.?mix(p0,p1,x):x<2.?mix(p1,p2,x-1.):x<3.?mix(p2,p3,x-2.):mix(p3,p0,x-3.); }
+float L(vec2 q){ return lum(un(texture(tex,q))); }
+vec4 base(vec2 q){ vec4 t=texture(tex,q); vec3 c=un(t);
+  if(acMix>0.){ float l=lum(c); vec3 k=pal(floor(fract(l*acN*.5-acPh)*acLv)/acLv);
+    if(acEdge>0.){ vec2 e=vec2(1.6*kres)/res; float g=length(vec2(L(q+vec2(e.x,0.))-L(q-vec2(e.x,0.)),L(q+vec2(0.,e.y))-L(q-vec2(0.,e.y)))); k*=1.-acEdge*smoothstep(.08,.35,g); }
+    c=mix(c,k,acMix); }
+  return vec4(c,t.a); }
+void main(){
+  vec4 b=base(uv); vec3 c=b.rgb; float A=b.a;
+  if(ltMix>0.){ vec2 cs=vec2(ltSize*.6,ltSize)*kres,px=vec2(uv.x*res.x,(1.-uv.y)*res.y),ce=floor(px/cs),f=fract(px/cs),ctr=(ce+.5)*cs/res; vec4 m=base(vec2(ctr.x,1.-ctr.y)); m.a=texture(tex,vec2(ctr.x,1.-ctr.y)).a;
+    float l=lum(m.rgb); l=mix(l,smoothstep(.15,.85,l),ltCon); float id,cols=ceil(res.x/cs.x);
+    if(ltMode<.5) id=floor(clamp(l,0.,.999)*ltCount); else { id=ltMode<1.5?mod(ce.x+ce.y*cols,ltCount):floor(h(ce)*ltCount); f=(f-.5)/mix(.4,1.12,l)+.5; }
+    float g=any(lessThan(f,vec2(0.)))||any(greaterThan(f,vec2(1.)))?0.:texture(atlas,vec2((id+clamp(f.x,.01,.99))/ltCount,f.y)).a;
+    vec3 ink=ltOwn>.5?ltCol*(ltMode<.5?1.:mix(.25,1.,l)):m.rgb*mix(1.,1.35,ltCon);
+    float ga=g*m.a,ba=ltBg*A,ta=max(ga,ba); vec3 k=min(ink,1.)*ga/max(ta,1e-4); float A2=mix(A,ta,ltMix); c=(c*A*(1.-ltMix)+k*ta*ltMix)/max(A2,1e-4); A=A2; }
+  if(hit>0.){ float bw=smoothstep(hitTh-.08,hitTh+.08,lum(c)); vec3 k=hitMode<.5?1.-c:hitMode<1.5?vec3(bw):hitMode<2.5?mix(vec3(.02),hitCol,bw):hitMode<3.5?vec3(1.):vec3(0.); c=mix(c,k,hit); }
+  o=vec4(clamp(c,0.,1.)*A,A);
+}`;
+let PX,PY,PA,PB,PC,PD,LOC=new Map(),dummy2,dummyA;
 function compile(fs){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;};
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(p));p._id=Math.random();return p;}
@@ -2192,7 +2289,7 @@ function loc(p,n){const key=p._id+n;if(!LOC.has(key))LOC.set(key,gl.getUniformLo
 const f1=(p,n,v)=>gl.uniform1f(loc(p,n),v),f2=(p,n,x,y)=>gl.uniform2f(loc(p,n),x,y),f3=(p,n,v)=>gl.uniform3fv(loc(p,n),v),i1=(p,n,v)=>gl.uniform1i(loc(p,n),v);
 function tp(target){gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);}
 if(gl){
-  PA=compile(FSA);PB=compile(FSB);PC=compile(FSC);PD=compile(FSD);
+  PA=compile(FSA);PB=compile(FSB);PX=compile(FSX);PY=compile(FSY);PC=compile(FSC);PD=compile(FSD);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
@@ -2205,7 +2302,7 @@ function mkTarget(){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,te
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);const t={tex,fb};ALLOC.push(t);return t;}
 function freeTarget(t){if(t.tex)gl.deleteTexture(t.tex);if(t.fb)gl.deleteFramebuffer(t.fb);}
 function inst(obj){if(!gl)return null;if(!obj._g||obj._g.ver!==RES.ver)obj._g={ver:RES.ver,fb:[mkTarget(),mkTarget()],outB:mkTarget(),src:mkTarget(),hist:null,head:0,fillAll:true,cur:0};return obj._g;}
-function freeInst(obj){const g=obj&&obj._g;if(!g||!gl)return;[...g.fb,g.outB,g.src].forEach(freeTarget);if(g.hist)gl.deleteTexture(g.hist);ALLOC=ALLOC.filter(t=>![...g.fb,g.outB,g.src].includes(t));obj._g=null;}
+function freeInst(obj){const g=obj&&obj._g;if(!g||!gl)return;gTargets(g).forEach(freeTarget);if(g.hist)gl.deleteTexture(g.hist);ALLOC=ALLOC.filter(t=>!gTargets(g).includes(t));obj._g=null;}
 let ACC=null,acur=0;
 function freeAll(){if(!gl)return;for(const L of S.layers)freeInst(L);if(S.master)freeInst(S.master);}
 let PREVIEW=.5,scaleNow=.5;
@@ -2217,7 +2314,7 @@ function setRes(scale){scaleNow=scale;[W,H]=FORMATS[S.fmt];const w=Math.round(W*
   if(!OUT)$('#resLbl').textContent=`${W} × ${H}`;}
 function resetAllFB(){if(!gl)return;for(const L of [...S.layers,S.master]){const g=L&&L._g;if(!g)continue;for(const f of g.fb){gl.bindFramebuffer(gl.FRAMEBUFFER,f.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}g.fillAll=true;}gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
 const anyFx=fx=>FXU.some(u=>fx[u.id].on&&u.id!=='tiempo');
-const needsHistory=()=>[...S.layers,S.master].some(L=>L&&(L.fx.eco.on||L.fx.datamosh.on||L.fx.desfase.on));
+const needsHistory=()=>[...S.layers,S.master].some(L=>L&&(L.fx.eco.on||L.fx.datamosh.on||L.fx.desfase.on||L.fx.feed.on));
 
 /* camera per chain */
 function camera(F,t){
@@ -2230,13 +2327,44 @@ function camera(F,t){
   const vertical=P.dir.v==='Vertical',est=pv(P,'estela',t)/FPS*.9;
   return {off:vertical?[sx,off+sy]:[off+sx,sy],zoom,rot:pv(P,'giro',t)*Math.PI/180,vel:vertical?[0,vel*est]:[vel*est,0]};
 }
+/* letters for "Imagen en letras": one strip per set of characters, drawn once */
+const ATLAS=new Map();
+function letterAtlas(chars){const cs=[...chars].slice(0,64);if(!cs.some(c=>c.trim()))cs.push('x');const key=cs.join('');let a=ATLAS.get(key);if(a)return a;
+  const cw=48,ch=80,cv=document.createElement('canvas');cv.width=cw*cs.length;cv.height=ch;const g=cv.getContext('2d'),font=`500 ${ch*.92}px "JetBrains Mono", monospace`;g.fillStyle='#fff';g.font=font;g.textAlign='center';g.textBaseline='middle';
+  cs.forEach((c,i)=>{g.save();g.beginPath();g.rect(i*cw,0,cw,ch);g.clip();g.fillText(c,(i+.5)*cw,ch*.5,cw);g.restore();});
+  if(ATLAS.size>=12){const k=ATLAS.keys().next().value;gl.deleteTexture(ATLAS.get(k).tex);ATLAS.delete(k);}
+  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);tp(gl.TEXTURE_2D);
+  a={tex,n:cs.length};ATLAS.set(key,a);
+  if(!letterAtlas.f&&!document.fonts.check(font)){letterAtlas.f=true;document.fonts.load(font).then(()=>{for(const x of ATLAS.values())gl.deleteTexture(x.tex);ATLAS.clear();refresh();}).catch(()=>{});}
+  return a;}
+/* beat hits: never more than three flashes per second, whatever the tempo (photosensitive epilepsy guidance) */
+const HITCYCLE=[0,1,2,4];
+function beatHit(P,t){const bps=S.bpm/60;let every=parseInt(P.cada.v)||1;while(bps/every>3)every*=2;const b=t*bps/every+1e-6,n=Math.floor(b),f=b-n,dur=pv(P,'dur',t);
+  const amt=dur>=1?1:1-clamp((f-dur*.7)/(dur*.3));let m=GOLPES.indexOf(P.modo.v);if(m===6)m=HITCYCLE[((n%4)+4)%4];return {amt,m,n};}
+const PREFX=['deforma','caleido','tunel','glitch','escaner'],POSTFX=['acido','letras','golpe'];
 /* run an effect chain; input={kind:'canvas'} or {kind:'tex',tex,fb}; returns output texture (y-up, premultiplied) */
-const BOOSTK={onda:'onda',turbulencia:'cant',ojo:'cant',datamosh:'cant',sort:'cant',rgb:'ab',glow:'cant',grano:'cant',desenfoque:'cant',luz:'cant',analogico:'cant',eco:'pers',desfase:'cant',semitono:'mix',dither:'mix',umbral:'mix'};
+const BOOSTK={onda:'onda',turbulencia:'cant',ojo:'cant',datamosh:'cant',sort:'cant',rgb:'ab',glow:'cant',grano:'cant',desenfoque:'cant',luz:'cant',analogico:'cant',eco:'pers',desfase:'cant',semitono:'mix',dither:'mix',umbral:'mix',tunel:'tors',escaner:'onda',deforma:'cant',glitch:'cant',feed:'onda'};
 let BOOST=0,BOOST_T=0;
 function runChain(obj,F,tq,t,step,input,seedOff){
   const g=inst(obj),w=RES.w,h=RES.h,k=w/W,u=clamp(tq/S.dur),on=id=>F[id].on,Pv=(id,kk)=>{if(!on(id))return 0;let v=pv(F[id].p,kk,tq);if(BOOST>.001&&BOOSTK[id]===kk){const c=ctrl(id,kk);v=Math.min(c[4],v+(c[4]-c[3])*BOOST*.4);}return v;};
-  const canvasIn=input.kind==='canvas';
+  const srcCanvas=input.kind==='canvas',pre=PREFX.some(on),postOn=POSTFX.some(on);
+  if(pre&&!g.pre)g.pre=mkTarget();if(postOn&&!g.post)g.post=mkTarget();
+  let canvasIn=srcCanvas;
   if(canvasIn){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);}
+  if(pre){
+    const from=canvasIn?g.src.tex:input.tex,mod=input.mod;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,null);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,mod?mod.tex:from);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,from);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,g.pre.fb);gl.viewport(0,0,w,h);gl.useProgram(PX);i1(PX,'srcT',3);i1(PX,'modT',2);f2(PX,'res',w,h);f1(PX,'flipS',canvasIn?1:0);f1(PX,'flipM',mod?mod.flip:canvasIn?1:0);
+    const rad=Math.PI/180,D=F.deforma.p,C=F.caleido.p,T=F.tunel.p,G=F.glitch.p,E=F.escaner.p,turns=(id,k)=>Math.round(Pv(id,k))*u;
+    f1(PX,'dfOn',on('deforma')?1:0);f1(PX,'dfAmt',Pv('deforma','cant'));f1(PX,'dfMode',D.modo.v==='Empuje'?1:0);f1(PX,'dfAng',Pv('deforma','ang')*rad);f1(PX,'dfScale',Pv('deforma','escala'));f1(PX,'dfPh',TAU*turns('deforma','vueltas'));f1(PX,'dfNoise',D.con.v===''||D.con.v==='ruido'?1:0);
+    f1(PX,'kOn',on('caleido')?1+['Caleidoscopio','Espejo','Espejo doble','Mosaico'].indexOf(C.modo.v):0);f1(PX,'kN',Math.round(Pv('caleido','lados')));f1(PX,'kPh',TAU*turns('caleido','vueltas'));f1(PX,'kZoom',Math.max(.05,Pv('caleido','zoom')));f1(PX,'kRot',Pv('caleido','giro')*rad);f2(PX,'kC',Pv('caleido','x'),-Pv('caleido','y'));
+    f1(PX,'tOn',on('tunel')?1:0);f1(PX,'tPh',turns('tunel','vueltas'));f1(PX,'tTw',Pv('tunel','tors'));f1(PX,'tN',Math.round(Pv('tunel','copias')));f1(PX,'tDepth',Pv('tunel','prof'));f1(PX,'tDark',Pv('tunel','centro'));f2(PX,'tC',Pv('tunel','x'),-Pv('tunel','y'));
+    f1(PX,'gOn',on('glitch')?1:0);f1(PX,'gAmt',Pv('glitch','cant'));f1(PX,'gShift',Pv('glitch','corri'));f1(PX,'gRows',Math.round(Pv('glitch','franjas')));f1(PX,'gBlk',Pv('glitch','bloques'));f1(PX,'gRgb',Pv('glitch','rgb'));f1(PX,'gCol',Pv('glitch','colores'));
+    f1(PX,'gStep',(Math.floor(tq*S.bpm/60*({'1 beat':1,'1/2 beat':2,'1/4 beat':4,'1/8 beat':8}[G.ritmo.v]||4)+1e-6)+seedOff)%251);
+    {const r=u*Math.round(Pv('escaner','vueltas')),fr=r-Math.floor(r),pos=E.modo.v==='Quieto'?Pv('escaner','pos'):E.modo.v==='Ida y vuelta'?1-Math.abs(fr*2-1):fr;f1(PX,'sOn',on('escaner')?1:0);f1(PX,'sDir',E.dir.v==='Vertical'?1:0);f1(PX,'sPos',pos);f1(PX,'sPh',TAU*u*2);}
+    f1(PX,'sWave',Pv('escaner','onda'));f1(PX,'sLine',Pv('escaner','linea'));
+    gl.drawArrays(gl.TRIANGLES,0,3);canvasIn=false;input={kind:'tex',tex:g.pre.tex,fb:g.pre.fb};
+  }
   const useHist=on('desfase');
   if(useHist){
     if(!g.hist){g.hist=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,g.hist);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,w,h,HL);tp(gl.TEXTURE_2D_ARRAY);g.fillAll=true;}
@@ -2261,6 +2389,8 @@ function runChain(obj,F,tq,t,step,input,seedOff){
   {const pin=on('esquinas')&&(OUT||F.esquinas.p.donde.v!=='Solo en la salida en vivo')?pinInverse(F.esquinas.p.pin.v):null;f1(PA,'pinOn',pin?1:0);gl.uniformMatrix3fv(loc(PA,'pinH'),false,pin||new Float32Array(9));}
   {const kon=on('croma'),K=F.croma.p,[kr,kg,kb]=kon?hexRgb(K.color.v).map(x=>x/255):[0,0,0];f1(PA,'keyOn',kon?1:0);f2(PA,'keyUV',-.169*kr-.331*kg+.5*kb,.5*kr-.419*kg-.081*kb);
     f1(PA,'keyTol',Pv('croma','tol'));f1(PA,'keySoft',Pv('croma','suave'));f1(PA,'keySpill',Pv('croma','reflejo'));f1(PA,'keyErode',Pv('croma','borde'));f1(PA,'keyShow',kon&&K.ver.v==='Máscara'?1:0);}
+  f1(PA,'fbk',on('feed')?.75+.25*Pv('feed','pers'):0);f1(PA,'fbMode',['Luces','Sombras','Colores','Bordes'].indexOf(F.feed.p.entra.v));f1(PA,'fbTh',Pv('feed','umbral'));f1(PA,'fbZoom',on('feed')?pv(F.feed.p,'zoom',tq):1);f1(PA,'fbRot',Pv('feed','giro')*Math.PI/180);
+  f1(PA,'fbHue',Pv('feed','color')*.6);f1(PA,'fbTint',Pv('feed','tinte'));f1(PA,'fbWarp',Pv('feed','onda'));f1(PA,'fbPh',TAU*u);
   f1(PA,'mosh',Pv('datamosh','cant'));f1(PA,'moshBlock',Math.max(2,(on('datamosh')?pv(F.datamosh.p,'bloque',tq):16)*k));
   gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.FRAMEBUFFER,g.outB.fb);gl.useProgram(PB);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,g.fb[g.cur].tex);
@@ -2276,7 +2406,19 @@ function runChain(obj,F,tq,t,step,input,seedOff){
   f1(PB,'grain',Pv('grano','cant'));f1(PB,'grainSz',{'35 mm':1,'16 mm':2,'Super 8':3}[F.grano.p.formato.v]||1);f1(PB,'gseed',(Math.floor(t*30)+seedOff*7)%251);f1(PB,'vig',Pv('grano','vin'));
   gl.drawArrays(gl.TRIANGLES,0,3);
   g.cur=1-g.cur;
-  return {tex:g.outB.tex,fb:g.outB.fb,flip:0};
+  if(!postOn)return {tex:g.outB.tex,fb:g.outB.fb,flip:0};
+  let from=g.outB;const hit=on('golpe')?beatHit(F.golpe.p,tq):null,force=hit?Pv('golpe','cant')*hit.amt:0;
+  if(hit&&hit.m===5){const fresh=!g.frz;if(fresh)g.frz=mkTarget();/* freeze: keep the frame from the start of the hit */
+    if(fresh||g.frzN!==hit.n){g.frzN=hit.n;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,g.outB.fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,g.frz.fb);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);}
+    if(force>.5)from=g.frz;}
+  const LT=F.letras.p,set=LT.juego.v,at=on('letras')?letterAtlas(set==='Texto propio'?String(LT.txt.v).replace(/\s+/g,' ').slice(0,63).trim()+' ':LET_JUEGOS[set]):null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,g.post.fb);gl.viewport(0,0,w,h);gl.useProgram(PY);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,at?at.tex:dummy2);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,from.tex);
+  i1(PY,'tex',2);i1(PY,'atlas',1);f2(PY,'res',w,h);f1(PY,'kres',k);
+  f1(PY,'acMix',Pv('acido','mix'));f1(PY,'acN',Pv('acido','bandas'));f1(PY,'acPh',Math.round(Pv('acido','vueltas'))*u);f1(PY,'acLv',Math.max(2,Math.round(Pv('acido','niveles'))));f1(PY,'acEdge',Pv('acido','borde'));(ACID[F.acido.p.paleta.v]||ACID['Arcoíris']).forEach((c,i)=>f3(PY,'p'+i,hex3(c)));
+  f1(PY,'ltMix',Pv('letras','mix'));f1(PY,'ltSize',Math.max(4,Pv('letras','tam')));f1(PY,'ltMode',set==='Signos'?0:set==='Ceros y unos'?2:1);f1(PY,'ltCount',at?at.n:1);f1(PY,'ltOwn',LT.tinta.v==='Un color'?1:0);f3(PY,'ltCol',hex3(LT.color.v));f1(PY,'ltBg',Pv('letras','fondo'));f1(PY,'ltCon',Pv('letras','contraste'));
+  f1(PY,'hit',hit&&hit.m!==5?force:0);f1(PY,'hitMode',hit?hit.m:0);f1(PY,'hitTh',Pv('golpe','nivel'));f3(PY,'hitCol',hex3(F.golpe.p.color.v));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  return {tex:g.post.tex,fb:g.post.fb,flip:0};
 }
 function composite(o,op,mode,matte,mMode){
   gl.bindFramebuffer(gl.FRAMEBUFFER,ACC[1-acur].fb);gl.viewport(0,0,RES.w,RES.h);gl.useProgram(PC);
@@ -2294,21 +2436,25 @@ function render(t){
   if(!gl)return;
   const M=timeAt(S.master.fx,t),k=comp.width/W;
   gl.bindFramebuffer(gl.FRAMEBUFFER,ACC[acur].fb);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  let prevOut=null;const Ls=S.layers;
-  for(let i=0;i<Ls.length;i++){
-    const L=Ls[i],next=Ls[i+1],asMatte=!!(next&&next.vis&&next.p.mascara.v!=='Ninguna');
-    if(!L.vis&&!asMatte){prevOut=null;continue;}
-    const {tq,step}=timeAt(L.fx,M.tq);
+  let prevOut=null;const Ls=S.layers,OUTS=new Map();
+  /* each layer is drawn at most once per frame; one that deforms another is drawn first. A loop between layers falls back to the image itself */
+  const modFor=X=>{if(!X.fx.deforma.on)return null;const i=Ls.findIndex(l=>l.id===X.fx.deforma.p.con.v);return i<0||Ls[i]===X?null:layerOut(i);};
+  const layerOut=i=>{if(OUTS.has(i))return OUTS.get(i);OUTS.set(i,null);const L=Ls[i],mod=modFor(L),{tq,step}=timeAt(L.fx,M.tq);
     ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,comp.width,comp.height);ctx.setTransform(k,0,0,k,0,0);
     DRAW[L.type](ctx,L.p,tq,L);
     let o;
-    if(anyFx(L.fx))o=runChain(L,L.fx,tq,t,step,{kind:'canvas'},i*17+3);
+    if(anyFx(L.fx))o=runChain(L,L.fx,tq,t,step,{kind:'canvas',mod},i*17+3);
     else{const g=inst(L);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);o={tex:g.src.tex,fb:g.src.fb,flip:1};}
-    if(L.vis&&!asMatte){const mm=MATTES.indexOf(L.p.mascara.v);composite(o,clamp(pv(L.p,'opac',tq)),BLENDS.indexOf(L.p.blend.v),mm>0&&i>0?prevOut:null,mm);}
+    OUTS.set(i,o);return o;};
+  for(let i=0;i<Ls.length;i++){
+    const L=Ls[i],next=Ls[i+1],asMatte=!!(next&&next.vis&&next.p.mascara.v!=='Ninguna');
+    if(!L.vis&&!asMatte){prevOut=null;continue;}
+    const o=layerOut(i);
+    if(L.vis&&!asMatte){const mm=MATTES.indexOf(L.p.mascara.v),{tq}=timeAt(L.fx,M.tq);composite(o,clamp(pv(L.p,'opac',tq)),BLENDS.indexOf(L.p.blend.v),mm>0&&i>0?prevOut:null,mm);}
     prevOut=o;
   }
   let fin={tex:ACC[acur].tex,fb:ACC[acur].fb,flip:0};
-  if(anyFx(S.master.fx))fin=runChain(S.master,S.master.fx,M.tq,t,M.step,{kind:'tex',tex:fin.tex,fb:fin.fb},1);
+  if(anyFx(S.master.fx))fin=runChain(S.master,S.master.fx,M.tq,t,M.step,{kind:'tex',tex:fin.tex,fb:fin.fb,mod:modFor(S.master)},1);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,RES.w,RES.h);gl.useProgram(PD);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fin.tex);i1(PD,'tex',0);gl.drawArrays(gl.TRIANGLES,0,3);
   LASTFIN={fb:fin.fb,ver:RES.ver};
   if(XF.on){const u=(performance.now()-XF.t0)/XF.dur;if(u>=1)XF.on=false;else{const a=1-u*u*(3-2*u);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.bindTexture(gl.TEXTURE_2D,XF.tex);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);}}
@@ -2456,6 +2602,8 @@ function ctlHTML(P,u,c){
   if(type==='col')return `<label class="sw" data-k="${k}" style="--c:${esc(v)}"><input type="color" value="${esc(v)}"><i></i>${esc(label)}</label>`;
   if(type==='txt')return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><textarea class="ta" data-k="${k}" rows="2">${esc(v)}</textarea></div>`;
   if(type==='imgsel'){const P2=P;return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><div class="clips">${BIN.filter(b=>b.kind!=='model').map(b=>`<button data-img="${b.id}" aria-pressed="${b.id===v}" aria-label="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button>`).join('')}<label class="addimg">+ Subir imagen<input type="file" accept="image/*" data-upimg="1"></label></div>${!P2.forma||P2.forma.v==='Imagen'||P2.mapa.v!=='No'?(BIN.some(b=>b.id===v)?'':'<p class="note" style="margin:8px 0 0">Elegí o subí una imagen. Un logo en PNG con fondo transparente funciona muy bien.</p>'):''}</div>`;}
+  if(type==='lsel'){const me=selLayer(),ls=S.layers.filter(l=>l!==me).reverse(),cur=v||'ruido',ok=cur==='ruido'||cur==='propia'||ls.some(l=>l.id===cur);
+    return `<div class="fld" style="flex-basis:100%"><span>${esc(label)}</span><div class="opts" data-k="${k}">${[['ruido','Ruido'],['propia','La misma imagen']].map(([id,n])=>`<button data-v="${id}" aria-pressed="${id===cur||(!ok&&id==='propia')}">${n}</button>`).join('')}${ls.map(l=>`<button data-v="${esc(l.id)}" aria-pressed="${l.id===cur}">${esc(l.name)}</button>`).join('')}</div><p class="note" style="margin:8px 0 0">Podés ocultar la otra capa con el ojo: igual sigue deformando.</p></div>`;}
   if(type==='draw')return drawToolsHTML(selLayer());
   if(type==='nodes')return nodeToolsHTML(selLayer());
   if(type==='pin')return pinHTML();
@@ -2466,6 +2614,15 @@ function ctlHTML(P,u,c){
       +vis.map(b=>`<button data-clip="${b.id}" aria-pressed="${b.id===v}" title="${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:'<em></em>'}<small>${b.kind==='video'?'Video':'Imagen'}</small><span>${esc(b.name.replace(/\.[^.]+$/,''))}</span></button>`).join('')
       +(none?'':`<button data-clip="0" aria-pressed="false" class="mnone"><em></em><span>Sin media</span></button>`)+`</div></div>`;}
   return '';}
+/* the newer effects show only the controls their mode uses */
+function fxHide(u,P,k){
+  if(u==='letras')return (k==='txt'&&P.juego.v!=='Texto propio')||(k==='color'&&P.tinta.v!=='Un color');
+  if(u==='golpe')return (k==='color'&&P.modo.v!=='Un color'&&P.modo.v!=='Variado')||(k==='nivel'&&!['Blanco y negro','Un color','Variado'].includes(P.modo.v));
+  if(u==='deforma'){const n=P.con.v===''||P.con.v==='ruido';return ((k==='escala'||k==='vueltas')&&!n)||(k==='ang'&&P.modo.v!=='Empuje');}
+  if(u==='escaner')return P.modo.v==='Quieto'?k==='vueltas':k==='pos';
+  if(u==='caleido')return k==='lados'&&P.modo.v.startsWith('Espejo');
+  return false;}
+const MODEFX=['letras','golpe','deforma','escaner','caleido'];
 function buildInsp(){if(OUT)return;
   const L=selLayer(),uid=S.tab==='fuente'?L.type:S.selU,u=U[uid],box=$('#insp');
   if(!u||(S.tab!=='fuente'&&SRC.includes(uid))){box.innerHTML='';return;}
@@ -2480,7 +2637,7 @@ function buildInsp(){if(OUT)return;
   const fHide=k=>(FHIDE[P.estilo?.v]||[]).includes(k)||(k==='txt'&&P.marca?.v!=='Texto')||(k==='img'&&P.marca?.v!=='Imagen');
   /* Trama: textures do not use the tint option, and their knobs mean scale, thickness, motion and distortion */
   const trTex=uid==='trama'&&TR_TEX.includes(P.forma?.v),TRLBL={n:'Escala',tam:'Grosor',ola:'Movimiento',desf:'Distorsión'};
-  const shown=c=>!(uid==='fondo'&&fHide(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen')&&!(uid==='geo'&&geoHide(P,c[0]));
+  const shown=c=>!(uid==='fondo'&&fHide(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen')&&!(uid==='geo'&&geoHide(P,c[0]))&&!fxHide(uid,P,c[0]);
   const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c)).map(c=>trTex&&TRLBL[c[0]]?[c[0],c[1],TRLBL[c[0]],...c.slice(3)]:uid==='geo'&&/^cant\d$/.test(c[0])?[c[0],c[1],c[0].slice(4)+'. '+P['paso'+c[0].slice(4)].v,...c.slice(3)]:c);
   const note=isSrc&&L.p.mascara.v!=='Ninguna'?`<p class="note">Esta capa se ve solo donde la capa de abajo tiene ${L.p.mascara.v.startsWith('Alfa')?'forma':'luz'}; la de abajo deja de verse.</p>`:'';
   const fnote=uid==='fondo'&&P.estilo?.v==='Patrón'?'<p class="note">Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí <b>Sólido</b>. Para sacarlo, tocá el ojo de la capa Fondo.</p>':'';
@@ -2488,6 +2645,7 @@ function buildInsp(){if(OUT)return;
     ${u.presets?`<div class="presets">${Object.entries(GMAPS).map(([n,g])=>`<button data-preset="${esc(n)}" style="--g0:${g[0]};--g1:${g[1]};--g2:${g[2]}"><i></i>${esc(n)}</button>`).join('')}</div>`:''}
     ${uid==='media'&&clipOf(L)?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Fondo</span><div class="opts"><button data-croma="on" aria-pressed="${L.fx.croma.on}">Quitar fondo (croma)</button>${L.fx.croma.on?'<button data-croma="go">Ajustar croma</button>':''}</div></div></div>`:''}
     ${uid==='croma'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Buscar el color</span><div class="opts"><button data-croma="pick" aria-pressed="${!!(KPICK&&KPICK.lid===L.id)}">Tomar del monitor</button><button data-croma="auto">Detectar el fondo</button></div></div></div>${L.type==='master'?'<p class="note">En la salida general el croma borra ese color de todo. Suele andar mejor prendido en la capa del video.</p>':''}`:''}
+    ${uid==='golpe'?'<p class="note">Sigue el tempo y nunca pasa de tres destellos por segundo. Aun así, avisá al público que hay luces intermitentes.</p>':''}
     ${uid==='geo'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Recetas</span><div class="opts" data-receta-box="1">${Object.keys(GEO_RECETAS).map(n=>`<button data-receta="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`:''}
     ${others.length?`<div class="row">${others.map(c=>ctlHTML(P,uid,c)).join('')}</div>`:''}
     <div class="knobs">${knobs.map(c=>knobHTML(L.id,uid,c)).join('')}</div></div>`;
@@ -2503,7 +2661,7 @@ $('#browser').addEventListener('click',e=>{const L=selLayer();
     else{selectLayer(li.dataset.l);if(SRC.includes(li.dataset.u)){S.tab='fuente';}else{S.tab=U[li.dataset.u].cat;S.selU=li.dataset.u;}buildCats();buildBrowser();buildInsp();}}});
 }
 function toggleFx(lid,uid,v){const L=layerById(lid);if(!L)return;const f=L.fx[uid];f.on=v??!f.on;
-  if(uid==='croma'&&f.on&&L.type==='media'&&f.p.color.v===DEF.croma.color){const c=keyDetect(L);if(c)f.p.color.v=c;}if(['eco','datamosh','desfase'].includes(uid))resetAllFB();
+  if(uid==='croma'&&f.on&&L.type==='media'&&f.p.color.v===DEF.croma.color){const c=keyDetect(L);if(c)f.p.color.v=c;}if(uid==='deforma'){if(f.on&&!f.p.con.v){const o=[...S.layers].reverse().find(l=>l!==L&&l.vis&&l.type!=='fondo');f.p.con.v=o?o.id:'ruido';}syncVideos();}if(['eco','datamosh','desfase','feed'].includes(uid))resetAllFB();
   buildLayers();buildCats();if(S.selL===lid){buildBrowser();if(S.selU===uid||S.tab==='activos')buildInsp();}custom();refresh();}
 
 /* knobs */
@@ -2554,7 +2712,7 @@ insp.addEventListener('click',e=>{
   const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;if(L.type==='modelo')L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);if(P.clip.v)keySuggest([L]);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const opt=e.target.closest('.opts button');if(opt){const box=opt.parentElement,k=box.dataset.k;P[k].v=opt.dataset.v;box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===opt));
-    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&(k==='estilo'||k==='marca'))||uid==='geo'){buildInsp();buildLayers();}if(uid==='desfase')resetAllFB();custom();refresh();return;}
+    if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&(k==='estilo'||k==='marca'))||uid==='geo'||MODEFX.includes(uid)){buildInsp();buildLayers();}if(k==='con')syncVideos();if(uid==='desfase')resetAllFB();custom();refresh();return;}
   const kl=e.target.closest('.kl');if(kl&&!document.body.classList.contains('learning'))openPop(kl.parentElement);});
 insp.addEventListener('submit',async e=>{const f=e.target.closest('[data-gfont]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),btn=f.querySelector('button');
   btn.disabled=true;const name=await loadGFont(inp.value);btn.disabled=false;if(!name)return;
@@ -2704,7 +2862,7 @@ if(!OUT){
 const veil=$('#veil'),st=$('#dlgSt'),barI=$('#barI'),saveBtn=$('#dlgSave'),closeBtn=$('#dlgClose'),resV=$('#result');
 const closeDlg=()=>{cancelled=true;veil.classList.remove('open');resV.pause();$('#expBtn').focus();};
 closeBtn.addEventListener('click',closeDlg);veil.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg();});
-async function seekClips(t){const M=timeAt(S.master.fx,t).tq;const jobs=[];for(const L of S.layers){const c=L.vis&&clipOf(L);if(!c||c.kind!=='video')continue;const v=c.el,target=(timeAt(L.fx,M).tq*L.p.vel.v)%(v.duration||1);
+async function seekClips(t){const M=timeAt(S.master.fx,t).tq;const jobs=[];for(const L of S.layers){const c=inUse(L)&&clipOf(L);if(!c||c.kind!=='video')continue;const v=c.el,target=(timeAt(L.fx,M).tq*L.p.vel.v)%(v.duration||1);
   if(Math.abs(v.currentTime-target)<1e-3)continue;jobs.push(new Promise(res=>{const to=setTimeout(res,1500);v.addEventListener('seeked',()=>{clearTimeout(to);res();},{once:true});v.currentTime=target;}));}await Promise.all(jobs);}
 function fitAudio(buf,dur){const len=Math.round(dur*buf.sampleRate),o=new AudioBuffer({length:len,numberOfChannels:buf.numberOfChannels,sampleRate:buf.sampleRate});
   for(let c=0;c<buf.numberOfChannels;c++){const s=buf.getChannelData(c),d=o.getChannelData(c);for(let i=0;i<len;i++)d[i]=s[i%s.length];}
@@ -2877,7 +3035,7 @@ const OC={playing:false,t:0,at:Date.now()};const ME='o'+Math.random().toString(3
 function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='Conectada. Clic o F para pantalla completa.';setTimeout(()=>$('#outMsg').classList.add('hide'),2500);}}
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
 function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(!c||c.kind!=='video')continue;c.el.currentTime=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);
-  c.el.playbackRate=+L.p.vel.v;if(OC.playing&&L.vis&&!MIR.on)c.el.play().catch(()=>{});else c.el.pause();}}
+  c.el.playbackRate=+L.p.vel.v;if(OC.playing&&inUse(L)&&!MIR.on)c.el.play().catch(()=>{});else c.el.pause();}}
 /* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
    It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
    drawing) or when a layer has a corner map only for the live output (the monitor doesn't draw that one). */
@@ -4211,7 +4369,7 @@ if(!OUT){const cv=$('#out');let fd=null;
     buildInsp();custom();refresh();});}
 
 /* --- the ink keeps moving while paused --- */
-const liveLayer=L=>L.vis&&L.type==='fluido';
+const liveLayer=L=>L.type==='fluido'&&inUse(L);
 let vivoRaf=0;
 function liveKick(){if(OUT||vivoRaf)return;vivoRaf=requestAnimationFrame(liveStep);}
 function liveStep(){vivoRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an)||$('#veil')?.classList.contains('open'))return;const any=S.layers.some(liveLayer);
@@ -4262,6 +4420,7 @@ body:`
 
 <section id="h-efectos"><h3>Efectos y movimiento</h3>
 <p>Cada capa tiene sus propios efectos, y la <b>Salida general</b> aplica efectos sobre todo junto. Están en cinco familias: Tiempo, Movimiento, Distorsión, Color y Textura. Un efecto se prende con el punto de su esquina y se ajusta con sus perillas.</p>
+<p>Para transformar mucho una foto: <b>Caleidoscopio</b>, <b>Túnel infinito</b>, <b>Realimentación</b>, <b>Deformar con capa</b> (otra capa la derrite, aunque esté oculta), <b>Glitch de bloques</b>, <b>Escáner</b>, <b>Imagen en letras</b>, <b>Color ácido</b> y <b>Golpe al beat</b>. Se pueden combinar.</p>
 <p>Cualquier perilla se puede animar: tocá el nombre que está debajo y elegí un modo.</p>
 <dl>
 <dt>Fijo</dt><dd>Queda donde la dejaste.</dd>
@@ -4371,6 +4530,7 @@ body:`
 
 <section id="h-efectos"><h3>Effects and motion</h3>
 <p>Each layer has its own effects, and the <b>Main output</b> applies effects over everything. They come in five families: Time, Motion, Distortion, Color and Texture. Turn an effect on with the dot in its corner and adjust it with its knobs.</p>
+<p>To transform a photo a lot: <b>Kaleidoscope</b>, <b>Endless tunnel</b>, <b>Feedback</b>, <b>Deform with layer</b> (another layer melts it, even when hidden), <b>Block glitch</b>, <b>Scanner</b>, <b>Image in letters</b>, <b>Acid color</b> and <b>Beat hit</b>. You can combine them.</p>
 <p>Any knob can be animated: click the name underneath and choose a mode.</p>
 <dl>
 <dt>Fixed</dt><dd>Stays where you left it.</dd>
@@ -4708,7 +4868,8 @@ if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.c
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
 /* ================= i18n: Spanish source → English ================= */
-const DICT={'Ocultar':'Hide','. Después tocá':'. Then tap','en la ventanita de Chrome. Solo se usa el sonido.':'in Chrome’s small window. Only the sound is used.','Tocá Ocultar en la ventanita de Chrome que avisa que compartís la pantalla. Se va y la música sigue.':'Tap Hide in the small Chrome window that says you are sharing your screen. It goes away and the music keeps going.','Compartiste una pestaña y por eso Chrome muestra la barra. Para sacarla, compartí de nuevo y elegí Pantalla completa.':'You shared a tab, so Chrome shows its bar. To remove it, share again and pick Entire screen.','Compartir de nuevo':'Share again','Encontré tu cable virtual.':'Found your virtual cable.','Avanzado: usar un cable virtual':'Advanced: use a virtual cable','Si no querés compartir la pantalla cada vez, en Windows podés instalar un cable de audio virtual, gratis:':'If you’d rather not share the screen every time, on Windows you can install a free virtual audio cable:','Instalá VB-Cable como administrador y reiniciá la compu:':'Install VB-Cable as administrator and restart your computer:','Poné la música en otro navegador (Edge, por ejemplo) o en Spotify, y dale play.':'Play the music in another browser (Edge, for example) or in Spotify.','En Windows, abrí Sonido, Mezclador de volumen, y en esa app elegí la salida CABLE Input.':'In Windows, open Sound, Volume mixer, and set that app’s output to CABLE Input.','Volvé acá y tocá el botón. Para escucharla, prendé Escuchar por los parlantes.':'Come back here and tap the button. To hear it, turn on Monitor through speakers.','Buscar el cable':'Find the cable','Listo: estás usando el cable virtual.':'Done: you are using the virtual cable.','No encuentro CABLE Output. Revisá que VB-Cable esté instalado, reiniciá la compu y probá de nuevo.':'Can’t find CABLE Output. Check that VB-Cable is installed, restart your computer and try again.','¿Mismo video o uno nuevo?':'Same video or a new one?','¿Misma imagen o una nueva?':'Same image or a new one?','Mismo video':'Same video','Misma imagen':'Same image','Cargar otro video':'Load another video','Cargar otra imagen':'Load another image','Duplicar capa':'Duplicate layer','Duplicar (Ctrl+D)':'Duplicate (Ctrl+D)','Copia lista con los mismos efectos. Elegí el archivo nuevo (o uno de la galería).':'Copy ready with the same effects. Pick the new file (or one from the gallery).','Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí':'Base background: it always stays at the bottom and the keys never switch it off. To leave it plain black, pick','. Para sacarlo, tocá el ojo de la capa Fondo.':'. To remove it, tap the eye on the Background layer.','Patrón':'Pattern','Patrón de':'Pattern of','Logo xekuoia':'xekuoia logo','Texto del patrón':'Pattern text','Imagen del patrón':'Pattern image','Color del patrón':'Pattern colour','Opacidad del patrón':'Pattern opacity','Separación':'Spacing','Color de base, con o sin patrón':'Base colour, with or without a pattern','Fondo base (negro con logo)':'Base background (black with logo)','Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':'New background at the very bottom, black with the logo. Pick Solid to leave it plain black.','Fondo base: negro con el logo. Sumá capas con + Capa o soltá archivos en el monitor.':'Base background: black with the logo. Add layers with + Layer or drop files on the monitor.','Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
+const DICT={"Realimentación":"Feedback","Estelas que se alejan y cambian de color en cada vuelta":"Trails that drift away and change color on every pass","Qué deja estela":"What leaves a trail","Colores":"Colors","Bordes":"Edges","Cambio de color":"Color shift","Tinte":"Tint","Ondulación":"Ripple","Túnel infinito":"Endless tunnel","Enrolla la imagen en un túnel que avanza":"Rolls the image into a moving tunnel","Avance":"Travel","Torsión":"Twist","Centro oscuro":"Dark center","Escáner":"Scanner","Una línea recorre la imagen y la estira hasta el borde":"A line sweeps the image and stretches it to the edge","Recorrido":"Path","Ida":"One way","Ida y vuelta":"Back and forth","Línea de luz":"Light line","Caleidoscopio":"Kaleidoscope","Espejos: mandala, mitades o mosaico":"Mirrors: mandala, halves or tiles","Espejo doble":"Double mirror","Centro X":"Center X","Centro Y":"Center Y","Deformar con capa":"Deform with layer","Otra capa empuja y derrite esta imagen":"Another layer pushes and melts this image","Deformar con":"Deform with","La misma imagen":"The image itself","Vidrio":"Glass","Empuje":"Push","Podés ocultar la otra capa con el ojo: igual sigue deformando.":"You can hide the other layer with the eye: it keeps deforming.","Color ácido":"Acid color","Bandas de color que circulan según la luz":"Color bands that cycle with the light","Escalones":"Steps","Contorno":"Outline","Fuego":"Fire","Tóxico":"Toxic","Golpe al beat":"Beat hit","Cambia toda la imagen en cada golpe del tempo":"Changes the whole image on every hit of the tempo","Negativo":"Negative","Blanco y negro":"Black and white","Destello":"Flash","Apagón":"Blackout","Congelar":"Freeze","Variado":"Mixed","Cada":"Every","Duración":"Duration","Sigue el tempo y nunca pasa de tres destellos por segundo. Aun así, avisá al público que hay luces intermitentes.":"It follows the tempo and never goes over three flashes per second. Even so, warn the audience about flashing lights.","Glitch de bloques":"Block glitch","Corta la imagen en franjas y bloques corridos al ritmo":"Cuts the image into strips and blocks that shift on the beat","Cambia cada":"Changes every","Corrimiento":"Shift","Franjas":"Strips","Bloques":"Blocks","Imagen en letras":"Image in letters","Escribe la imagen con letras":"Writes the image with letters","Con":"With","Letras xekuoia":"xekuoia letters","Signos":"Symbols","Ceros y unos":"Ones and zeros","Texto propio":"Your text","De la imagen":"From the image","Color de las letras":"Letter color","Fondo negro":"Black background","Posición":"Position",
+'Ocultar':'Hide','. Después tocá':'. Then tap','en la ventanita de Chrome. Solo se usa el sonido.':'in Chrome’s small window. Only the sound is used.','Tocá Ocultar en la ventanita de Chrome que avisa que compartís la pantalla. Se va y la música sigue.':'Tap Hide in the small Chrome window that says you are sharing your screen. It goes away and the music keeps going.','Compartiste una pestaña y por eso Chrome muestra la barra. Para sacarla, compartí de nuevo y elegí Pantalla completa.':'You shared a tab, so Chrome shows its bar. To remove it, share again and pick Entire screen.','Compartir de nuevo':'Share again','Encontré tu cable virtual.':'Found your virtual cable.','Avanzado: usar un cable virtual':'Advanced: use a virtual cable','Si no querés compartir la pantalla cada vez, en Windows podés instalar un cable de audio virtual, gratis:':'If you’d rather not share the screen every time, on Windows you can install a free virtual audio cable:','Instalá VB-Cable como administrador y reiniciá la compu:':'Install VB-Cable as administrator and restart your computer:','Poné la música en otro navegador (Edge, por ejemplo) o en Spotify, y dale play.':'Play the music in another browser (Edge, for example) or in Spotify.','En Windows, abrí Sonido, Mezclador de volumen, y en esa app elegí la salida CABLE Input.':'In Windows, open Sound, Volume mixer, and set that app’s output to CABLE Input.','Volvé acá y tocá el botón. Para escucharla, prendé Escuchar por los parlantes.':'Come back here and tap the button. To hear it, turn on Monitor through speakers.','Buscar el cable':'Find the cable','Listo: estás usando el cable virtual.':'Done: you are using the virtual cable.','No encuentro CABLE Output. Revisá que VB-Cable esté instalado, reiniciá la compu y probá de nuevo.':'Can’t find CABLE Output. Check that VB-Cable is installed, restart your computer and try again.','¿Mismo video o uno nuevo?':'Same video or a new one?','¿Misma imagen o una nueva?':'Same image or a new one?','Mismo video':'Same video','Misma imagen':'Same image','Cargar otro video':'Load another video','Cargar otra imagen':'Load another image','Duplicar capa':'Duplicate layer','Duplicar (Ctrl+D)':'Duplicate (Ctrl+D)','Copia lista con los mismos efectos. Elegí el archivo nuevo (o uno de la galería).':'Copy ready with the same effects. Pick the new file (or one from the gallery).','Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí':'Base background: it always stays at the bottom and the keys never switch it off. To leave it plain black, pick','. Para sacarlo, tocá el ojo de la capa Fondo.':'. To remove it, tap the eye on the Background layer.','Patrón':'Pattern','Patrón de':'Pattern of','Logo xekuoia':'xekuoia logo','Texto del patrón':'Pattern text','Imagen del patrón':'Pattern image','Color del patrón':'Pattern colour','Opacidad del patrón':'Pattern opacity','Separación':'Spacing','Color de base, con o sin patrón':'Base colour, with or without a pattern','Fondo base (negro con logo)':'Base background (black with logo)','Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':'New background at the very bottom, black with the logo. Pick Solid to leave it plain black.','Fondo base: negro con el logo. Sumá capas con + Capa o soltá archivos en el monitor.':'Base background: black with the logo. Add layers with + Layer or drop files on the monitor.','Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
 'Tinta':'Ink',
