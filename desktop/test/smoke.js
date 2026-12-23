@@ -25,13 +25,22 @@ const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
     window.showDirectoryPicker = async () => { asked++; return root; };
     for (let i = 0; i < 2; i++) { document.querySelector('#saveProj').click(); await sleep(2000); }
     const files = []; for await (const d of root.values()) for await (const h of d.values()) if (h.kind === 'file') files.push(h.name); else for await (const f of h.values()) files.push(h.name + '/' + f.name);
+    const copy = {}; for await (const d of root.values()) for await (const h of d.values()) if (h.name === 'project.json') copy.json = await (await h.getFile()).text();
     window.showDirectoryPicker = undefined; document.querySelector('#saveProj').click(); await sleep(2000); window.showDirectoryPicker = real;
-    return { asked, files: files.sort() };
+    return { asked, files: files.sort(), json: copy.json };
   });
-  console.log(saved); assert.deepEqual(saved, { asked: 1, files: ['LEEME.txt', 'media/nandu- prueba.png', 'project.json'] });
+  const json = saved.json; delete saved.json; console.log(saved); assert.deepEqual(saved, { asked: 1, files: ['LEEME.txt', 'media/nandu- prueba.png', 'project.json'] });
   await wait(1000); assert(fs.statSync(zip).size > png.length, 'the project was not saved');
   await (await page.$('#openIn')).setInputFiles(zip); await wait(2500);
   assert.equal(await page.evaluate(() => document.querySelectorAll('#bin .clip').length + (document.querySelector('#relink').classList.contains('open') ? 100 : 0)), 1, 'the project opened without its file');
+  /* "Open project" with the .json: it brings its media folder, and saving goes back to that same folder */
+  const show = fs.mkdtempSync(path.join(os.tmpdir(), 'mi show ')), pj = path.join(show, 'project.json'); fs.mkdirSync(path.join(show, 'media'));
+  fs.writeFileSync(path.join(show, 'media', 'nandu- prueba.png'), png); fs.writeFileSync(pj, json.replace(/"name":"Proyecto sin nombre"/, '"name":"Desde la carpeta"')); const before = fs.statSync(pj).mtimeMs;
+  await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, pj);
+  await page.evaluate(() => document.querySelector('#openDir').click()); await wait(2500);
+  const opened = await page.evaluate(() => ({ name: document.querySelector('#projName').textContent, clips: document.querySelectorAll('#bin .clip').length, missing: document.querySelector('#relink').classList.contains('open') }));
+  console.log(opened); assert.deepEqual(opened, { name: 'Desde la carpeta', clips: 1, missing: false });
+  await page.evaluate(() => document.querySelector('#saveProj').click()); await wait(2000); assert(fs.statSync(pj).mtimeMs > before, 'it did not save in the folder it was opened from');
   await page.evaluate(() => { for (const b of document.querySelectorAll('.eye[aria-pressed=false]')) b.click(); if (!__bastidor.S.playing) document.querySelector('#play').click(); });
   await page.click('#outBtn'); const [out] = await Promise.all([app.waitForEvent('window'), page.click('#openOut')]); await wait(4000);
   assert(await out.evaluate(() => !!document.querySelector('#mirror:not([hidden])')), 'the output does not copy the monitor'); assert(await ink(out) > 50, 'the output is black');

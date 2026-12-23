@@ -35,32 +35,7 @@ jobs:
           fi
       - name: Instalar con la ventana, como una persona
         shell: pwsh
-        run: |
-          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);'
-          $A = [System.Windows.Automation.AutomationElement]; $all = [System.Windows.Automation.Condition]::TrueCondition
-          $p = Start-Process (Get-Item dist/xekuoia-instalador-*.exe) -PassThru
-          $seen = [ordered]@{}; $bar = $false; $done = $false; $end = (Get-Date).AddSeconds(150)
-          while (!$done -and (Get-Date) -lt $end -and !$p.HasExited) {
-            $c = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $p.Id)
-            foreach ($w in $A::RootElement.FindAll('Children', $c)) {
-              $els = @($w.FindAll('Descendants', $all))
-              foreach ($e in $els) {
-                $type = $e.Current.ClassName; $seen["$type $($e.Current.Name)"] = 1
-                if ($type -eq 'msctls_progress32') { $bar = $true }
-              }
-              $run = $els | Where-Object { $_.Current.ClassName -eq 'Button' -and $_.Current.Name -match '(Run|Ejecutar) xekuoia' } | Select-Object -First 1
-              if ($run) {
-                [W.U]::SendMessage([IntPtr]$run.Current.NativeWindowHandle, 0xF1, [IntPtr]0, [IntPtr]0) | Out-Null
-                $ok = $els | Where-Object { $_.Current.ClassName -eq 'Button' -and $_.Current.Name -match '^&?(Finish|Terminar|Finalizar)' } | Select-Object -First 1
-                if ($ok) { [W.U]::PostMessage([IntPtr]$ok.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; $done = $true; break }
-              }
-            }
-            Start-Sleep -Milliseconds 200
-          }
-          $seen.Keys; "progreso: $bar  final: $done"
-          if (!$bar -or !$done) { throw 'el instalador no mostro el progreso o el aviso final' }
-          if (!$p.WaitForExit(20000)) { throw 'el instalador no se cerro' }
+        run: ./test/ventana.ps1 (Get-Item dist/xekuoia-instalador-*.exe).FullName
       - name: Instalar y probar
         run: |
           EXE="$(cygpath -u "$LOCALAPPDATA")/Programs/xekuoia/xekuoia.exe"

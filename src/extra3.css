@@ -367,3 +367,4 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 #heavy .acts2{margin:0;display:flex;flex-wrap:wrap;gap:8px}
 #heavyA{display:contents}#heavyA[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#heavy{transition:none}}
+.acts2 .btn[hidden]{display:none}

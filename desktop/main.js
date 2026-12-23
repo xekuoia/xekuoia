@@ -1,7 +1,7 @@
 /* xekuoia for the desktop: the same app/index.html, in its own window. No server, no account, nothing leaves the computer.
    It adds what a browser can't do: the output opens by itself on the projector, nothing slows down when a window is
    covered or minimised, and if the page crashes it comes back with the session and the output */
-const { app, BrowserWindow, Menu, desktopCapturer, dialog, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, desktopCapturer, dialog, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -43,6 +43,7 @@ function start() {
   });
   /* browsers refuse folders such as Documents or the desktop itself; here the page is ours and only writes the project folder it creates */
   ses.on('file-system-access-restricted', (e, d, done) => done(isOurs(d.origin) ? 'allow' : 'deny'));
+  ipcMain.handle('pick-project', e => main && e.sender === main.webContents && e.senderFrame === main.webContents.mainFrame && isOurs(e.senderFrame.url) ? pickProject() : '');
   screen.on('display-added', () => setTimeout(placeOutput, 800));
   openMain();
 }
@@ -79,6 +80,21 @@ function openMain() {
   const look = setInterval(() => { if (main && !wc.isCrashed() && !wc.isLoading()) wc.executeJavaScript('__bastidor.S.playing').then(v => { playing = v === true; }).catch(() => {}); }, 2000);
   main.on('closed', () => clearInterval(look));
   main.loadURL(HOME);
+}
+
+/* "Open project": the system dialog shows the files, unlike the folder one. A page can't go from a file to its folder, so what was
+   chosen is handed over as if it had been dropped on the window: the .zip itself, or the folder of the .json, which the page can then save to */
+async function pickProject() {
+  const es = /^es/i.test(app.getLocale());
+  const r = await dialog.showOpenDialog(main, { title: es ? 'Abrir proyecto' : 'Open project', properties: ['openFile'], filters: [{ name: es ? 'Proyectos de xekuoia' : 'xekuoia projects', extensions: ['json', 'zip'] }] });
+  if (r.canceled || !r.filePaths[0] || !main) return '';
+  const file = r.filePaths[0], what = /\.zip$/i.test(file) ? file : path.dirname(file), dbg = main.webContents.debugger;
+  try {
+    dbg.attach('1.3');
+    const data = { items: [], files: [what], dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) await dbg.sendCommand('Input.dispatchDragEvent', { type, x: 5, y: 5, data });
+    return 'ok';
+  } catch (e) { return 'no'; } finally { try { dbg.detach(); } catch (e) { /* it was not attached */ } }
 }
 
 /* the page died: it opens again by itself, with the session and, if it was open, the output. Three times in a minute means it can't */

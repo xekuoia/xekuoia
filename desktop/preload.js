@@ -5,3 +5,7 @@ try {
     history.replaceState(null, '', location.pathname);
   }
 } catch (e) { /* the app then asks, as it does in the browser */ }
+
+/* the only thing the page can ask the computer for: the dialog to choose a project */
+const { contextBridge, ipcRenderer } = require('electron');
+if (location.protocol === 'app:') contextBridge.exposeInMainWorld('xekuoiaPC', { pickProject: () => ipcRenderer.invoke('pick-project') });

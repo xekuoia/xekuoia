@@ -1,7 +1,7 @@
 {
   "name": "xekuoia",
   "productName": "xekuoia",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "xekuoia para la compu: instrumento visual libre para reels, motion graphics y visuales en vivo.",
   "homepage": "https://xekuoia.com",
@@ -53,6 +53,7 @@
       "oneClick": false,
       "perMachine": false,
       "include": "installer.nsh",
+      "uninstallerSidebar": "instalador/lateral.bmp",
       "installerLanguages": [
         "es_ES",
         "en_US"
