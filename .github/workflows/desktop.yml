@@ -37,6 +37,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);'
           $A = [System.Windows.Automation.AutomationElement]; $all = [System.Windows.Automation.Condition]::TrueCondition
           $p = Start-Process (Get-Item dist/xekuoia-instalador-*.exe) -PassThru
           $seen = [ordered]@{}; $bar = $false; $done = $false; $end = (Get-Date).AddSeconds(150)
@@ -45,21 +46,21 @@ jobs:
             foreach ($w in $A::RootElement.FindAll('Children', $c)) {
               $els = @($w.FindAll('Descendants', $all))
               foreach ($e in $els) {
-                $type = $e.Current.ControlType.ProgrammaticName; $seen["$type $($e.Current.Name)"] = 1
-                if ($type -eq 'ControlType.ProgressBar') { $bar = $true }
+                $type = $e.Current.ClassName; $seen["$type $($e.Current.Name)"] = 1
+                if ($type -eq 'msctls_progress32') { $bar = $true }
               }
-              $run = $els | Where-Object { $_.Current.ControlType.ProgrammaticName -eq 'ControlType.CheckBox' -and $_.Current.Name -match 'xekuoia' } | Select-Object -First 1
+              $run = $els | Where-Object { $_.Current.ClassName -eq 'Button' -and $_.Current.Name -match '(Run|Ejecutar) xekuoia' } | Select-Object -First 1
               if ($run) {
-                $run.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-                $ok = $els | Where-Object { $_.Current.AutomationId -eq '1' } | Select-Object -First 1
-                $ok.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $done = $true; break
+                [W.U]::SendMessage([IntPtr]$run.Current.NativeWindowHandle, 0xF1, [IntPtr]0, [IntPtr]0) | Out-Null
+                $ok = $els | Where-Object { $_.Current.ClassName -eq 'Button' -and $_.Current.Name -match '^&?(Finish|Terminar|Finalizar)' } | Select-Object -First 1
+                if ($ok) { [W.U]::PostMessage([IntPtr]$ok.Current.NativeWindowHandle, 0xF5, [IntPtr]0, [IntPtr]0) | Out-Null; $done = $true; break }
               }
             }
             Start-Sleep -Milliseconds 200
           }
           $seen.Keys; "progreso: $bar  final: $done"
           if (!$bar -or !$done) { throw 'el instalador no mostro el progreso o el aviso final' }
-          $p.WaitForExit(20000) | Out-Null
+          if (!$p.WaitForExit(20000)) { throw 'el instalador no se cerro' }
       - name: Instalar y probar
         run: |
           EXE="$(cygpath -u "$LOCALAPPDATA")/Programs/xekuoia/xekuoia.exe"
