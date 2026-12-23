@@ -19,7 +19,17 @@ const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
   await app.evaluate(({ session }, to) => session.defaultSession.on('will-download', (e, item) => item.setSavePath(to)), zip);
   const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#c8ff2e'; g.fillRect(0, 0, 64, 64); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
   await (await page.$('#fileIn')).setInputFiles({ name: 'ñandú: prueba?.png', mimeType: 'image/png', buffer: png }); await wait(1000);
-  await page.evaluate(() => document.querySelector('#saveZip').click()); await wait(3000); assert(fs.statSync(zip).size > png.length, 'the project was not saved');
+  /* the desktop saves a folder with every file, without asking again the second time (a private folder of the page stands in for the disk) */
+  const saved = await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory(), real = window.showDirectoryPicker, sleep = ms => new Promise(r => setTimeout(r, ms)); let asked = 0;
+    window.showDirectoryPicker = async () => { asked++; return root; };
+    for (let i = 0; i < 2; i++) { document.querySelector('#saveProj').click(); await sleep(2000); }
+    const files = []; for await (const d of root.values()) for await (const h of d.values()) if (h.kind === 'file') files.push(h.name); else for await (const f of h.values()) files.push(h.name + '/' + f.name);
+    window.showDirectoryPicker = undefined; document.querySelector('#saveProj').click(); await sleep(2000); window.showDirectoryPicker = real;
+    return { asked, files: files.sort() };
+  });
+  console.log(saved); assert.deepEqual(saved, { asked: 1, files: ['LEEME.txt', 'media/nandu- prueba.png', 'project.json'] });
+  await wait(1000); assert(fs.statSync(zip).size > png.length, 'the project was not saved');
   await (await page.$('#openIn')).setInputFiles(zip); await wait(2500);
   assert.equal(await page.evaluate(() => document.querySelectorAll('#bin .clip').length + (document.querySelector('#relink').classList.contains('open') ? 100 : 0)), 1, 'the project opened without its file');
   await page.evaluate(() => { for (const b of document.querySelectorAll('.eye[aria-pressed=false]')) b.click(); if (!__bastidor.S.playing) document.querySelector('#play').click(); });

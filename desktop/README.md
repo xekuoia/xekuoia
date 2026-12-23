@@ -15,3 +15,7 @@ npm run win      # instalador para Windows, en desktop/dist
 ```
 
 El instalador también lo arma y lo prueba GitHub (`.github/workflows/desktop.yml`) en una máquina con Windows. Todavía no está firmado, así que Windows avisa al abrirlo.
+
+## Proyectos
+
+Guardar deja una carpeta con `project.json` y `media/`, donde va una copia de cada archivo que usa el proyecto. La primera vez pregunta dónde; después usa siempre ese lugar.

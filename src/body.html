@@ -116,10 +116,9 @@
 <div class="sheet" id="projSheet" role="dialog" aria-labelledby="projT" style="--o:top left">
   <h3 id="projT">Proyecto</h3>
   <label class="pfield"><span>Nombre</span><input id="projNameIn" type="text" maxlength="60" aria-label="Nombre del proyecto"></label>
-  <div class="popt" id="saveDirOpt"><button class="btn solid" id="saveDir">Guardar en una carpeta</button><p>Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Es lo mejor para llevar un show armado. <kbd>Ctrl</kbd> <kbd>S</kbd></p></div>
-  <div class="popt"><button class="btn" id="saveZip">Guardar en un .zip</button><p>Lo mismo en un solo archivo. Se abre directo, sin descomprimir. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></p></div>
-  <div class="popt"><button class="btn" id="saveLight">Guardar sin archivos</button><p>Pesa pocos KB, pero tus videos y tu música no van adentro: hay que tenerlos aparte.</p></div>
-  <div class="acts2"><button class="btn" id="openDir">Abrir carpeta</button><button class="btn" id="openProj">Abrir archivo .zip o .json</button><input type="file" id="openIn" accept=".json,.zip,application/json,application/zip" hidden><input type="file" id="openDirIn" webkitdirectory hidden><button class="btn" id="newProj">Proyecto nuevo</button></div>
+  <div class="popt"><button class="btn solid" id="saveProj">Guardar</button><p><span id="saveHow">Descarga un .zip con el proyecto, todas sus escenas y cada video, foto, tema y fuente que usa. Se abre así como está, sin descomprimir.</span> <kbd>Ctrl</kbd> <kbd>S</kbd></p></div>
+  <div class="popt" id="saveCopyOpt" hidden><button class="btn" id="saveCopy">Guardar una copia en otro lugar</button><p>Otra carpeta igual de completa, por ejemplo en un pendrive para llevarla a otra compu.</p></div>
+  <div class="acts2"><button class="btn" id="openProj">Abrir proyecto</button><button class="btn" id="openDir">Abrir una carpeta</button><input type="file" id="openIn" accept=".json,.zip,application/json,application/zip" hidden><input type="file" id="openDirIn" webkitdirectory hidden><button class="btn" id="newProj">Proyecto nuevo</button></div>
   <div class="popt" id="diskOpt"><p style="margin:0">Copias para recuperar la sesión si algo se cuelga: <b id="diskUse">nada</b></p><p>Los videos de más de 300 MB no se copian: se vuelven a abrir desde su archivo, así que dejá conectado el disco o pendrive donde están. Las copias de lo que ya no usás se borran solas.</p><button class="btn" id="diskFree" style="margin-top:8px" disabled>Liberar espacio</button></div>
   <p class="note" style="margin:0">Si cerrás la pestaña sin guardar, la app te ofrece recuperar la sesión al volver a abrirla. Para retomar este trabajo cuando quieras, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.</p>
 </div>
@@ -152,7 +151,7 @@
   <div class="dlg">
     <h3 id="unsT">Este proyecto no está guardado</h3>
     <p>Si seguís, se pierden los cambios. Para volver a abrir esta sesión más adelante, guardala antes.</p>
-    <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn" id="unsLight">Guardar sin archivos</button><button class="btn solid" id="unsZip">Guardar con archivos</button></div>
+    <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn solid" id="unsZip">Guardar</button></div>
   </div>
 </div>
 <div class="veil" id="rescue" role="alertdialog" aria-modal="true" aria-labelledby="rescT">

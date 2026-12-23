@@ -10,7 +10,7 @@ Instrumento visual para crear reels, motion graphics y visuales en vivo desde el
 - Más de 20 efectos (tiempo, movimiento, distorsión, color y textura) que se animan en loop o reaccionan al sonido.
 - Sonido desde un track, el micrófono, una placa de audio o el audio de la compu.
 - Controladores MIDI, salida a proyector o segunda pantalla y exportación a MP4.
-- Proyectos livianos (.json) o con todos los archivos (.zip).
+- Proyectos que se guardan completos, con todos sus archivos: un .zip en el navegador, una carpeta en la app de escritorio.
 
 ## Usarla sin conexión
 

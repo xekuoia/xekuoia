@@ -295,7 +295,7 @@ function cleanAuto(a){if(!a||typeof a!=='object'||!AMODES.includes(a.m))return n
   for(const k of ['to','amt','c']){const n=+a[k];if(a[k]!=null&&Number.isFinite(n))o[k]=n;}
   if(typeof a.e==='string'&&Object.hasOwn(EASE,a.e))o.e=a.e;if(typeof a.band==='string'&&Object.hasOwn(BANDS,a.band))o.band=a.band;return o;}
 function hydrate(d,keepClips){
-  const oldG=new Map();for(const L of S.layers)if(L._g)oldG.set(L.id,L._g);const mg=S.master&&S.master._g;S.fmt=FORMATS[d.fmt]?d.fmt:'9:16';S.dur=clamp(+d.dur||8,1,MAXDUR);S.gfonts=[];for(const f of (Array.isArray(d.gfonts)?d.gfonts:[]).slice(0,30))if(typeof f==='string'&&FONTNAME.test(f))loadGFont(f,{quiet:true});S.bpm=clamp(+d.bpm||90,30,300);S.scene=d.scene||'';
+  const oldG=new Map();for(const L of S.layers)if(L._g)oldG.set(L.id,L._g);const mg=S.master&&S.master._g;S.fmt=FORMATS[d.fmt]?d.fmt:'9:16';S.dur=clamp(+d.dur||8,1,MAXDUR);S.gfonts=[];for(const f of (Array.isArray(d.gfonts)?d.gfonts:[]).slice(0,30))if(typeof f==='string'&&FONTNAME.test(f))loadGFont(f,{quiet:true}).then(ok=>{if(!ok&&!S.gfonts.includes(f))S.gfonts.push(f);});S.bpm=clamp(+d.bpm||90,30,300);S.scene=d.scene||'';
   const fixP=(type,p)=>{const out=mkParams(type);for(const k in p||{})if(Object.hasOwn(out,k)&&p[k]&&typeof p[k]==='object'){const c=U[type]?.c.find(x=>x[0]===k)||LAYERCTL.find(x=>x[0]===k),v=cleanVal(c,p[k].v,out[k].v);out[k].v=v;
       const a=cleanAuto(p[k].a);if(a)out[k].a=a;if(Array.isArray(p[k].rec))out[k].rec=p[k].rec.slice(0,FPS*600).map(x=>x!==null&&Number.isFinite(+x)?+x:null);}return out;};
   const fixFx=fx=>{const o=mkFx();for(const id in fx||{})if(Object.hasOwn(o,id)&&fx[id]){o[id].on=!!fx[id].on;o[id].p=fixP(id,fx[id].p);}return o;};
@@ -526,7 +526,9 @@ function buildBin(){
 if(!OUT){
 $('#bin').addEventListener('click',e=>{
   const tile=e.target.closest('.clip');if(!tile)return;const id=+tile.dataset.id;
-  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;dropMedia(b);BIN.splice(i,1);
+  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;
+    const sc=SCN.slots.map((s,k)=>s&&clipIds(s.state.layers).includes(id)?k+1:0).filter(Boolean);if(sc.length){toast(`Ese archivo lo ${sc.length===1?'usa la escena':'usan las escenas'} ${sc.join(', ')}. Para quitarlo, primero sacalo de ahí.`);return;}
+    dropMedia(b);BIN.splice(i,1);
     for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();mediaTidy();}
   else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});placeNew([N]);S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
   else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});placeNew([N]);S.tab='fuente';S.selU='media';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
@@ -3196,9 +3198,7 @@ body:`
 <section id="h-guardar"><h3>Exportar y guardar</h3>
 <dl>
 <dt>Exportar</dt><dd>Genera un MP4 del loop en Full HD, con el track si cargaste uno. Capturar cuadro guarda una imagen PNG.</dd>
-<dt>Guardar en una carpeta</dt><dd>Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Al volver a guardar, actualiza la misma.</dd>
-<dt>Guardar en un .zip</dt><dd>Lo mismo en un solo archivo, para otra compu o como respaldo. Se abre sin descomprimir.</dd>
-<dt>Guardar sin archivos</dt><dd>Un .json de pocos KB. Al abrirlo, la app te pide la carpeta donde están tus archivos.</dd>
+<dt>Guardar</dt><dd>Siempre guarda el proyecto completo: escenas, capas y una copia de cada video, foto, tema y fuente. En el navegador baja un .zip, que se abre sin descomprimir. En la app de escritorio deja una carpeta en tu compu, y al volver a guardar actualiza la misma.</dd>
 <dt>Abrir</dt><dd>Desde el botón del proyecto o soltando el archivo o la carpeta sobre el monitor. Abre con solo el Fondo a la vista (o en negro, si no tiene) y las demás capas ocultas, con sus efectos listos: lanzalas con el ojo, las teclas o las escenas.</dd>
 </dl>
 <p>Cada sesión empieza de cero: si cerrás la pestaña sin guardar, el trabajo se pierde. El punto naranja junto al nombre del proyecto avisa que hay cambios sin guardar.</p></section>
@@ -3212,7 +3212,7 @@ body:`
 <tr><td><kbd>F</kbd></td><td>Pantalla completa</td></tr>
 <tr><td><kbd>1</kbd> a <kbd>9</kbd></td><td>Mostrar una sola capa (con las teclas activadas)</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Guardar proyecto</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Guardar en un .zip</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Guardar una copia en otro lugar (app de escritorio)</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>O</kbd></td><td>Abrir proyecto</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Deshacer el último trazo de un dibujo o de una red de nodos</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>Cerrar paneles y ventanas</td></tr>
@@ -3420,7 +3420,7 @@ async function liteAll(max){if(LITE.on||!LITEW[max])return;const info=$('#liteIn
     for(let i=0;i<vids.length&&!LITE.stop;i++){const item=vids[i],n=`Video ${i+1} de ${vids.length}`;info.textContent=n;
       try{const f=await liteOne(MB,item,max,p=>{info.textContent=`${n}: ${Math.round(p*100)} %`;});if(f&&!LITE.stop){const old=item.blob,it=swapClip(item,f);if(it)undo.push([it.id,old,item.hash]);}}
       catch(e){if(!LITE.stop)bad++;}}
-    info.textContent=(LITE.stop?'Cancelado. ':'')+(undo.length?`Videos aligerados: ${undo.length}. Guardá el proyecto con archivos para conservarlos.`:LITE.stop?'':bad?'':'Tus videos ya están livianos.')+(bad?` No se pudieron convertir: ${bad}.`:'');
+    info.textContent=(LITE.stop?'Cancelado. ':'')+(undo.length?`Videos aligerados: ${undo.length}. Guardá el proyecto para conservarlos.`:LITE.stop?'':bad?'':'Tus videos ya están livianos.')+(bad?` No se pudieron convertir: ${bad}.`:'');
     if(undo.length)toast('Listo, tus videos quedaron más livianos.',{label:'Volver a los originales',fn:()=>{for(const [id,old] of undo){const it=BIN.find(b=>b.id===id);if(it)swapClip(it,old);}info.textContent='Volviste a los videos originales.';}});
   }catch(e){info.textContent='No se pudo aligerar: '+(e.message||e)+'.';}
   finally{LITE.on=false;liteBtns();}}
@@ -3428,7 +3428,12 @@ if(!OUT){$('#liteQ')?.addEventListener('click',e=>{const b=e.target.closest('[da
   $('#liteStop')?.addEventListener('click',()=>{LITE.stop=true;LITE.conv?.cancel().catch(()=>{});});}
 
 /* ================= projects: media cache, save, open, relink ================= */
-const PROJ={name:'Proyecto sin nombre',folder:null};
+const PROJ={name:'Proyecto sin nombre',folder:null,miss:[]};
+/* the desktop app saves to a folder; the browser downloads a .zip. Both always carry every file */
+const DESK=location.protocol==='app:';
+/* files that could not be found when opening and are still in use: they stay in the project, so they are asked for again instead of vanishing */
+const usedClips=()=>new Set(clipIds([...S.layers,...SCN.slots.flatMap(s=>s?s.state.layers:[])]));
+function missList(){const ids=usedClips();return PROJ.miss.filter(m=>!m.done&&(m.audio?!abuf:ids.has(m.id)&&!BIN.some(b=>b.id===m.id)));}
 const IDB={db:null,put(k,v){return this._put(k,v);},get(k){return this._get(k);},_open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('xekuoia',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.db;},
   async _put(k,v){const db=await this._open();return new Promise((res,rej)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});},
   async _get(k){const db=await this._open();return new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
@@ -3443,12 +3448,13 @@ const BIG=300*1048576,FH=new WeakMap();
 function cacheMedia(hash,blob,name){if(OUT||!hash||!blob)return;const h=FH.get(blob),big=blob.size>BIG;
   if(big&&!h){IDB._del(hash).catch(()=>{});return;}
   const rec={name,type:blob.type,size:blob.size};if(!big)rec.blob=blob;if(h)rec.handle=h;
-  IDB.put(hash,rec).catch(()=>{if(!cacheWarned){cacheWarned=true;toast('El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto con archivos para no perderlos.');}});}
+  IDB.put(hash,rec).catch(()=>{if(!cacheWarned){cacheWarned=true;toast('El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto para no perderlos.');}});}
 /* reopen a file from its handle without asking, when the browser already allows it */
 async function fromHandle(h,ask){try{if(!h||typeof h.getFile!=='function'||h.kind!=='file')return null;
   let st=await h.queryPermission({mode:'read'});if(st!=='granted'&&ask)st=await h.requestPermission({mode:'read'});if(st!=='granted')return null;
   const f=await h.getFile();FH.set(f,h);return f;}catch(e){return null;}}
-function binManifest(){return BIN.map(b=>({id:b.id,name:b.name,kind:b.kind,size:b.size||0,type:b.type||'',hash:b.hash||'',url:b.remote?b.url:undefined,thumb:b.thumb||undefined}));}
+function binManifest(){return [...BIN.map(b=>({id:b.id,name:b.name,kind:b.kind,size:b.size||0,type:b.type||'',hash:b.hash||'',url:b.remote?b.url:undefined,thumb:b.thumb||undefined})),
+  ...missList().filter(m=>!m.audio).map(({id,name,kind,size,type,hash,url,file,thumb})=>({id,name,kind,size,type,hash,url,file:file||undefined,thumb}))];}
 let binT;
 function saveBin(){markDirty();}
 /* unsaved changes: a dot on the project button, a guard before replacing the project, the browser's own warning on close */
@@ -3469,12 +3475,12 @@ const cleanMedia=m=>m&&typeof m==='object'&&Number.isInteger(+m.id)&&+m.id>0&&+m
 function fromBundle(bundle,m){for(const k of [m.file?m.file.slice(6):'',m.hash,m.name])if(k&&Object.hasOwn(bundle,k))return asMedia(bundle[k],m);return null;}
 function asMedia(b,m){const f=new File([b],m.name,{type:m.type||b.type||''}),h=FH.get(b);if(h)FH.set(f,h);return f;}
 async function restoreMedia(items,audio,bundle={},keep=[]){
-  const missing=[];items=(Array.isArray(items)?items:[]).slice(0,200).map(cleanMedia).filter(Boolean);
+  const missing=[];items=(Array.isArray(items)?items:[]).slice(0,2000).map(cleanMedia).filter(Boolean);
   audio=audio&&typeof audio==='object'&&typeof audio.hash==='string'?{name:String(audio.name||'track').slice(0,120),hash:audio.hash.slice(0,200),size:+audio.size||0,file:typeof audio.file==='string'&&FILERE.test(audio.file)?audio.file:''}:null;
   for(const m of items){
     const mem=keep.find(b=>b.hash&&b.hash===m.hash&&b.blob);
     if(mem){addMedia(mem.blob,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
-    if(m.url){addClipUrl(m.kind,m.url,m.name,m.id,refreshMedia);continue;}
+    if(m.url){addClipUrl(m.kind,m.url,m.name,m.id,ok=>{if(!ok&&!OUT)PROJ.miss.push({...m,audio:false,fh:null});refreshMedia();});continue;}
     const b=fromBundle(bundle,m);if(b){addMedia(b,m.name,m.id,refreshMedia,{hash:m.hash},m.kind);continue;}
     let rec=null;try{rec=m.hash?await IDB.get(m.hash):null;}catch(e){}
     if(rec&&rec.blob){addMedia(rec.blob,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
@@ -3491,21 +3497,24 @@ async function restoreMedia(items,audio,bundle={},keep=[]){
 }
 function refreshMedia(){buildBin();buildLayers();if(S.tab==='fuente')buildInsp();syncVideos();refresh();}
 function projectData(){return {app:'xekuoia',format:1,name:PROJ.name,saved:new Date().toISOString(),state:JSON.parse(JSON.stringify(serial(),(k,v)=>k==='_g'?undefined:v)),
-  view:{selL:S.selL,tab:S.tab,selU:S.selU},sceneXf:SCN.xf,scenes:sceneData(),media:binManifest(),audio:abuf&&AHASH?{name:aname,hash:AHASH,size:ABLOB?.size||0}:null};}
+  view:{selL:S.selL,tab:S.tab,selU:S.selU},sceneXf:SCN.xf,scenes:sceneData(),media:binManifest(),audio:abuf&&AHASH?{name:aname,hash:AHASH,size:ABLOB?.size||0}:(m=>m?{name:m.name,hash:m.hash,size:m.size,file:m.file||undefined}:null)(missList().find(m=>m.audio))};}
 const projSlug=()=>(PROJ.name||'proyecto').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'proyecto';
-async function saveProjectLight(){const data=projectData();await saveFile(`${projSlug()}.xekuoia.json`,new Blob([JSON.stringify(data)],{type:'application/json'}),toast);markClean();}
 /* minimal ZIP (stored, no compression: video and audio are already compressed) */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
 const dosNow=()=>{const d=new Date();return [d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,Math.max(0,d.getFullYear()-1980)<<9|d.getMonth()+1<<5|d.getDate()];};
-/* data: bytes, or a Blob that comes with its crc already worked out (it is not read into memory) */
-function makeZip(entries){const enc=new TextEncoder(),parts=[],cen=[],[tm,dt]=dosNow();let off=0;
-  for(const e of entries){const nm=enc.encode(e.name),d=e.data,len=d.size??d.length,crc=e.crc??crc32(d),h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,len,true);h.setUint32(22,len,true);h.setUint16(26,nm.length,true);
-    parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);
-    c.setUint32(20,len,true);c.setUint32(24,len,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+len;}
-  const cs=cen.reduce((a,b)=>a+(b.byteLength??b.length),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
-  return new Blob([...parts,...cen,end.buffer],{type:'application/zip'});}
+/* data: bytes, or a Blob that comes with its crc already worked out (it is not read into memory). Over 4 GB it uses the ZIP64 fields, which Windows and Mac also open */
+function makeZip(entries,LIM=0xFFFFFFFE){const enc=new TextEncoder(),parts=[],cen=[],[tm,dt]=dosNow(),M=0xFFFFFFFF;let off=0;
+  const x64=v=>{const d=new DataView(new ArrayBuffer(v.length?4+8*v.length:0));if(v.length){d.setUint16(0,1,true);d.setUint16(2,8*v.length,true);v.forEach((n,i)=>d.setBigUint64(4+8*i,BigInt(n),true));}return d.buffer;};
+  for(const e of entries){const nm=enc.encode(e.name),d=e.data,len=d.size??d.length,crc=e.crc??crc32(d),bl=len>LIM,bo=off>LIM,xh=x64(bl?[len,len]:[]),xc=x64([...(bl?[len,len]:[]),...(bo?[off]:[])]),ver=bl||bo?45:20,h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,ver,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,bl?M:len,true);h.setUint32(22,bl?M:len,true);h.setUint16(26,nm.length,true);h.setUint16(28,xh.byteLength,true);
+    parts.push(h.buffer,nm,xh,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,ver,true);c.setUint16(6,ver,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);
+    c.setUint32(20,bl?M:len,true);c.setUint32(24,bl?M:len,true);c.setUint16(28,nm.length,true);c.setUint16(30,xc.byteLength,true);c.setUint32(42,bo?M:off,true);cen.push(c.buffer,nm,xc);off+=30+nm.length+xh.byteLength+len;}
+  const n=entries.length,cs=cen.reduce((a,b)=>a+(b.byteLength??b.length),0),big=off>LIM,tail=[];
+  if(big){const z=new DataView(new ArrayBuffer(76));z.setUint32(0,0x06064b50,true);z.setBigUint64(4,44n,true);z.setUint16(12,45,true);z.setUint16(14,45,true);z.setBigUint64(24,BigInt(n),true);z.setBigUint64(32,BigInt(n),true);z.setBigUint64(40,BigInt(cs),true);z.setBigUint64(48,BigInt(off),true);
+    z.setUint32(56,0x07064b50,true);z.setBigUint64(64,BigInt(off+cs),true);z.setUint32(72,1,true);tail.push(z.buffer);}
+  const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,n,true);end.setUint16(10,n,true);end.setUint32(12,cs,true);end.setUint32(16,big?M:off,true);
+  return new Blob([...parts,...cen,...tail,end.buffer],{type:'application/zip'});}
 async function readZip(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer),out={};let e=-1;
   for(let i=buf.length-22;i>=Math.max(0,buf.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}if(e<0)throw new Error('zip');
   let p=dv.getUint32(e+16,true);const n=Math.min(dv.getUint16(e+10,true),400),dec=new TextDecoder();
@@ -3519,47 +3528,70 @@ async function crcBlob(b,step){let c=0xFFFFFFFF;for(let o=0;o<b.size;o+=8388608)
 /* opens a project .zip without loading it whole: each file is a piece of the original */
 async function openZip(f){const out=Object.create(null),blank=[],T=Math.max(0,f.size-70000),tail=new DataView(await f.slice(T).arrayBuffer());let e=-1;
   for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break;}if(e<0)throw new Error('zip');
-  const n=Math.min(tail.getUint16(e+10,true),2000),cs=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true);if(co+cs>f.size)throw new Error('zip');
+  let n=tail.getUint16(e+10,true),cs=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true);const M=0xFFFFFFFF;
+  if((n===65535||cs===M||co===M)&&e>=20&&tail.getUint32(e-20,true)===0x07064b50){const at=Number(tail.getBigUint64(e-12,true)),z=new DataView(await f.slice(at,at+56).arrayBuffer());if(z.byteLength<56||z.getUint32(0,true)!==0x06064b50)throw new Error('zip');n=Number(z.getBigUint64(32,true));cs=Number(z.getBigUint64(40,true));co=Number(z.getBigUint64(48,true));}
+  n=Math.min(n,2000);if(co+cs>f.size||cs>5e7)throw new Error('zip');
   const cb=await f.slice(co,co+cs).arrayBuffer(),dv=new DataView(cb),dec=new TextDecoder();let p=0;
-  for(let k=0;k<n&&p+46<=cb.byteLength;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
-    const name=dec.decode(new Uint8Array(cb,p+46,nl)).replace(/\\/g,'/');p+=46+nl+xl+cl;
+  for(let k=0;k<n&&p+46<=cb.byteLength;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);let size=dv.getUint32(p+20,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(new Uint8Array(cb,p+46,nl)).replace(/\\/g,'/');
+    if(size===M||lo===M)for(let q=p+46+nl,qe=q+xl;q+4<=qe;){const id=dv.getUint16(q,true),l=dv.getUint16(q+2,true);let v=q+4;if(id===1){const next=()=>{if(v+8>q+4+l)throw new Error('zip');const x=Number(dv.getBigUint64(v,true));v+=8;return x;};
+      if(dv.getUint32(p+24,true)===M)next();if(size===M)size=next();if(lo===M)lo=next();break;}q+=4+l;}
+    p+=46+nl+xl+cl;
     const lh=new DataView(await f.slice(lo,lo+30).arrayBuffer());if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50)throw new Error('zip');
     const at=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);if(at+size>f.size)throw new Error('zip');if(!size)continue;let b=f.slice(at,at+size);
     if(method===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(method!==0)continue;
     if(name==='media/')blank.push(b);else out[name]=b;}
   return {files:out,blank};}
 /* names that Windows, Mac and Linux accept, with the right extension, so the media folder can be opened with any player */
-const EXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-matroska':'mkv','video/x-m4v':'m4v','image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/svg+xml':'svg','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/flac':'flac','model/x-xekuoia-obj':'xkobj'};
+const EXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-matroska':'mkv','video/x-m4v':'m4v','image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/svg+xml':'svg','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/flac':'flac','model/x-xekuoia-obj':'xkobj','font/woff2':'woff2'};
 function mediaFile(name,type,used){const m=/^(.*)\.([A-Za-z0-9]{1,5})$/.exec(name)||[0,name,''];
   const ext=EXT[type]||m[2].toLowerCase()||'bin',base=m[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w ()-]+/g,'-').replace(/^[-. ]+|[-. ]+$/g,'').slice(0,60).trim()||'archivo';
   let n=/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base)?base+'-':base,k=2,f=`${n}.${ext}`;while(used.has(f.toLowerCase()))f=`${n} (${k++}).${ext}`;used.add(f.toLowerCase());return 'media/'+f;}
+/* the first copy that can still be read: the one in use, the one kept by the browser, the original in its place, the one in the project folder */
+async function mediaBlob(b,m){const ok=async f=>{try{if(f&&f.size){await f.slice(f.size-1).arrayBuffer();return f;}}catch(e){}return null;};
+  let f=await ok(b);if(f)return f;let rec=null;try{rec=m.hash&&await IDB.get(m.hash);}catch(e){}
+  f=await ok(rec&&rec.blob)||await ok(rec&&rec.handle&&await fromHandle(rec.handle));if(f||!PROJ.folder)return f;
+  try{const md=await PROJ.folder.getDirectoryHandle('media');for await(const h of md.values())if(h.kind==='file'){const x=await h.getFile();if(x.size===m.size&&await hashFile(x,'')===m.hash)return x;}}catch(e){}return null;}
+/* a clip that came from a link is downloaded, so the project doesn't need internet */
+async function linkBlob(m){try{const f=await fetch(m.url,{credentials:'omit',referrerPolicy:'no-referrer'});if(!f.ok)return null;const b=await f.blob();return b.size&&(m.kind==='video'?/^video\//:/^image\//).test(b.type)?b:null;}catch(e){return null;}}
+/* Google fonts travel too: the latin files, as they come */
+const FONTF=new Map();
+async function fontBlob(name){if(FONTF.has(name))return FONTF.get(name);const r=await gfCss(name),u=r.css&&[...r.css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)\s]+\.woff2)\)/g)].pop();if(!u)return null;
+  try{const f=await fetch(u[1],{credentials:'omit',referrerPolicy:'no-referrer'});if(!f.ok)return null;const b=new Blob([await f.arrayBuffer()],{type:'font/woff2'});FONTF.set(name,b);return b;}catch(e){return null;}}
+async function openFonts(list,bundle){for(const x of (Array.isArray(list)?list:[]).slice(0,30)){if(!x||typeof x.name!=='string'||!FONTNAME.test(x.name)||typeof x.file!=='string'||!FILERE.test(x.file)||FONTF.has(x.name)||BUILTIN_FONTS.includes(x.name))continue;
+    const k=x.file.slice(6),b=Object.hasOwn(bundle,k)?bundle[k]:null;if(!b||b.size>2e7)continue;
+    try{const buf=await b.arrayBuffer(),ff=new FontFace(x.name,buf);await ff.load();document.fonts.add(ff);FONTF.set(x.name,new Blob([buf],{type:'font/woff2'}));if(!FONTS[x.name])FONTS[x.name]='400';if(!FONT_LIST.includes(x.name))FONT_LIST.push(x.name);}catch(e){}}}
 /* the project and the files it needs, each with its name inside media/ */
 async function projectPack(){for(const b of BIN)if(b.blob&&!b.hash)b.hash=await hashFile(b.blob,b.name);
-  const data=projectData(),files=[],miss=[],used=new Set(),seen=new Map(),all=[...data.media.filter(m=>!m.url),...(data.audio?[data.audio]:[])];
-  for(const m of all){let b=m===data.audio?ABLOB:BIN.find(x=>x.id===m.id)?.blob;if(!b)try{const rec=m.hash&&await IDB.get(m.hash);b=rec&&(rec.blob||rec.handle&&await fromHandle(rec.handle));}catch(e){}
-    if(b)try{await b.slice(0,1).arrayBuffer();}catch(e){b=null;}
-    if(!b){miss.push(m.name);continue;}
+  const data=projectData(),files=[],miss=[],used=new Set(),seen=new Map(),all=[...data.media,...(data.audio?[data.audio]:[])];
+  for(const m of all){const au=m===data.audio;let b;
+    if(m.url){b=await linkBlob(m);if(b){m.size=b.size;m.type=b.type;m.hash=await hashFile(b,m.name);delete m.url;}}else b=await mediaBlob(au?ABLOB:BIN.find(x=>x.id===m.id)?.blob,m);
+    if(!b){miss.push(m.name);if(!PROJ.miss.some(x=>!x.done&&(au?x.audio:x.id===m.id)))PROJ.miss.push({...m,audio:au,kind:au?'audio':m.kind,fh:null});continue;}
     if(m.hash&&seen.has(m.hash)){m.file=seen.get(m.hash);continue;}
-    m.file=mediaFile(m.name,m.type||b.type,used);seen.set(m.hash,m.file);files.push({name:m.file,data:b});}
+    m.file=mediaFile(m.name,m.type||b.type,used);seen.set(m.hash,m.file);files.push({name:m.file,data:b,id:m.id});}
+  data.fonts=[];for(const n of S.gfonts){const b=await fontBlob(n);if(!b){miss.push('fuente '+n);continue;}const file=mediaFile('fuente '+n,'font/woff2',used);data.fonts.push({name:n,file});files.push({name:file,data:b});}
   return {data,files,miss,total:files.reduce((a,f)=>a+f.data.size,0)};}
-const LEEME='Este es un proyecto de xekuoia (https://xekuoia.com/app).\r\n\r\nPara abrirlo: en xekuoia, tocá el nombre del proyecto, arriba a la izquierda, y elegí "Abrir archivo .zip o .json" o "Abrir carpeta". También podés soltar el .zip o la carpeta sobre el monitor.\r\n\r\nNo hace falta descomprimir el .zip. Si lo descomprimís, abrí la carpeta entera: project.json busca tus archivos en la carpeta media.\r\n';
+/* saved, but something is not inside: say what and offer to look for it. The project stays marked as unsaved */
+function missNote(miss){const l=PROJ.miss.filter(m=>!m.done&&miss.includes(m.name));toast(`Se guardó, pero ${miss.length===1?'falta':'faltan'}: ${miss.slice(0,4).join(', ')}${miss.length>4?` y ${miss.length-4} más`:''}.`,l.length?{label:'Buscar',fn:()=>openRelink(l)}:undefined);}
+const LEEME='Este es un proyecto de xekuoia (https://xekuoia.com/app).\r\n\r\nPara abrirlo: en xekuoia, tocá el nombre del proyecto, arriba a la izquierda, y elegí "Abrir proyecto". También podés soltar el .zip o la carpeta sobre el monitor.\r\n\r\nNo hace falta descomprimir el .zip. Si lo descomprimís, abrí la carpeta entera: project.json busca tus archivos en la carpeta media.\r\n';
 let SAVING=false;
 async function saveProjectZip(){if(SAVING)return false;SAVING=true;
   try{toast('Armando el paquete…');const {data,files,miss,total}=await projectPack();
-    if(total>3.9e9){toast('El paquete supera los 4 GB. Guardalo en una carpeta.');return false;}
     let done=0;for(const f of files)f.crc=await crcBlob(f.data,n=>{done+=n;if(total>5e7)toast(`Armando el paquete… ${Math.round(done/total*100)} %`);});
     const enc=new TextEncoder();
     await saveFile(`${projSlug()}.xekuoia.zip`,makeZip([{name:'project.json',data:enc.encode(JSON.stringify(data))},{name:'LEEME.txt',data:enc.encode(LEEME)},...files]),toast);
-    if(miss.length){toast('No entraron al paquete porque faltan: '+miss.join(', ')+'.');return false;}markClean();
+    if(miss.length){missNote(miss);return false;}markClean();
   }catch(e){toast('No se pudo armar el paquete: un archivo dejó de estar disponible. Si estaba en un pendrive, conectalo.');return false;}finally{SAVING=false;}}
 /* a project as a folder: project.json and media/ next to it. Saving again writes only what changed */
 const canFolder=()=>typeof window.showDirectoryPicker==='function'&&window.self===window.top;
-async function saveProjectFolder(again){if(SAVING)return false;let dir=null;
-  try{if(again&&PROJ.folder){dir=PROJ.folder;if(await dir.queryPermission({mode:'readwrite'})!=='granted'&&await dir.requestPermission({mode:'readwrite'})!=='granted')dir=null;}
-    if(!dir){const where=await showDirectoryPicker({id:'xekuoia-proyectos',mode:'readwrite',startIn:'documents'});
-      if(PROJ.folder&&await where.isSameEntry(PROJ.folder))dir=where;
-      else for(let k=1;k<100&&!dir;k++){const n=projSlug()+(k>1?'-'+k:'');let old=null;try{old=await where.getDirectoryHandle(n);}catch(e){if(e.name==='TypeMismatchError')continue;}
-        if(!old)dir=await where.getDirectoryHandle(n,{create:true});else if(PROJ.folder&&await old.isSameEntry(PROJ.folder))dir=old;}}
+const DIRKEY='~carpeta';
+async function saveProjectFolder(copy){if(SAVING)return false;let dir=null,ask=copy;
+  const usable=async d=>{try{if(!d||typeof d.values!=='function')return false;if(await d.queryPermission({mode:'readwrite'})!=='granted'&&await d.requestPermission({mode:'readwrite'})!=='granted')return false;await d.values().next();return true;}catch(e){return false;}};
+  try{if(!copy&&PROJ.folder){if(await usable(PROJ.folder))dir=PROJ.folder;else ask=true;}
+    if(!dir){let where=null;if(!ask)try{const d=await IDB._get(DIRKEY);if(await usable(d))where=d;}catch(e){}
+      if(!where){if(!copy)toast('Elegí dónde guardar tus proyectos. Te lo pregunto solo esta vez.');where=await showDirectoryPicker({id:'xekuoia-proyectos',mode:'readwrite',startIn:'documents'});if(!copy)IDB._put(DIRKEY,where).catch(()=>{});}
+      for(let k=1;k<100&&!dir;k++){const n=projSlug()+(k>1?'-'+k:'');try{await where.getDirectoryHandle(n);continue;}catch(e){if(e.name==='TypeMismatchError')continue;if(e.name!=='NotFoundError')throw e;}
+        dir=await where.getDirectoryHandle(n,{create:true});}}
   }catch(e){if(e&&e.name==='AbortError')return false;toast('No se pudo usar esa carpeta. Probá con otra, por ejemplo dentro de Documentos.');return false;}
   if(!dir)return false;SAVING=true;
   try{toast('Guardando en la carpeta…');const {data,files,miss,total}=await projectPack(),md=await dir.getDirectoryHandle('media',{create:true});let done=0;
@@ -3568,22 +3600,28 @@ async function saveProjectFolder(again){if(SAVING)return false;let dir=null;
     for(const f of files){let n=f.name.slice(6),same=false;const base=n;for(let k=2;k<100;k++){let old=null;try{old=await(await md.getFileHandle(n)).getFile();}catch(e){}if(!old)break;
         if(old.size===f.data.size&&await hashFile(old,'')===await hashFile(f.data,'')){same=true;break;}n=base.replace(/(\.\w+)$/,` v${k}$1`);}
       if(n!==base)for(const m of [...data.media,...(data.audio?[data.audio]:[])])if(m.file===f.name)m.file='media/'+n;
-      if(!same)await put(md,n,f.data);done+=f.data.size;if(total>5e7)toast(`Guardando en la carpeta… ${Math.round(done/total*100)} %`);}
-    await put(dir,'project.json',JSON.stringify(data));await put(dir,'LEEME.txt',LEEME);PROJ.folder=dir;
-    if(miss.length){toast('Se guardó, pero faltan: '+miss.join(', ')+'.');return false;}markClean();toast(`Proyecto guardado en la carpeta ${dir.name}.`);
+      if(!same)await put(md,n,f.data);
+      /* the big ones, which the browser doesn't copy, are used from the project folder from now on, not from where they were */
+      if(!copy&&f.data.size>BIG){const h=await md.getFileHandle(n),x=asMedia(await h.getFile(),{name:f.data.name||n,type:f.data.type});FH.set(x,h);const b=f.id?BIN.find(b=>b.id===f.id):null;if(b){b.blob=x;cacheMedia(b.hash,x,b.name);}else if(f.data===ABLOB){ABLOB=x;cacheMedia(AHASH,x,aname);}}
+      done+=f.data.size;if(total>5e7)toast(`Guardando en la carpeta… ${Math.round(done/total*100)} %`);}
+    await put(dir,'project.json',JSON.stringify(data));await put(dir,'LEEME.txt',LEEME);if(!copy)PROJ.folder=dir;
+    if(miss.length){missNote(miss);return false;}if(!copy)markClean();toast(copy?`Copia guardada en la carpeta ${dir.name}.`:`Proyecto guardado en la carpeta ${dir.name}.`);
   }catch(e){toast(e&&e.name==='QuotaExceededError'?'No hay lugar en ese disco para guardar el proyecto.':'No se pudo guardar en la carpeta. Fijate que haya lugar y que el disco siga conectado.');return false;}finally{SAVING=false;}}
-const saveProject=()=>PROJ.folder?saveProjectFolder(true):canFolder()?saveProjectFolder():saveProjectZip();
+const saveProject=()=>DESK&&canFolder()?saveProjectFolder():saveProjectZip();
+const openProject=()=>DESK?guard(openProjectFolder):guard(()=>$('#openIn').click());
 /* every file of a folder, two levels down */
 async function walkDir(dir,depth=0,path='',out=[]){for await(const h of dir.values()){if(out.length>=2000)break;
   if(h.kind==='directory'){if(depth<2)await walkDir(h,depth+1,path+h.name+'/',out);}else if(!/^\.|\.crswap$/.test(h.name))try{const file=await h.getFile();FH.set(file,h);out.push({path:path+h.name,file});}catch(e){}}return out;}
 const isProjJson=p=>/(^|\/)(project|[^/]*\.xekuoia)\.json$/i.test(p);
 function bundleOf(list,pj){const at=pj.path.slice(0,pj.path.lastIndexOf('/')+1),b=Object.create(null);for(const x of list)if(x!==pj&&x.path.startsWith(at))b[x.path.slice(x.path.lastIndexOf('/')+1)]=x.file;return b;}
-async function openProjectList(list,folder){const pj=list.filter(x=>isProjJson(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length)[0];
+async function openProjectList(list,folder){const deep=x=>x.path.split('/').length,pjs=list.filter(x=>isProjJson(x.path)).sort((a,b)=>deep(a)-deep(b)),pj=pjs[0];
+  if(pjs[1]&&deep(pj)>1&&deep(pjs[1])===deep(pj)){toast('Ahí hay varios proyectos. Abrí la carpeta de uno.');return;}
   if(!pj){const z=list.find(x=>/\.xekuoia\.zip$/i.test(x.path));if(z){await openProjectFile(z.file);return;}toast('En esa carpeta no hay un proyecto de xekuoia.');return;}
   let data;try{data=JSON.parse(await pj.file.text());}catch(e){toast('Ese archivo no es un proyecto de xekuoia.');return;}
   if(await openProjectData(data,bundleOf(list,pj))&&folder&&!pj.path.includes('/'))PROJ.folder=folder;}
 async function openProjectFolder(){if(!canFolder()){$('#openDirIn').click();return;}
-  let d;try{d=await showDirectoryPicker({id:'xekuoia-proyectos',startIn:'documents'});}catch(e){if(e&&e.name!=='AbortError')$('#openDirIn').click();return;}
+  let d,at=null;try{at=await IDB._get(DIRKEY);}catch(e){}
+  try{try{d=await showDirectoryPicker(at?{startIn:at}:{id:'xekuoia-proyectos',startIn:'documents'});}catch(e){if(!at||!e||e.name==='AbortError')throw e;d=await showDirectoryPicker({startIn:'documents'});}}catch(e){if(e&&e.name!=='AbortError')$('#openDirIn').click();return;}
   toast('Abriendo el proyecto…');openProjectList(await walkDir(d),d);}
 const isProjectFile=f=>/\.xekuoia\.(json|zip)$/i.test(f.name)||/\.zip$/i.test(f.name)||(f.type==='application/json'||/\.json$/i.test(f.name));
 /* a project opens ready to play live: only the Fondo shows (or plain black if it has none) and every other layer waits hidden,
@@ -3603,13 +3641,13 @@ async function openProjectFile(f){
 async function openProjectData(data,bundle){
   if(!data||typeof data!=='object'||data.app!=='xekuoia'||!data.state||typeof data.state!=='object'){toast('Ese archivo no es un proyecto de xekuoia.');return false;}
   const prev=projectData(),keep=BIN.slice(),hid=curtain(data.state);
-  await applyProject(data,bundle,keep);
+  await openFonts(data.fonts,bundle);await applyProject(data,bundle,keep);
   toast(`Proyecto abierto: ${PROJ.name}.${hid?' Las capas están ocultas: lanzalas con el ojo o las teclas.':''}`,{label:'Deshacer',fn:()=>applyProject(prev,{},BIN.slice())});return true;
 }
 async function applyProject(data,bundle={},keep=[]){
   pause();for(const sh of SHEETS())closeSheet(sh);const hold=keep.map(b=>({hash:b.hash,blob:b.blob}));
   for(const b of BIN)dropMedia(b,false);BIN.length=0;
-  PROJ.folder=null;hydrate(data.state,true);PROJ.name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,60):'Proyecto sin nombre';
+  PROJ.folder=null;PROJ.miss=[];hydrate(data.state,true);PROJ.name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,60):'Proyecto sin nombre';
   const v=data.view||{};S.selL=layerById(v.selL)?v.selL:(S.layers[S.layers.length-1]?.id||'master');S.tab=v.tab||'fuente';S.selU=v.selU||'grano';
   const L=selLayer();if(S.tab==='fuente'){if(L.type==='master')S.tab='tiempo';else S.selU=L.type;}
   if(!data.audio){abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';}
@@ -3617,9 +3655,9 @@ async function applyProject(data,bundle={},keep=[]){
   const missing=await restoreMedia(data.media,data.audio,bundle,hold);
   for(const b of keep)if(!BIN.some(x=>x.url===b.url))URL.revokeObjectURL(b.url);
   refreshMedia();buildBin();if(OUTS.size||childWin)sendAll();markClean();
-  if(missing.length)openRelink(missing);mediaTidy();
+  PROJ.miss.push(...missing);if(missing.length)openRelink(missing);mediaTidy();
 }
-function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.folder=null;PROJ.name='Proyecto sin nombre';
+function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.folder=null;PROJ.miss=[];PROJ.name='Proyecto sin nombre';
   clearScenes();S.fmt='16:9';blankScene(true);buildBin();drawSound();updateProjBtn();markClean();mediaTidy();
   toast('Proyecto nuevo.',{label:'Deshacer',fn:()=>applyProject(prev,{},keep)});}
 /* relink missing files */
@@ -3657,10 +3695,8 @@ if(!OUT){
   const openProj=()=>{const sh=$('#projSheet');if(sh.classList.contains('open'))return;$('#projNameIn').value=PROJ.name;openSheet(sh,$('#diskLbl'));drawDisk();};
   $('#diskLbl').addEventListener('click',openProj);$('#diskLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProj();}});
   $('#projNameIn').addEventListener('input',e=>{PROJ.name=e.target.value.trim()||'Proyecto sin nombre';updateProjBtn();persist();});
-  $('#saveLight').addEventListener('click',saveProjectLight);
-  $('#saveZip').addEventListener('click',saveProjectZip);
-  if(!canFolder()){$('#saveDirOpt').hidden=true;$('#saveZip').classList.add('solid');}
-  $('#saveDir').addEventListener('click',()=>saveProjectFolder());
+  $('#saveProj').addEventListener('click',saveProject);$('#saveCopy').addEventListener('click',()=>saveProjectFolder(true));
+  if(DESK){$('#saveHow').textContent='Guarda en tu compu una carpeta con el proyecto, todas sus escenas y una copia de cada video, foto, tema y fuente que usa. No depende de los originales.';$('#saveCopyOpt').hidden=false;$('#openDir').textContent='Abrir proyecto';$('#openProj').textContent='Abrir un .zip';$('#openProj').before($('#openDir'));}
   $('#openDir').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(openProjectFolder);});
   const listOf=e=>{const l=[...e.target.files].map(file=>({path:(file.webkitRelativePath||file.name).split('/').slice(1).join('/')||file.name,file}));e.target.value='';return l;};
   $('#openDirIn').addEventListener('change',e=>{const l=listOf(e);if(l.length)openProjectList(l,null);});
@@ -3670,17 +3706,16 @@ if(!OUT){
   $('#openProj').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(()=>$('#openIn').click());});
   $('#newProj').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(newProject);});
   $('#unsZip').addEventListener('click',()=>guardGo(saveProject));
-  $('#unsLight').addEventListener('click',()=>guardGo(saveProjectLight));
   $('#unsDiscard').addEventListener('click',()=>guardGo(null));
   $('#unsCancel').addEventListener('click',closeGuard);
   addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue='';}});
   $('#relinkIn').addEventListener('change',e=>{relinkFiles([...e.target.files]);e.target.value='';});
   $('#relinkClose').addEventListener('click',closeRelink);$('#relinkPerm').addEventListener('click',relinkPerm);
   document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
-    if(k==='s'){e.preventDefault();e.shiftKey?saveProjectZip():saveProject();}else if(k==='o'){e.preventDefault();guard(()=>$('#openIn').click());}});
+    if(k==='s'){e.preventDefault();e.shiftKey&&DESK?saveProjectFolder(true):saveProject();}else if(k==='o'){e.preventDefault();openProject();}});
 }
 async function restoreSession(){const man=readBin();if(!man)return;const missing=await restoreMedia(man.items,man.audio);refreshMedia();
-  if(missing.length)toast(`Faltan ${missing.length===1?'1 archivo':missing.length+' archivos'} de la sesión anterior.`,{label:'Reconectar',fn:()=>openRelink(missing)});}
+  PROJ.miss=missing;if(missing.length)toast(`Faltan ${missing.length===1?'1 archivo':missing.length+' archivos'} de la sesión anterior.`,{label:'Reconectar',fn:()=>openRelink(missing)});}
 
 /* ================= rescue: autosave, so a crash or a graphics reset doesn't cost the show ================= */
 const RESCUE={due:false,busy:null},RESCUE_KEY='~rescate';
@@ -3689,16 +3724,16 @@ function rescueSave(now,force){if(OUT||!READY||(!DIRTY&&!force))return Promise.r
   let rec;try{rec={v:1,at:Date.now(),data:projectData(),live:AUD.mode==='live'&&AUD.an?{dev:AUD.devId||''}:null};}catch(e){return Promise.resolve();}
   return RESCUE.busy=IDB._put(RESCUE_KEY,rec).catch(()=>{}).finally(()=>{RESCUE.busy=null;});}
 function rescueDrop(){RESCUE.due=false;return IDB._del(RESCUE_KEY).catch(()=>{});}
-const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH,...(RELINK.open?RELINK.items.filter(m=>!m.done).map(m=>m.hash):[])].filter(Boolean);
-async function mediaPrune(){try{const ks=await IDB._keys(),keep=keptHashes();for(const k of ks)if(k!==RESCUE_KEY&&!keep.includes(k))await IDB._del(k);}catch(e){}}
+const keptHashes=()=>[...BIN.map(b=>b.hash),AHASH,...PROJ.miss.filter(m=>!m.done).map(m=>m.hash)].filter(Boolean);
+async function mediaPrune(){try{const ks=await IDB._keys(),keep=keptHashes();for(const k of ks)if(k[0]!=='~'&&!keep.includes(k))await IDB._del(k);}catch(e){}}
 /* after a file is removed or the project changes, drop the copies nobody uses (after the undo window) */
 let tidyT;function mediaTidy(){if(OUT)return;clearTimeout(tidyT);tidyT=setTimeout(()=>{mediaPrune().then(()=>{diskMeter();if($('#projSheet')?.classList.contains('open'))drawDisk();});},8000);}
 /* disk meter in the Project sheet, and a button to free the copies (handles to the original files stay, they weigh nothing) */
 const gb=n=>n>=1073741824?(n/1073741824).toFixed(1).replace('.',',')+' GB':n>=1048576?Math.round(n/1048576)+' MB':n>0?'menos de 1 MB':'nada';
-async function diskUse(){let n=0;try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(r&&r.blob&&r.blob.size)n+=r.blob.size;}}catch(e){}return n;}
+async function diskUse(){let n=0;try{for(const k of await IDB._keys()){if(k[0]==='~')continue;const r=await IDB._get(k);if(r&&r.blob&&r.blob.size)n+=r.blob.size;}}catch(e){}return n;}
 async function drawDisk(){const el=$('#diskUse');if(!el)return;const n=await diskUse();el.textContent=gb(n);$('#diskFree').disabled=!n;}
 async function diskFree(){const before=await diskUse();if(!before)return;
-  try{for(const k of await IDB._keys()){if(k===RESCUE_KEY)continue;const r=await IDB._get(k);if(!r||!r.blob)continue;
+  try{for(const k of await IDB._keys()){if(k[0]==='~')continue;const r=await IDB._get(k);if(!r||!r.blob)continue;
     if(r.handle)await IDB._put(k,{name:r.name,type:r.type,size:r.size||r.blob.size,handle:r.handle});else await IDB._del(k);}}catch(e){}
   await drawDisk();diskMeter();toast(`Listo: se liberaron ${gb(before)}. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos.`);}
 async function rescueOffer(){let rec=null;try{rec=await IDB._get(RESCUE_KEY);}catch(e){return;}
@@ -3846,7 +3881,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'Listo: todos los archivos están reconectados.':'Done: all files are relinked.','Ninguno coincide por nombre con los archivos que faltan.':'None of them match the missing files by name.',
 'Ese archivo no es un proyecto de xekuoia.':'That file isn’t a xekuoia project.','Armando el paquete…':'Building the package…',
 'El paquete supera los 4 GB. Guardá el proyecto liviano y llevá los archivos aparte.':'The package is over 4 GB. Save the light project and carry the files separately.',
-'El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto con archivos para no perderlos.':'The browser has no room to remember your files. Save the project with files so you don’t lose them.',
+'El navegador no tiene lugar para recordar tus archivos. Guardá el proyecto para no perderlos.':'The browser has no room to remember your files. Save the project so you don’t lose them.',
 'Track de audio':'Audio track',
 '¿Ajustar el proyecto al track?':'Fit the project to the track?','Dejar como está':'Leave it as is','Ajustar':'Fit','El máximo es 10:00.':'The maximum is 10:00.','Si los igualás, el loop termina junto con la canción y no la corta a mitad de camino. Después lo podés cambiar con ♪ junto al loop.':'If you match them, the loop ends with the song instead of cutting it halfway. You can change it later with ♪ next to the loop.','Estilo':'Style','Tempo':'Tempo','Loop':'Loop','Capturar cuadro (PNG)':'Capture frame (PNG)','Antes de empezar elegís dónde guardarlo, y el video se va escribiendo directo en el disco: no ocupa memoria y, si algo se corta, lo grabado hasta ese momento queda en el archivo.':'Before starting you pick where to save it, and the video is written straight to disk: it uses no memory and, if something cuts out, everything recorded up to then stays in the file.','Si el disco se llena, la grabación se detiene sola y guarda lo que tenía.':'If the disk fills up, recording stops on its own and keeps what it had.','No cambies de pestaña ni minimices esta ventana mientras grabás.':'Don’t switch tabs or minimize this window while recording.','Si algo se corta antes de detener, se pierde.':'If something cuts out before you stop, it’s lost.','Para shows largos usá xekuoia.com/app en Chrome o Edge: ahí se graba directo al disco.':'For long shows use xekuoia.com/app in Chrome or Edge: there it records straight to disk.','Grabar el show':'Record the show','Grabar video':'Record video','Grabar lo que se ve mientras tocás':'Record what you see while you play','Graba lo que se ve en el monitor, con el sonido, mientras tocás. Sirve para registrar el show entero.':'Records what the monitor shows, with the sound, while you play. Use it to capture the whole show.','Calidad':'Quality','Liviana':'Light','Alta':'High','Grabar también el sonido':'Record the sound too','El de la entrada en vivo.':'From the live input.','El del track cargado.':'From the loaded track.','Todavía no hay sonido cargado.':'No sound loaded yet.','Empezar a grabar':'Start recording','Detener y guardar':'Stop and save','Detener':'Stop','Grabando el show directo al disco.':'Recording the show straight to disk.','Grabando el show.':'Recording the show.','Grabando. Dale Play para que se mueva.':'Recording. Press Play to get it moving.','Detené la grabación del show antes de exportar.':'Stop the show recording before exporting.','Este navegador no puede grabar video. Usá Chrome o Edge.':'This browser can’t record video. Use Chrome or Edge.','No se pudo empezar a grabar.':'Couldn’t start recording.','No se pudo abrir el archivo en el disco: se graba en la memoria del navegador.':'Couldn’t open the file on disk: recording to browser memory.','No se pudo seguir escribiendo el archivo (¿disco lleno?). Lo grabado hasta acá quedó guardado.':'Couldn’t keep writing the file (disk full?). Everything up to here is saved.','Se llegó al máximo de memoria para grabar (2 GB). Se detiene y se guarda.':'Reached the 2 GB recording memory limit. Stopping and saving.','La grabación ya ocupa 1,5 GB de memoria. A los 2 GB se detiene y se guarda sola.':'The recording is using 1.5 GB of memory. At 2 GB it stops and saves on its own.','La grabación se cortó por un error del navegador. Se guarda lo que había.':'The browser stopped the recording with an error. Saving what was there.','El archivo quedó guardado hasta donde se pudo escribir.':'The file is saved up to where it could be written.','Elegí una capa para ver su fuente.':'Pick a layer to see its source.','MIDI apagado.':'MIDI off.','Encender MIDI':'Turn MIDI on','Apagar MIDI':'Turn MIDI off','Reconectar':'Reconnect','Si el controlador dejó de responder, lo desconecta y lo vuelve a conectar':'If the controller stopped responding, this disconnects and reconnects it','MIDI apagado. El controlador ya no mueve nada.':'MIDI off. The controller no longer moves anything.','MIDI reconectado.':'MIDI reconnected.','MIDI encendido. Conectá el controlador por USB.':'MIDI on. Plug the controller in by USB.','Mientras está apagado, el controlador no mueve nada. El teclado de la compu sigue funcionando.':'While it’s off, the controller doesn’t move anything. The computer keyboard still works.','Escenas':'Scenes','Corte':'Cut','Shift + 1 a 8':'Shift + 1 to 8','Guardar':'Save','Transición':'Transition','Transición entre escenas':'Transition between scenes','Guardar lo que se ve ahora en un casillero':'Save what you see now into a slot','Disparan las escenas 1 a 8':'Fire scenes 1 to 8','Elegí un casillero para guardar lo que se ve ahora.':'Pick a slot to save what you see now.','1 beat':'1 beat','2 beats':'2 beats','4 beats':'4 beats','8 beats':'8 beats','Ajustar el loop al largo del track':'Fit the loop to the track length','Grabar movimientos':'Record moves','Grabar movimientos (G)':'Record moves (G)','Sonido':'Sound','Salida':'Output','Pantalla completa':'Full screen','Monitor':'Monitor',
 'Soltá tus archivos':'Drop your files','Cada imagen o video entra como capa nueva. La música marca el pulso.':'Each image or video comes in as a new layer. Music sets the pulse.',
@@ -3946,7 +3981,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
-'Calidad en vivo':'Live quality','Guardar en una carpeta':'Save in a folder','Guardar en un .zip':'Save as a .zip','Guardar sin archivos':'Save without files','Abrir carpeta':'Open folder','Abrir archivo .zip o .json':'Open .zip or .json file','Elegir la carpeta':'Choose the folder','Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Es lo mejor para llevar un show armado.':'Creates a folder with the project, its scenes and another folder, media, with your videos, photos and music. The best way to carry a finished show.','Lo mismo en un solo archivo. Se abre directo, sin descomprimir.':'The same in a single file. It opens as it is, no need to unzip.','Pesa pocos KB, pero tus videos y tu música no van adentro: hay que tenerlos aparte.':'It weighs a few KB, but your videos and music are not inside: you have to keep them yourself.','Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Al volver a guardar, actualiza la misma.':'Creates a folder with the project, its scenes and another folder, media, with your videos, photos and music. Saving again updates the same one.','Lo mismo en un solo archivo, para otra compu o como respaldo. Se abre sin descomprimir.':'The same in a single file, for another computer or as a backup. It opens without unzipping.','Un .json de pocos KB. Al abrirlo, la app te pide la carpeta donde están tus archivos.':'A .json of a few KB. When you open it, the app asks for the folder where your files are.','Guardando en la carpeta…':'Saving in the folder…','Abriendo el proyecto…':'Opening the project…','Buscando en la carpeta…':'Looking in the folder…','El paquete supera los 4 GB. Guardalo en una carpeta.':'The package is over 4 GB. Save it in a folder.','No se pudo armar el paquete: un archivo dejó de estar disponible. Si estaba en un pendrive, conectalo.':'The package could not be made: a file is no longer available. If it was on a USB stick, plug it in.','No se pudo usar esa carpeta. Probá con otra, por ejemplo dentro de Documentos.':'That folder could not be used. Try another one, for example inside Documents.','No se pudo guardar en la carpeta. Fijate que haya lugar y que el disco siga conectado.':'Could not save in the folder. Check that there is room and that the disk is still plugged in.','En esa carpeta no hay un proyecto de xekuoia.':'There is no xekuoia project in that folder.','El navegador no dio permiso para abrirlos. Elegí la carpeta donde están.':'The browser did not allow opening them. Choose the folder where they are.','Ahí no está ninguno de los archivos que faltan.':'None of the missing files are there.','Instalar xekuoia':'Install xekuoia','xekuoia quedó instalada. Buscala entre tus programas.':'xekuoia is installed. Find it among your programs.','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
+'Calidad en vivo':'Live quality','Guardar una copia en otro lugar':'Save a copy somewhere else','Guardar una copia en otro lugar (app de escritorio)':'Save a copy somewhere else (desktop app)','Descarga un .zip con el proyecto, todas sus escenas y cada video, foto, tema y fuente que usa. Se abre así como está, sin descomprimir.':'Downloads a .zip with the project, all its scenes and every video, photo, track and font it uses. It opens as it is, no need to unzip.','Guarda en tu compu una carpeta con el proyecto, todas sus escenas y una copia de cada video, foto, tema y fuente que usa. No depende de los originales.':'Saves a folder on your computer with the project, all its scenes and a copy of every video, photo, track and font it uses. It doesn’t depend on the originals.','Otra carpeta igual de completa, por ejemplo en un pendrive para llevarla a otra compu.':'Another folder, just as complete, for example on a USB stick to take to another computer.','Abrir un .zip':'Open a .zip','Abrir una carpeta':'Open a folder','Elegí dónde guardar tus proyectos. Te lo pregunto solo esta vez.':'Choose where to save your projects. I only ask this once.','Ahí hay varios proyectos. Abrí la carpeta de uno.':'There are several projects there. Open the folder of one of them.','Buscar':'Find','Siempre guarda el proyecto completo: escenas, capas y una copia de cada video, foto, tema y fuente. En el navegador baja un .zip, que se abre sin descomprimir. En la app de escritorio deja una carpeta en tu compu, y al volver a guardar actualiza la misma.':'It always saves the whole project: scenes, layers and a copy of every video, photo, track and font. In the browser it downloads a .zip, which opens without unzipping. In the desktop app it leaves a folder on your computer, and saving again updates the same one.','Elegir la carpeta':'Choose the folder','Guardando en la carpeta…':'Saving in the folder…','Abriendo el proyecto…':'Opening the project…','Buscando en la carpeta…':'Looking in the folder…','No se pudo armar el paquete: un archivo dejó de estar disponible. Si estaba en un pendrive, conectalo.':'The package could not be made: a file is no longer available. If it was on a USB stick, plug it in.','No se pudo usar esa carpeta. Probá con otra, por ejemplo dentro de Documentos.':'That folder could not be used. Try another one, for example inside Documents.','No se pudo guardar en la carpeta. Fijate que haya lugar y que el disco siga conectado.':'Could not save in the folder. Check that there is room and that the disk is still plugged in.','En esa carpeta no hay un proyecto de xekuoia.':'There is no xekuoia project in that folder.','El navegador no dio permiso para abrirlos. Elegí la carpeta donde están.':'The browser did not allow opening them. Choose the folder where they are.','Ahí no está ninguno de los archivos que faltan.':'None of the missing files are there.','Instalar xekuoia':'Install xekuoia','xekuoia quedó instalada. Buscala entre tus programas.':'xekuoia is installed. Find it among your programs.','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
 'Automática':'Automatic',
 'Completa':'Full',
 'Mitad':'Half',
@@ -3978,7 +4013,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[3]||''}`],[/^(Cancelado\. )?Videos aligerados: (\d+)\. Guardá el proyecto con archivos para conservarlos\.(?: No se pudieron convertir: (\d+)\.)?$/,m=>`${m[1]?'Canceled. ':''}Videos lightened: ${m[2]}. Save the project with files to keep them.${m[3]?` Could not convert: ${m[3]}.`:''}`],[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[3]||''}`],[/^(Cancelado\. )?Videos aligerados: (\d+)\. Guardá el proyecto para conservarlos\.(?: No se pudieron convertir: (\d+)\.)?$/,m=>`${m[1]?'Canceled. ':''}Videos lightened: ${m[2]}. Save the project to keep them.${m[3]?` Could not convert: ${m[3]}.`:''}`],[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],
@@ -3996,11 +4031,10 @@ const PATS=[[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[
  [/^Fuente agregada: (.+)\.$/,m=>`Font added: ${m[1]}.`],
  [/^No encontré "(.+)" en Google Fonts\. Revisá cómo se escribe o pegá el enlace de la fuente\.$/,m=>`Couldn’t find "${m[1]}" on Google Fonts. Check the spelling or paste the font’s link.`],
  [/^Faltan (1 archivo|\d+ archivos) de este proyecto\. Elegí la carpeta.*$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from this project. Choose the folder where they are, for example the project’s: it looks inside and connects them. You can also drop them here.`],
- [/^Conecté (1 archivo|\d+ archivos)\. Los que quedan no están ahí\.$/,m=>`Connected ${m[1].replace('archivos','files').replace('archivo','file')}. The rest are not there.`],[/^Proyecto guardado en la carpeta (.+)\.$/,m=>`Project saved in the folder ${m[1]}.`],[/^Guardando en la carpeta… (\d+ %)$/,m=>`Saving in the folder… ${m[1]}`],[/^Armando el paquete… (\d+ %)$/,m=>`Building the package… ${m[1]}`],[/^Se guardó, pero faltan: (.+)\.$/,m=>`Saved, but these are missing: ${m[1]}.`],
+ [/^Conecté (1 archivo|\d+ archivos)\. Los que quedan no están ahí\.$/,m=>`Connected ${m[1].replace('archivos','files').replace('archivo','file')}. The rest are not there.`],[/^Proyecto guardado en la carpeta (.+)\.$/,m=>`Project saved in the folder ${m[1]}.`],[/^Guardando en la carpeta… (\d+ %)$/,m=>`Saving in the folder… ${m[1]}`],[/^Armando el paquete… (\d+ %)$/,m=>`Building the package… ${m[1]}`],[/^Se guardó, pero (?:falta|faltan): (.+?)(?: y (\d+) más)?\.(Buscar)?$/,m=>`Saved, but missing: ${m[1]}${m[2]?` and ${m[2]} more`:''}.`],[/^Copia guardada en la carpeta (.+)\.$/,m=>`Copy saved in the folder ${m[1]}.`],[/^Ese archivo lo (?:usa la escena|usan las escenas) (.+)\. Para quitarlo, primero sacalo de ahí\.$/,m=>`That file is used by scene ${m[1]}. To remove it, take it out of there first.`],
  [/^Faltan (1 archivo|\d+ archivos) de la sesión anterior\.$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from the last session.`],
  [/^Proyecto abierto: (.+)\. Las capas están ocultas: lanzalas con el ojo o las teclas\.$/,m=>`Project opened: ${m[1]}. Layers are hidden: launch them with the eye or the keys.`],
  [/^Proyecto abierto: (.+)\.$/,m=>`Project opened: ${m[1]}.`],
- [/^No entraron al paquete porque faltan: (.+)\.$/,m=>`Left out of the package because they’re missing: ${m[1]}.`],
  [/^(Video|Imagen|Track de audio), ([\d,]+) MB$/,m=>`${T_(m[1])}, ${m[2].replace(',','.')} MB`],
  [/^(\d+) efectos?$/,m=>`${m[1]} effect${m[1]==='1'?'':'s'}`],
  [/^(\d+) efectos? sobre todo$/,m=>`${m[1]} effect${m[1]==='1'?'':'s'} on everything`],

@@ -87,7 +87,7 @@ function cmdItems(){const L=selLayer(),out=[];
   for(const t of SRC)out.push({g:'Nueva capa',label:U[t].name,hint:U[t].desc,hue:HUE.fuentes,run:()=>{$('#addRow').hidden=false;$(`#addRow [data-add="${t}"]`)?.click();}});
   const A=(label,run,k)=>out.push({g:'Acciones',label,hint:k||'',run});
   A('Exportar',click('#expBtn'));A('Grabar video',click('#vidBtn'));A('Capturar cuadro',click('#capBtn'));A('Grabar movimientos',click('#recBtn'),'G');
-  A('Guardar proyecto',click('#saveLight'),'Ctrl S');A('Abrir proyecto',click('#openProj'),'Ctrl O');A('Proyecto nuevo',click('#newProj'));
+  A('Guardar proyecto',()=>saveProject(),'Ctrl S');A('Abrir proyecto',()=>openProject(),'Ctrl O');A('Proyecto nuevo',click('#newProj'));
   A('Modo Escenas',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else openDrawer('scenes');},'M');A('Guardar escena',()=>saveNext());A('Abrir media',()=>openDrawer('media'));
   A('Sonido',()=>{if(PHONE.matches)setMT('ajustes');$('#sndBtn').click();});A('MIDI',()=>{if(PHONE.matches)setMT('ajustes');$('#midiBtn').click();});A('Salida en vivo',()=>{if(PHONE.matches)setMT('ajustes');$('#outBtn').click();});
   A('Pantalla completa',click('#fsBtn'),'F');if(!PHONE.matches)A('Mostrar u ocultar el panel',()=>setPanel(!document.body.classList.contains('pnar')),'P');A('Cómo usar xekuoia',click('#helpBtn'));
