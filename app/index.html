@@ -1105,6 +1105,8 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 .mgal>.mnone{opacity:.7}
 #liteStop[hidden]{display:none}
 .mi[hidden]{display:none}
+.rnote{color:#ffb4a8;margin:0 0 10px}
+#relink .acts [hidden],.popt[hidden]{display:none}
 </style>
 </head>
 <body data-layout="side">
@@ -1225,9 +1227,10 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 <div class="sheet" id="projSheet" role="dialog" aria-labelledby="projT" style="--o:top left">
   <h3 id="projT">Proyecto</h3>
   <label class="pfield"><span>Nombre</span><input id="projNameIn" type="text" maxlength="60" aria-label="Nombre del proyecto"></label>
-  <div class="popt"><button class="btn solid" id="saveLight">Guardar proyecto</button><p>Un archivo liviano, de pocos KB, con capas, efectos, animaciones y estilos. Tus videos, imágenes y música no van adentro: al abrirlo, los volvés a soltar. <kbd>Ctrl</kbd> <kbd>S</kbd></p></div>
-  <div class="popt"><button class="btn" id="saveZip">Guardar con archivos (.zip)</button><p>Todo junto en un paquete para llevarlo a otra compu o guardarlo de respaldo. Pesa lo que pesen tus archivos. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></p></div>
-  <div class="acts2"><button class="btn" id="openProj">Abrir proyecto</button><input type="file" id="openIn" accept=".json,.zip,application/json,application/zip" hidden><button class="btn" id="newProj">Proyecto nuevo</button></div>
+  <div class="popt" id="saveDirOpt"><button class="btn solid" id="saveDir">Guardar en una carpeta</button><p>Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Es lo mejor para llevar un show armado. <kbd>Ctrl</kbd> <kbd>S</kbd></p></div>
+  <div class="popt"><button class="btn" id="saveZip">Guardar en un .zip</button><p>Lo mismo en un solo archivo. Se abre directo, sin descomprimir. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></p></div>
+  <div class="popt"><button class="btn" id="saveLight">Guardar sin archivos</button><p>Pesa pocos KB, pero tus videos y tu música no van adentro: hay que tenerlos aparte.</p></div>
+  <div class="acts2"><button class="btn" id="openDir">Abrir carpeta</button><button class="btn" id="openProj">Abrir archivo .zip o .json</button><input type="file" id="openIn" accept=".json,.zip,application/json,application/zip" hidden><input type="file" id="openDirIn" webkitdirectory hidden><button class="btn" id="newProj">Proyecto nuevo</button></div>
   <div class="popt" id="diskOpt"><p style="margin:0">Copias para recuperar la sesión si algo se cuelga: <b id="diskUse">nada</b></p><p>Los videos de más de 300 MB no se copian: se vuelven a abrir desde su archivo, así que dejá conectado el disco o pendrive donde están. Las copias de lo que ya no usás se borran solas.</p><button class="btn" id="diskFree" style="margin-top:8px" disabled>Liberar espacio</button></div>
   <p class="note" style="margin:0">Si cerrás la pestaña sin guardar, la app te ofrece recuperar la sesión al volver a abrirla. Para retomar este trabajo cuando quieras, guardalo acá. También podés soltar un proyecto sobre el monitor para abrirlo.</p>
 </div>
@@ -1260,7 +1263,7 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
   <div class="dlg">
     <h3 id="unsT">Este proyecto no está guardado</h3>
     <p>Si seguís, se pierden los cambios. Para volver a abrir esta sesión más adelante, guardala antes.</p>
-    <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn" id="unsLight">Guardar proyecto</button><button class="btn solid" id="unsZip">Guardar con archivos</button></div>
+    <div class="acts uns"><button class="btn" id="unsCancel">Cancelar</button><button class="btn" id="unsDiscard">No guardar</button><button class="btn" id="unsLight">Guardar sin archivos</button><button class="btn solid" id="unsZip">Guardar con archivos</button></div>
   </div>
 </div>
 <div class="veil" id="rescue" role="alertdialog" aria-modal="true" aria-labelledby="rescT">
@@ -1296,7 +1299,7 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
   <div class="dlg">
     <h3 id="relinkT">Reconectar archivos</h3>
     <div id="relinkBody"></div>
-    <div class="acts"><button class="btn" id="relinkClose">Seguir sin estos archivos</button><button class="btn solid" id="relinkPerm" hidden>Abrir desde su lugar</button><label class="btn solid" id="relinkPick" style="position:relative;cursor:pointer">Elegir archivos<input type="file" id="relinkIn" multiple accept="image/*,video/*,audio/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+    <div class="acts"><button class="btn" id="relinkClose">Seguir sin estos archivos</button><button class="btn" id="relinkPerm" hidden>Abrir desde su lugar</button><button class="btn solid" id="relinkDir">Elegir la carpeta</button><input type="file" id="relinkDirIn" webkitdirectory hidden><label class="btn" id="relinkPick" style="position:relative;cursor:pointer">Elegir archivos<input type="file" id="relinkIn" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
   </div>
 </div>
 <input type="file" id="modelIn" multiple accept=".obj,.mtl,.glb,.gltf,.stl,.svg,image/*" hidden>
@@ -1872,14 +1875,26 @@ function videosNow(t){const M=timeAt(S.master.fx,t).tq,m=new Map();for(const L o
 function runVideos(t,on,phase){
   const want=videosNow(t),top=on&&liveNow()?+TOPE.v:0,still=new Set();
   if(top&&want.size>top){const order=[...want.keys()].map((el,i)=>[el,VST.get(el)?.seq||1e9+i]).sort((a,b)=>b[1]-a[1]);for(const [el] of order.slice(top))still.add(el);}
-  for(const b of BIN){if(b.kind!=='video')continue;const el=b.el,w=want.get(el);
+  for(const b of BIN){if(b.kind!=='video'||b.parked)continue;const el=b.el,w=want.get(el);
     if(!on||still.has(el)){el.pause();continue;}
     if(!w){if(!el.paused)el.pause();VST.delete(el);if(el.currentTime>.05&&!el.seeking)el.currentTime=0;continue;}
     const st=VST.get(el);
     if(el.paused){if(phase&&Math.abs(el.currentTime-w.at)>.05)el.currentTime=w.at;VST.set(el,{off:el.currentTime-w.at,vel:w.vel,seq:++vSeq});el.playbackRate=w.vel;el.play().catch(()=>{});}
     else if(!st||st.vel!==w.vel){VST.set(el,{off:el.currentTime-w.at,vel:w.vel,seq:st?.seq||++vSeq});el.playbackRate=w.vel;}
     else if(phase)steerVideo(el,w,st);}}
-function syncVideos(){runVideos(S.t,S.playing,false);}
+function syncVideos(){wakeUsed();runVideos(S.t,S.playing,false);clearTimeout(parkT);parkT=setTimeout(parkVideos,1500);}
+/* a show with 12 scenes has dozens of videos, and each open one holds a decoder and memory of the graphics card, even when it is not seen.
+   Only WARM stay open: the ones of these layers, then the next scene, the previous one and so on. The rest close and open again when they are needed */
+const WARM=16;let parkT=0;
+const clipIds=ls=>(Array.isArray(ls)?ls:[]).flatMap(l=>[l?.p?.clip?.v,l?.p?.img?.v]).filter(Boolean);
+function wakeVideo(b){if(b.kind!=='video'||!b.parked)return;b.parked=false;b.el.addEventListener('loadeddata',()=>{if(OUT)outSyncVideos();else{syncVideos();refresh();}},{once:true});b.el.src=b.url;}
+function wakeUsed(){const ids=new Set(clipIds(S.layers));for(const b of BIN)if(b.parked&&ids.has(b.id))wakeVideo(b);}
+function parkVideos(){if(SIMFIX)return;const open=BIN.filter(b=>b.kind==='video'&&!b.parked&&b.thumb&&b.url);if(open.length<=WARM&&!BIN.some(b=>b.parked))return;
+  const now=new Set(clipIds(S.layers)),order=new Set(now),n=SCN.slots.length,c=SCN.cur>=0?SCN.cur:0;
+  for(const d of [1,-1,2,-2,3])for(const id of clipIds(SCN.slots[((c+d)%n+n)%n]?.state.layers))order.add(id);
+  if(SCN.cur<0)for(const id of clipIds(SCN.slots[0]?.state.layers))order.add(id);for(const b of BIN)order.add(b.id);
+  let k=0;for(const id of order){const b=BIN.find(x=>x.id===id);if(!b||b.kind!=='video'||!b.url)continue;
+    if(k<WARM||now.has(id)){k++;wakeVideo(b);}else if(!b.parked&&b.thumb){b.parked=true;b.el.onerror=null;b.el.pause();b.el.removeAttribute('src');b.el.load();VST.delete(b.el);const v=VTEX.get(b.el);if(v){gl?.deleteTexture(v.tex);VTEX.delete(b.el);}}}}
 function buildBin(){
   if(OUT)return;if(OUTS.size||childWin)post({type:'bank',ids:BIN.map(b=>b.id)});
   const L=selLayer(),cur=L.type==='media'||L.type==='modelo'?L.p.clip.v:-1;
@@ -1910,7 +1925,9 @@ document.addEventListener('dragleave',e=>{if(hasFiles(e)){dragDepth=Math.max(0,d
 document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
 document.addEventListener('drop',e=>{if(!hasFiles(e)){const u=e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain');if(u&&/^https?:\/\//.test(u.trim())){e.preventDefault();mon.classList.remove('over');dragDepth=0;addLink(u.split('\n')[0]);}return;}e.preventDefault();dragDepth=0;mon.classList.remove('over');const fs=[...e.dataTransfer.files];const hp=grabHandles(e.dataTransfer);
   const go=()=>{if(RELINK.open){relinkFiles(fs);return;}const pj=fs.find(isProjectFile);if(pj){guard(()=>openProjectFile(pj));return;}addFiles(fs);};
-  if(hp)hp.then(hs=>{pairHandles(fs,hs);go();});else go();});
+  if(hp)hp.then(async hs=>{const dirs=(hs||[]).filter(h=>h&&h.kind==='directory');if(!dirs.length){pairHandles(fs,hs);go();return;}
+    const list=[];for(const d of dirs)await walkDir(d,0,dirs.length>1?d.name+'/':'',list);if(RELINK.open){relinkFiles(list.map(x=>x.file));return;}
+    if(list.some(x=>isProjJson(x.path)))guard(()=>openProjectList(list,dirs.length===1?dirs[0]:null));else addFiles(list.map(x=>x.file).filter(f=>/^(image|video|audio)\//.test(f.type)||isModelFile(f)));});else go();});
 /* file handles: asked for during the drop (the browser only allows it then), matched to the files by name and size */
 function grabHandles(dt){try{const its=[...dt.items].filter(i=>i.kind==='file');if(!its.length||typeof its[0].getAsFileSystemHandle!=='function')return null;
   return Promise.race([Promise.all(its.map(i=>i.getAsFileSystemHandle().catch(()=>null))),new Promise(r=>setTimeout(()=>r([]),1500))]);}catch(e){return null;}}
@@ -1924,7 +1941,7 @@ if(!OUT&&typeof window.showOpenFilePicker==='function'&&window.self===window.top
   e.preventDefault();const acc=inp.accept||'',accept={};
   for(const k of ['image','video','audio'])if(acc.includes(k+'/'))accept[k+'/*']=PICK_TYPES[k];
   if(/\.obj/.test(acc))accept['application/octet-stream']=['.obj','.mtl','.glb','.gltf','.stl'];
-  showOpenFilePicker({multiple:inp.multiple,types:[{description:inp.id==='trackIn'?'Audio':'Imágenes, videos y audio',accept}],excludeAcceptAllOption:false}).then(async hs=>{const fs=[];for(const h of hs){try{const f=await h.getFile();FH.set(f,h);fs.push(f);}catch(err){}}if(fs.length)PICK[inp.id](fs);})
+  showOpenFilePicker({multiple:inp.multiple,...(Object.keys(accept).length?{types:[{description:inp.id==='trackIn'?'Audio':'Imágenes, videos y audio',accept}]}:{}),excludeAcceptAllOption:false}).then(async hs=>{const fs=[];for(const h of hs){try{const f=await h.getFile();FH.set(f,h);fs.push(f);}catch(err){}}if(fs.length)PICK[inp.id](fs);})
     .catch(err=>{if(err&&err.name!=='AbortError'){try{inp.dataset.native='1';inp.click();}catch(e2){}}});},true);
 document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('text/uri-list'))e.preventDefault();});
 }
@@ -2943,7 +2960,7 @@ if(IN_ARTIFACT)window.claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
 async function saveFile(name,data,say){
   if(dl){try{await dl.save({filename:name,data});say('Guardado como '+name+'.');}
     catch(e){say(e&&e.code==='declined'?'No se guardó. Podés volver a intentarlo.':e&&e.code==='rate_limited'?'Ya hay un aviso abierto; esperá un momento.':'No se pudo guardar en esta vista. Abrí el artefacto en claude.ai desde la compu.');}return;}
-  if(!IN_ARTIFACT){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=Object.assign(document.createElement('a'),{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);say('Descargado: '+name+'.');return;}
+  if(!IN_ARTIFACT){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=Object.assign(document.createElement('a'),{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6e5);say('Descargado: '+name+'.');return;}
   say('Esta vista no permite guardar archivos. Abrí el artefacto en claude.ai desde el navegador de la compu.');}
 if(!OUT){
 const veil=$('#veil'),st=$('#dlgSt'),barI=$('#barI'),saveBtn=$('#dlgSave'),closeBtn=$('#dlgClose'),resV=$('#result');
@@ -3139,7 +3156,7 @@ function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='C
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
 /* while it copies the monitor, the output keeps no videos open: the main window already has them */
 function outSyncVideos(phase=true){if(MIR.on){for(const b of BIN)if(b.kind==='video'&&b.el.hasAttribute('src')){b.el.onerror=null;b.el.pause();b.el.removeAttribute('src');b.el.load();}return;}
-  for(const b of BIN)if(b.kind==='video'&&b.url&&!b.el.hasAttribute('src')){b.el.addEventListener('loadeddata',()=>outSyncVideos(),{once:true});b.el.src=b.url;}
+  const ids=new Set(clipIds(S.layers));for(const b of BIN)if(b.kind==='video'&&b.url&&ids.has(b.id)&&!b.el.hasAttribute('src')){b.el.addEventListener('loadeddata',()=>outSyncVideos(),{once:true});b.el.src=b.url;}
   const t=outT();runVideos(t,OC.playing,phase);if(!OC.playing)for(const [el,w] of videosNow(t))if(Math.abs(el.currentTime-w.at)>.05)el.currentTime=w.at;}
 /* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
    It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
@@ -3404,7 +3421,12 @@ function loadScenes(d,xf){clearScenes();if(!d||typeof d!=='object')return;if(Obj
     SCN.slots[i]={state:{layers:s.state.layers.slice(0,64),master:s.state.master&&typeof s.state.master==='object'?s.state.master:{}},thumb:typeof s.thumb==='string'&&THUMBRE.test(s.thumb)?s.thumb:''};});drawScenes();}
 let xfRaf=0;
 function xfKick(){if(S.playing||OUT||(AUD.mode==='live'&&AUD.an)||xfRaf)return;const step=()=>{xfRaf=0;if(S.playing||(AUD.mode==='live'&&AUD.an))return;render(S.t);if(XF.on)xfRaf=requestAnimationFrame(step);};xfRaf=requestAnimationFrame(step);}
+let sceneTurn=0;
 function recallScene(i,o={}){if(OUT)return;const s=SCN.slots[i];if(!s){if(!o.fromCtl)saveScene(i);else toast(`La escena ${i+1} está vacía.`);return;}
+  /* its videos are opened first, while the current scene stays on screen, so it never starts in black */
+  const turn=++sceneTurn;if(!o.ready){const ids=new Set(clipIds(s.state.layers)),cold=BIN.filter(b=>b.kind==='video'&&ids.has(b.id)&&(b.parked||b.el.readyState<1));
+    if(cold.length){const all=cold.map(b=>new Promise(ok=>{b.el.addEventListener('loadeddata',ok,{once:true});wakeVideo(b);}));
+      Promise.race([Promise.all(all),new Promise(ok=>setTimeout(ok,900))]).then(()=>{if(turn===sceneTurn)recallScene(i,{...o,ready:true});});return;}}
   const sec=(XFOPTS[SCN.xf]||0)*60/S.bpm;if(sec>0)xfCapture(sec);
   const keepT=S.t;KEYSAVE=null;HELD.clear();
   hydrate({...serial(),layers:s.state.layers,master:s.state.master,scene:''},true);S.t=keepT;
@@ -4554,9 +4576,10 @@ body:`
 <section id="h-guardar"><h3>Exportar y guardar</h3>
 <dl>
 <dt>Exportar</dt><dd>Genera un MP4 del loop en Full HD, con el track si cargaste uno. Capturar cuadro guarda una imagen PNG.</dd>
-<dt>Guardar proyecto</dt><dd>Un archivo liviano (.json) con capas, efectos y animaciones. Tus archivos no van adentro: al abrirlo, la app te pide volver a soltarlos.</dd>
-<dt>Guardar con archivos</dt><dd>Un .zip con todo junto, para otra compu o como respaldo.</dd>
-<dt>Abrir</dt><dd>Desde el botón del proyecto o soltando el archivo sobre el monitor. Abre con solo el Fondo a la vista (o en negro, si no tiene) y las demás capas ocultas, con sus efectos listos: lanzalas con el ojo, las teclas o las escenas.</dd>
+<dt>Guardar en una carpeta</dt><dd>Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Al volver a guardar, actualiza la misma.</dd>
+<dt>Guardar en un .zip</dt><dd>Lo mismo en un solo archivo, para otra compu o como respaldo. Se abre sin descomprimir.</dd>
+<dt>Guardar sin archivos</dt><dd>Un .json de pocos KB. Al abrirlo, la app te pide la carpeta donde están tus archivos.</dd>
+<dt>Abrir</dt><dd>Desde el botón del proyecto o soltando el archivo o la carpeta sobre el monitor. Abre con solo el Fondo a la vista (o en negro, si no tiene) y las demás capas ocultas, con sus efectos listos: lanzalas con el ojo, las teclas o las escenas.</dd>
 </dl>
 <p>Cada sesión empieza de cero: si cerrás la pestaña sin guardar, el trabajo se pierde. El punto naranja junto al nombre del proyecto avisa que hay cambios sin guardar.</p></section>
 
@@ -4569,7 +4592,7 @@ body:`
 <tr><td><kbd>F</kbd></td><td>Pantalla completa</td></tr>
 <tr><td><kbd>1</kbd> a <kbd>9</kbd></td><td>Mostrar una sola capa (con las teclas activadas)</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>S</kbd></td><td>Guardar proyecto</td></tr>
-<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Guardar con archivos</td></tr>
+<tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Guardar en un .zip</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>O</kbd></td><td>Abrir proyecto</td></tr>
 <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Deshacer el último trazo de un dibujo o de una red de nodos</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>Cerrar paneles y ventanas</td></tr>
@@ -4785,7 +4808,7 @@ if(!OUT){$('#liteQ')?.addEventListener('click',e=>{const b=e.target.closest('[da
   $('#liteStop')?.addEventListener('click',()=>{LITE.stop=true;LITE.conv?.cancel().catch(()=>{});});}
 
 /* ================= projects: media cache, save, open, relink ================= */
-const PROJ={name:'Proyecto sin nombre'};
+const PROJ={name:'Proyecto sin nombre',folder:null};
 const IDB={db:null,put(k,v){return this._put(k,v);},get(k){return this._get(k);},_open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('xekuoia',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.db;},
   async _put(k,v){const db=await this._open();return new Promise((res,rej)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});},
   async _get(k){const db=await this._open();return new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});},
@@ -4819,16 +4842,20 @@ async function guardGo(save){const next=GUARD;closeGuard();if(save){const ok=awa
 function readBin(){try{return JSON.parse(localStorage.getItem('xekuoia-bin')||'null');}catch(e){return null;}}
 function resetBin(){for(const b of BIN)dropMedia(b);BIN.length=0;}
 /* bring media back: from memory, a bundle, the browser cache or the web; returns what is still missing */
+const FILERE=/^media\/[^\\/:*?"<>|]{1,120}$/;
 const cleanMedia=m=>m&&typeof m==='object'&&Number.isInteger(+m.id)&&+m.id>0&&+m.id<1e6?{id:+m.id,name:String(m.name||'archivo').slice(0,120),kind:m.kind==='video'?'video':m.kind==='model'?'model':'image',size:Number.isFinite(+m.size)?+m.size:0,
-  type:/^(image|video|audio|model)\/[\w.+-]+$/.test(m.type)?m.type:'',hash:/^[\w:.\/-]{1,200}$/.test(m.hash)?m.hash:'',url:typeof m.url==='string'&&/^https:\/\//.test(m.url)?m.url:undefined,thumb:typeof m.thumb==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.thumb)?m.thumb:undefined}:null;
+  type:/^(image|video|audio|model)\/[\w.+-]+$/.test(m.type)?m.type:'',hash:/^[\w:.\/-]{1,200}$/.test(m.hash)?m.hash:'',url:typeof m.url==='string'&&/^https:\/\//.test(m.url)?m.url:undefined,file:typeof m.file==='string'&&FILERE.test(m.file)?m.file:'',thumb:typeof m.thumb==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.thumb)?m.thumb:undefined}:null;
+/* files that come with the project (from its .zip or its folder), by file name; older ones were named by their hash */
+function fromBundle(bundle,m){for(const k of [m.file?m.file.slice(6):'',m.hash,m.name])if(k&&Object.hasOwn(bundle,k))return asMedia(bundle[k],m);return null;}
+function asMedia(b,m){const f=new File([b],m.name,{type:m.type||b.type||''}),h=FH.get(b);if(h)FH.set(f,h);return f;}
 async function restoreMedia(items,audio,bundle={},keep=[]){
   const missing=[];items=(Array.isArray(items)?items:[]).slice(0,200).map(cleanMedia).filter(Boolean);
-  audio=audio&&typeof audio==='object'&&typeof audio.hash==='string'?{name:String(audio.name||'track').slice(0,120),hash:audio.hash.slice(0,200),size:+audio.size||0}:null;
+  audio=audio&&typeof audio==='object'&&typeof audio.hash==='string'?{name:String(audio.name||'track').slice(0,120),hash:audio.hash.slice(0,200),size:+audio.size||0,file:typeof audio.file==='string'&&FILERE.test(audio.file)?audio.file:''}:null;
   for(const m of items){
     const mem=keep.find(b=>b.hash&&b.hash===m.hash&&b.blob);
     if(mem){addMedia(mem.blob,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
     if(m.url){addClipUrl(m.kind,m.url,m.name,m.id,refreshMedia);continue;}
-    const b=bundle[m.hash];if(b){addMedia(new File([b],m.name,{type:m.type||''}),m.name,m.id,refreshMedia,{hash:m.hash},m.kind);continue;}
+    const b=fromBundle(bundle,m);if(b){addMedia(b,m.name,m.id,refreshMedia,{hash:m.hash},m.kind);continue;}
     let rec=null;try{rec=m.hash?await IDB.get(m.hash):null;}catch(e){}
     if(rec&&rec.blob){addMedia(rec.blob,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);continue;}
     const hf=rec&&rec.handle?await fromHandle(rec.handle):null;
@@ -4837,8 +4864,8 @@ async function restoreMedia(items,audio,bundle={},keep=[]){
   }
   if(audio&&audio.hash){
     if(AHASH===audio.hash&&abuf){}
-    else{let blob=bundle[audio.hash]?new File([bundle[audio.hash]],audio.name):null;let rec=null;if(!blob){try{rec=await IDB.get(audio.hash);}catch(e){}if(rec)blob=rec.blob||(rec.handle?await fromHandle(rec.handle):null);}
-      if(blob)await loadAudio(blob,{hash:audio.hash,name:audio.name,noCache:!bundle[audio.hash],quiet:true});else missing.push({...audio,audio:true,kind:'audio',fh:rec&&rec.handle||null});}}
+    else{const own=fromBundle(bundle,audio);let blob=own,rec=null;if(!blob){try{rec=await IDB.get(audio.hash);}catch(e){}if(rec)blob=rec.blob||(rec.handle?await fromHandle(rec.handle):null);}
+      if(blob)await loadAudio(blob,{hash:audio.hash,name:audio.name,noCache:!own,quiet:true});else missing.push({...audio,audio:true,kind:'audio',fh:rec&&rec.handle||null});}}
   for(const m of items)if(m.id>=binId)binId=m.id+1;
   saveBin();return missing;
 }
@@ -4850,11 +4877,13 @@ async function saveProjectLight(){const data=projectData();await saveFile(`${pro
 /* minimal ZIP (stored, no compression: video and audio are already compressed) */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
-function makeZip(entries){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
-  for(const e of entries){const nm=enc.encode(e.name),d=e.data,crc=crc32(d),h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
-    parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);
-    c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length;}
+const dosNow=()=>{const d=new Date();return [d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,Math.max(0,d.getFullYear()-1980)<<9|d.getMonth()+1<<5|d.getDate()];};
+/* data: bytes, or a Blob that comes with its crc already worked out (it is not read into memory) */
+function makeZip(entries){const enc=new TextEncoder(),parts=[],cen=[],[tm,dt]=dosNow();let off=0;
+  for(const e of entries){const nm=enc.encode(e.name),d=e.data,len=d.size??d.length,crc=e.crc??crc32(d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,len,true);h.setUint32(22,len,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);
+    c.setUint32(20,len,true);c.setUint32(24,len,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+len;}
   const cs=cen.reduce((a,b)=>a+(b.byteLength??b.length),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
   return new Blob([...parts,...cen,end.buffer],{type:'application/zip'});}
 async function readZip(file){const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer),out={};let e=-1;
@@ -4866,35 +4895,101 @@ async function readZip(file){const buf=new Uint8Array(await file.arrayBuffer()),
     if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     out[name]=data;p+=46+nl+xl+cl;}
   return out;}
-async function saveProjectZip(){
-  const data=projectData(),entries=[],enc=new TextEncoder(),miss=[];toast('Armando el paquete…');
-  const getBlob=async(hash,mem)=>{if(mem)return mem;try{const r=await IDB.get(hash);return r&&r.blob;}catch(e){return null;}};
-  for(const m of data.media){if(m.url)continue;const b=await getBlob(m.hash,BIN.find(x=>x.id===m.id)?.blob);if(!b){miss.push(m.name);continue;}entries.push({name:`media/${m.hash}`,data:new Uint8Array(await b.arrayBuffer())});}
-  if(data.audio){const b=await getBlob(data.audio.hash,ABLOB);if(b)entries.push({name:`media/${data.audio.hash}`,data:new Uint8Array(await b.arrayBuffer())});}
-  entries.unshift({name:'project.json',data:enc.encode(JSON.stringify(data))});
-  const total=entries.reduce((a,e)=>a+e.data.length,0);if(total>3.9e9){toast('El paquete supera los 4 GB. Guardá el proyecto liviano y llevá los archivos aparte.');return false;}
-  await saveFile(`${projSlug()}.xekuoia.zip`,makeZip(entries),toast);markClean();
-  if(miss.length)toast('No entraron al paquete porque faltan: '+miss.join(', ')+'.');}
+async function crcBlob(b,step){let c=0xFFFFFFFF;for(let o=0;o<b.size;o+=8388608){const u=new Uint8Array(await b.slice(o,o+8388608).arrayBuffer());for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);step&&step(u.length);}return (c^0xFFFFFFFF)>>>0;}
+/* opens a project .zip without loading it whole: each file is a piece of the original */
+async function openZip(f){const out=Object.create(null),blank=[],T=Math.max(0,f.size-70000),tail=new DataView(await f.slice(T).arrayBuffer());let e=-1;
+  for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break;}if(e<0)throw new Error('zip');
+  const n=Math.min(tail.getUint16(e+10,true),2000),cs=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true);if(co+cs>f.size)throw new Error('zip');
+  const cb=await f.slice(co,co+cs).arrayBuffer(),dv=new DataView(cb),dec=new TextDecoder();let p=0;
+  for(let k=0;k<n&&p+46<=cb.byteLength;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(new Uint8Array(cb,p+46,nl)).replace(/\\/g,'/');p+=46+nl+xl+cl;
+    const lh=new DataView(await f.slice(lo,lo+30).arrayBuffer());if(lh.byteLength<30||lh.getUint32(0,true)!==0x04034b50)throw new Error('zip');
+    const at=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);if(at+size>f.size)throw new Error('zip');if(!size)continue;let b=f.slice(at,at+size);
+    if(method===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();else if(method!==0)continue;
+    if(name==='media/')blank.push(b);else out[name]=b;}
+  return {files:out,blank};}
+/* names that Windows, Mac and Linux accept, with the right extension, so the media folder can be opened with any player */
+const EXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/x-matroska':'mkv','video/x-m4v':'m4v','image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif','image/svg+xml':'svg','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/flac':'flac','model/x-xekuoia-obj':'xkobj'};
+function mediaFile(name,type,used){const m=/^(.*)\.([A-Za-z0-9]{1,5})$/.exec(name)||[0,name,''];
+  const ext=EXT[type]||m[2].toLowerCase()||'bin',base=m[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w ()-]+/g,'-').replace(/^[-. ]+|[-. ]+$/g,'').slice(0,60).trim()||'archivo';
+  let n=/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base)?base+'-':base,k=2,f=`${n}.${ext}`;while(used.has(f.toLowerCase()))f=`${n} (${k++}).${ext}`;used.add(f.toLowerCase());return 'media/'+f;}
+/* the project and the files it needs, each with its name inside media/ */
+async function projectPack(){for(const b of BIN)if(b.blob&&!b.hash)b.hash=await hashFile(b.blob,b.name);
+  const data=projectData(),files=[],miss=[],used=new Set(),seen=new Map(),all=[...data.media.filter(m=>!m.url),...(data.audio?[data.audio]:[])];
+  for(const m of all){let b=m===data.audio?ABLOB:BIN.find(x=>x.id===m.id)?.blob;if(!b)try{const rec=m.hash&&await IDB.get(m.hash);b=rec&&(rec.blob||rec.handle&&await fromHandle(rec.handle));}catch(e){}
+    if(b)try{await b.slice(0,1).arrayBuffer();}catch(e){b=null;}
+    if(!b){miss.push(m.name);continue;}
+    if(m.hash&&seen.has(m.hash)){m.file=seen.get(m.hash);continue;}
+    m.file=mediaFile(m.name,m.type||b.type,used);seen.set(m.hash,m.file);files.push({name:m.file,data:b});}
+  return {data,files,miss,total:files.reduce((a,f)=>a+f.data.size,0)};}
+const LEEME='Este es un proyecto de xekuoia (https://xekuoia.com/app).\r\n\r\nPara abrirlo: en xekuoia, tocá el nombre del proyecto, arriba a la izquierda, y elegí "Abrir archivo .zip o .json" o "Abrir carpeta". También podés soltar el .zip o la carpeta sobre el monitor.\r\n\r\nNo hace falta descomprimir el .zip. Si lo descomprimís, abrí la carpeta entera: project.json busca tus archivos en la carpeta media.\r\n';
+let SAVING=false;
+async function saveProjectZip(){if(SAVING)return false;SAVING=true;
+  try{toast('Armando el paquete…');const {data,files,miss,total}=await projectPack();
+    if(total>3.9e9){toast('El paquete supera los 4 GB. Guardalo en una carpeta.');return false;}
+    let done=0;for(const f of files)f.crc=await crcBlob(f.data,n=>{done+=n;if(total>5e7)toast(`Armando el paquete… ${Math.round(done/total*100)} %`);});
+    const enc=new TextEncoder();
+    await saveFile(`${projSlug()}.xekuoia.zip`,makeZip([{name:'project.json',data:enc.encode(JSON.stringify(data))},{name:'LEEME.txt',data:enc.encode(LEEME)},...files]),toast);
+    if(miss.length){toast('No entraron al paquete porque faltan: '+miss.join(', ')+'.');return false;}markClean();
+  }catch(e){toast('No se pudo armar el paquete: un archivo dejó de estar disponible. Si estaba en un pendrive, conectalo.');return false;}finally{SAVING=false;}}
+/* a project as a folder: project.json and media/ next to it. Saving again writes only what changed */
+const canFolder=()=>typeof window.showDirectoryPicker==='function'&&window.self===window.top;
+async function saveProjectFolder(again){if(SAVING)return false;let dir=null;
+  try{if(again&&PROJ.folder){dir=PROJ.folder;if(await dir.queryPermission({mode:'readwrite'})!=='granted'&&await dir.requestPermission({mode:'readwrite'})!=='granted')dir=null;}
+    if(!dir){const where=await showDirectoryPicker({id:'xekuoia-proyectos',mode:'readwrite',startIn:'documents'});
+      if(PROJ.folder&&await where.isSameEntry(PROJ.folder))dir=where;
+      else for(let k=1;k<100&&!dir;k++){const n=projSlug()+(k>1?'-'+k:'');let old=null;try{old=await where.getDirectoryHandle(n);}catch(e){if(e.name==='TypeMismatchError')continue;}
+        if(!old)dir=await where.getDirectoryHandle(n,{create:true});else if(PROJ.folder&&await old.isSameEntry(PROJ.folder))dir=old;}}
+  }catch(e){if(e&&e.name==='AbortError')return false;toast('No se pudo usar esa carpeta. Probá con otra, por ejemplo dentro de Documentos.');return false;}
+  if(!dir)return false;SAVING=true;
+  try{toast('Guardando en la carpeta…');const {data,files,miss,total}=await projectPack(),md=await dir.getDirectoryHandle('media',{create:true});let done=0;
+    const put=async(d,n,b)=>{const w=await(await d.getFileHandle(n,{create:true})).createWritable();try{await w.write(b);await w.close();}catch(e){try{await w.abort();}catch(x){}throw e;}};
+    /* a name that is taken by a different file gets another one: what is in the folder is never written over */
+    for(const f of files){let n=f.name.slice(6),same=false;const base=n;for(let k=2;k<100;k++){let old=null;try{old=await(await md.getFileHandle(n)).getFile();}catch(e){}if(!old)break;
+        if(old.size===f.data.size&&await hashFile(old,'')===await hashFile(f.data,'')){same=true;break;}n=base.replace(/(\.\w+)$/,` v${k}$1`);}
+      if(n!==base)for(const m of [...data.media,...(data.audio?[data.audio]:[])])if(m.file===f.name)m.file='media/'+n;
+      if(!same)await put(md,n,f.data);done+=f.data.size;if(total>5e7)toast(`Guardando en la carpeta… ${Math.round(done/total*100)} %`);}
+    await put(dir,'project.json',JSON.stringify(data));await put(dir,'LEEME.txt',LEEME);PROJ.folder=dir;
+    if(miss.length){toast('Se guardó, pero faltan: '+miss.join(', ')+'.');return false;}markClean();toast(`Proyecto guardado en la carpeta ${dir.name}.`);
+  }catch(e){toast(e&&e.name==='QuotaExceededError'?'No hay lugar en ese disco para guardar el proyecto.':'No se pudo guardar en la carpeta. Fijate que haya lugar y que el disco siga conectado.');return false;}finally{SAVING=false;}}
+const saveProject=()=>PROJ.folder?saveProjectFolder(true):canFolder()?saveProjectFolder():saveProjectZip();
+/* every file of a folder, two levels down */
+async function walkDir(dir,depth=0,path='',out=[]){for await(const h of dir.values()){if(out.length>=2000)break;
+  if(h.kind==='directory'){if(depth<2)await walkDir(h,depth+1,path+h.name+'/',out);}else if(!/^\.|\.crswap$/.test(h.name))try{const file=await h.getFile();FH.set(file,h);out.push({path:path+h.name,file});}catch(e){}}return out;}
+const isProjJson=p=>/(^|\/)(project|[^/]*\.xekuoia)\.json$/i.test(p);
+function bundleOf(list,pj){const at=pj.path.slice(0,pj.path.lastIndexOf('/')+1),b=Object.create(null);for(const x of list)if(x!==pj&&x.path.startsWith(at))b[x.path.slice(x.path.lastIndexOf('/')+1)]=x.file;return b;}
+async function openProjectList(list,folder){const pj=list.filter(x=>isProjJson(x.path)).sort((a,b)=>a.path.split('/').length-b.path.split('/').length)[0];
+  if(!pj){const z=list.find(x=>/\.xekuoia\.zip$/i.test(x.path));if(z){await openProjectFile(z.file);return;}toast('En esa carpeta no hay un proyecto de xekuoia.');return;}
+  let data;try{data=JSON.parse(await pj.file.text());}catch(e){toast('Ese archivo no es un proyecto de xekuoia.');return;}
+  if(await openProjectData(data,bundleOf(list,pj))&&folder&&!pj.path.includes('/'))PROJ.folder=folder;}
+async function openProjectFolder(){if(!canFolder()){$('#openDirIn').click();return;}
+  let d;try{d=await showDirectoryPicker({id:'xekuoia-proyectos',startIn:'documents'});}catch(e){if(e&&e.name!=='AbortError')$('#openDirIn').click();return;}
+  toast('Abriendo el proyecto…');openProjectList(await walkDir(d),d);}
 const isProjectFile=f=>/\.xekuoia\.(json|zip)$/i.test(f.name)||/\.zip$/i.test(f.name)||(f.type==='application/json'||/\.json$/i.test(f.name));
 /* a project opens ready to play live: only the Fondo shows (or plain black if it has none) and every other layer waits hidden,
    effects untouched. Only for opening a file: undo and session rescue bring the layers back exactly as they were */
 function curtain(st){const ls=(Array.isArray(st.layers)?st.layers:[]).filter(l=>l&&typeof l==='object'&&SRC.includes(l.type)),fs=ls.filter(l=>l.type==='fondo');
   const base=fs.find(l=>l.vis!==false)||fs[0];let n=0;for(const l of ls){if(l!==base)n++;l.vis=l===base;}return n;}
 async function openProjectFile(f){
-  let data,bundle={};
-  try{if(/\.zip$/i.test(f.name)||f.type.includes('zip')){const z=await readZip(f);if(!z['project.json'])throw new Error('x');data=JSON.parse(new TextDecoder().decode(z['project.json']));
-      for(const k in z)if(k.startsWith('media/'))bundle[k.slice(6)]=z[k];}
+  let data,bundle=Object.create(null);
+  try{if(/\.zip$/i.test(f.name)||f.type.includes('zip')){const z=await openZip(f),list=Object.keys(z.files).map(path=>({path,file:z.files[path]})),pj=list.filter(x=>isProjJson(x.path)).sort((a,b)=>a.path.length-b.path.length)[0];if(!pj)throw new Error('x');
+      data=JSON.parse(await pj.file.text());bundle=bundleOf(list,pj);
+      /* packages from before 23/12/2026 could lose the names of some files; they come in the order of the list */
+      if(z.blank.length&&Array.isArray(data?.media))for(const m of data.media)if(m&&!m.hash&&!m.url&&!m.file&&z.blank.length){m.hash='r'+z.blank.length;bundle[m.hash]=z.blank.shift();}}
     else data=JSON.parse(await f.text());}
   catch(e){toast('Ese archivo no es un proyecto de xekuoia.');return;}
-  if(!data||typeof data!=='object'||data.app!=='xekuoia'||!data.state||typeof data.state!=='object'){toast('Ese archivo no es un proyecto de xekuoia.');return;}
+  await openProjectData(data,bundle);
+}
+async function openProjectData(data,bundle){
+  if(!data||typeof data!=='object'||data.app!=='xekuoia'||!data.state||typeof data.state!=='object'){toast('Ese archivo no es un proyecto de xekuoia.');return false;}
   const prev=projectData(),keep=BIN.slice(),hid=curtain(data.state);
   await applyProject(data,bundle,keep);
-  toast(`Proyecto abierto: ${PROJ.name}.${hid?' Las capas están ocultas: lanzalas con el ojo o las teclas.':''}`,{label:'Deshacer',fn:()=>applyProject(prev,{},BIN.slice())});
+  toast(`Proyecto abierto: ${PROJ.name}.${hid?' Las capas están ocultas: lanzalas con el ojo o las teclas.':''}`,{label:'Deshacer',fn:()=>applyProject(prev,{},BIN.slice())});return true;
 }
 async function applyProject(data,bundle={},keep=[]){
   pause();for(const sh of SHEETS())closeSheet(sh);const hold=keep.map(b=>({hash:b.hash,blob:b.blob}));
   for(const b of BIN)dropMedia(b,false);BIN.length=0;
-  hydrate(data.state,true);PROJ.name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,60):'Proyecto sin nombre';
+  PROJ.folder=null;hydrate(data.state,true);PROJ.name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,60):'Proyecto sin nombre';
   const v=data.view||{};S.selL=layerById(v.selL)?v.selL:(S.layers[S.layers.length-1]?.id||'master');S.tab=v.tab||'fuente';S.selU=v.selU||'grano';
   const L=selLayer();if(S.tab==='fuente'){if(L.type==='master')S.tab='tiempo';else S.selU=L.type;}
   if(!data.audio){abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';}
@@ -4904,28 +4999,37 @@ async function applyProject(data,bundle={},keep=[]){
   refreshMedia();buildBin();if(OUTS.size||childWin)sendAll();markClean();
   if(missing.length)openRelink(missing);mediaTidy();
 }
-function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.name='Proyecto sin nombre';
+function newProject(){const prev=projectData(),keep=BIN.slice();resetBin();abuf=null;ENVB=null;ENV=null;AHASH='';ABLOB=null;aname='';stopLive();PROJ.folder=null;PROJ.name='Proyecto sin nombre';
   clearScenes();S.fmt='16:9';blankScene(true);buildBin();drawSound();updateProjBtn();markClean();mediaTidy();
   toast('Proyecto nuevo.',{label:'Deshacer',fn:()=>applyProject(prev,{},keep)});}
 /* relink missing files */
-const RELINK={open:false,items:[]};
-function openRelink(items){RELINK.open=true;RELINK.items=items;drawRelink();$('#relink').classList.add('open');}
+const RELINK={open:false,items:[],note:''};
+function openRelink(items){RELINK.open=true;RELINK.items=items;RELINK.note='';drawRelink();$('#relink').classList.add('open');}
 function closeRelink(){RELINK.open=false;$('#relink').classList.remove('open');}
 const mb=n=>n?(n/1048576).toFixed(n<1048576*10?1:0).replace('.',',')+' MB':'';
 function drawRelink(){const left=RELINK.items.filter(m=>!m.done);
-  $('#relinkBody').innerHTML=`<p>${left.length?`Faltan ${left.length===1?'1 archivo':left.length+' archivos'} de este proyecto. Soltalos acá o elegilos: se reconectan por nombre y tamaño.`:'Listo: todos los archivos están reconectados.'}</p>
+  $('#relinkBody').innerHTML=`<p>${left.length?`Faltan ${left.length===1?'1 archivo':left.length+' archivos'} de este proyecto. Elegí la carpeta donde están, por ejemplo la del proyecto: los busca adentro y los conecta solos. También podés soltarlos acá.`:'Listo: todos los archivos están reconectados.'}</p>${RELINK.note&&left.length?`<p class="rnote" role="alert">${esc(RELINK.note)}</p>`:''}
    <ul class="rlist">${RELINK.items.map(m=>`<li class="${m.done?'ok':''}">${m.thumb?`<img src="${esc(m.thumb)}" alt="">`:`<span class="ph">${m.audio?'♪':''}</span>`}<span><b>${esc(m.name)}</b><small>${m.done?'Reconectado':(m.audio?'Track de audio':m.kind==='video'?'Video':m.kind==='model'?'Objeto 3D':'Imagen')+(m.size?', '+mb(m.size):'')}</small></span></li>`).join('')}</ul>`;
-  $('#relinkPick').hidden=!left.length;$('#relinkPerm').hidden=!left.some(m=>m.fh);$('#relinkPick').classList.toggle('solid',!left.some(m=>m.fh));$('#relinkClose').textContent=left.length?'Seguir sin estos archivos':'Cerrar';}
-async function relinkPerm(){let n=0,fail=0;
-  for(const m of RELINK.items){if(m.done||!m.fh)continue;const f=await fromHandle(m.fh,true);if(!f){fail++;continue;}m.done=true;n++;
-    if(m.audio)loadAudio(f,{hash:m.hash,name:m.name,noCache:true,quiet:true});else addMedia(f,m.name,m.id,refreshMedia,{hash:m.hash,noCache:true},m.kind);}
-  drawRelink();if(n)refreshMedia();
-  if(fail)toast(fail===1?'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':`No se pudieron abrir ${fail} archivos. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano.`);
-  else if(RELINK.items.every(m=>m.done))setTimeout(closeRelink,900);}
-function relinkFiles(files){let n=0;
-  for(const m of RELINK.items){if(m.done)continue;const f=files.find(x=>x.name===m.name&&(!m.size||x.size===m.size))||files.find(x=>x.name===m.name);if(!f)continue;m.done=true;n++;
-    if(m.audio)loadAudio(f,{quiet:true});else addMedia(f,m.name,m.id,refreshMedia,{},m.kind);}
-  drawRelink();if(!n)toast('Ninguno coincide por nombre con los archivos que faltan.');else{refreshMedia();if(RELINK.items.every(m=>m.done))setTimeout(closeRelink,900);}}
+  $('#relinkPick').hidden=!left.length;$('#relinkPerm').hidden=!left.some(m=>m.fh);$('#relinkDir').hidden=!left.length;$('#relinkClose').textContent=left.length?'Seguir sin estos archivos':'Cerrar';}
+/* the permission has to be asked for right on the click, for all the files at once: after the first wait the browser no longer accepts it */
+async function relinkPerm(){const todo=RELINK.items.filter(m=>!m.done&&m.fh),asked=todo.map(m=>{try{return m.fh.requestPermission({mode:'read'}).catch(()=>'');}catch(e){return Promise.resolve('');}});let n=0,gone=0;
+  for(let i=0;i<todo.length;i++){const m=todo[i];let f=null;try{if(await asked[i]==='granted'){f=await m.fh.getFile();FH.set(f,m.fh);}else f=await fromHandle(m.fh);}catch(e){gone++;}
+    if(f){relinkOne(m,f);n++;}}
+  const left=RELINK.items.filter(m=>!m.done&&m.fh).length;
+  RELINK.note=!left?'':gone===left?'Esos archivos ya no están donde estaban: se movieron, se borraron o falta conectar el disco. Elegí la carpeta donde están ahora.':'El navegador no dio permiso para abrirlos. Elegí la carpeta donde están.';
+  relinkEnd(n);}
+function relinkOne(m,f){const b=asMedia(f,{name:m.name,type:m.type||f.type});m.done=true;if(m.audio)loadAudio(b,{name:m.name,quiet:true});else addMedia(b,m.name,m.id,refreshMedia,{},m.kind);}
+function relinkEnd(n){drawRelink();if(n)refreshMedia();if(RELINK.items.every(m=>m.done))setTimeout(closeRelink,900);}
+/* by the name in the project folder, by name and size, and last by content, in case they were renamed */
+async function relinkFiles(files){let n=0;const left=()=>RELINK.items.filter(m=>!m.done);RELINK.note='';
+  for(const m of left()){const f=(m.file&&files.find(x=>x.name===m.file.slice(6)))||(m.hash&&files.find(x=>x.name===m.hash))||files.find(x=>x.name===m.name&&(!m.size||x.size===m.size));if(f){relinkOne(m,f);n++;}}
+  for(const m of left())if(/^h/.test(m.hash)&&m.size)for(const x of files)if(x.size===m.size&&await hashFile(x,'')===m.hash){relinkOne(m,x);n++;break;}
+  for(const m of left()){const f=files.find(x=>x.name===m.name);if(f){relinkOne(m,f);n++;}}
+  if(left().length)RELINK.note=n?'Conecté '+(n===1?'1 archivo':n+' archivos')+'. Los que quedan no están ahí.':'Ahí no está ninguno de los archivos que faltan.';
+  relinkEnd(n);}
+async function relinkFolder(){if(!canFolder()){$('#relinkDirIn').click();return;}
+  let d;try{d=await showDirectoryPicker({id:'xekuoia-media'});}catch(e){if(e&&e.name!=='AbortError')$('#relinkDirIn').click();return;}
+  RELINK.note='Buscando en la carpeta…';drawRelink();relinkFiles((await walkDir(d)).map(x=>x.file));}
 function updateProjBtn(){const b=$('#projName');if(b)b.textContent=PROJ.name;}
 if(!OUT){
   $('#projBtn').addEventListener('click',e=>{const sh=$('#projSheet');if(sh.classList.contains('open'))closeSheet(sh);else{$('#projNameIn').value=PROJ.name;openSheet(sh,e.currentTarget);drawDisk();}});
@@ -4935,10 +5039,17 @@ if(!OUT){
   $('#projNameIn').addEventListener('input',e=>{PROJ.name=e.target.value.trim()||'Proyecto sin nombre';updateProjBtn();persist();});
   $('#saveLight').addEventListener('click',saveProjectLight);
   $('#saveZip').addEventListener('click',saveProjectZip);
+  if(!canFolder()){$('#saveDirOpt').hidden=true;$('#saveZip').classList.add('solid');}
+  $('#saveDir').addEventListener('click',()=>saveProjectFolder());
+  $('#openDir').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(openProjectFolder);});
+  const listOf=e=>{const l=[...e.target.files].map(file=>({path:(file.webkitRelativePath||file.name).split('/').slice(1).join('/')||file.name,file}));e.target.value='';return l;};
+  $('#openDirIn').addEventListener('change',e=>{const l=listOf(e);if(l.length)openProjectList(l,null);});
+  $('#relinkDirIn').addEventListener('change',e=>{const l=listOf(e);if(l.length)relinkFiles(l.map(x=>x.file));});
+  $('#relinkDir').addEventListener('click',relinkFolder);
   $('#openIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openProjectFile(f);});
   $('#openProj').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(()=>$('#openIn').click());});
   $('#newProj').addEventListener('click',()=>{closeSheet($('#projSheet'));guard(newProject);});
-  $('#unsZip').addEventListener('click',()=>guardGo(saveProjectZip));
+  $('#unsZip').addEventListener('click',()=>guardGo(saveProject));
   $('#unsLight').addEventListener('click',()=>guardGo(saveProjectLight));
   $('#unsDiscard').addEventListener('click',()=>guardGo(null));
   $('#unsCancel').addEventListener('click',closeGuard);
@@ -4946,7 +5057,7 @@ if(!OUT){
   $('#relinkIn').addEventListener('change',e=>{relinkFiles([...e.target.files]);e.target.value='';});
   $('#relinkClose').addEventListener('click',closeRelink);$('#relinkPerm').addEventListener('click',relinkPerm);
   document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
-    if(k==='s'){e.preventDefault();e.shiftKey?saveProjectZip():saveProjectLight();}else if(k==='o'){e.preventDefault();guard(()=>$('#openIn').click());}});
+    if(k==='s'){e.preventDefault();e.shiftKey?saveProjectZip():saveProject();}else if(k==='o'){e.preventDefault();guard(()=>$('#openIn').click());}});
 }
 async function restoreSession(){const man=readBin();if(!man)return;const missing=await restoreMedia(man.items,man.audio);refreshMedia();
   if(missing.length)toast(`Faltan ${missing.length===1?'1 archivo':missing.length+' archivos'} de la sesión anterior.`,{label:'Reconectar',fn:()=>openRelink(missing)});}
@@ -5215,7 +5326,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
-'Calidad en vivo':'Live quality','Instalar xekuoia':'Install xekuoia','xekuoia quedó instalada. Buscala entre tus programas.':'xekuoia is installed. Find it among your programs.','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
+'Calidad en vivo':'Live quality','Guardar en una carpeta':'Save in a folder','Guardar en un .zip':'Save as a .zip','Guardar sin archivos':'Save without files','Abrir carpeta':'Open folder','Abrir archivo .zip o .json':'Open .zip or .json file','Elegir la carpeta':'Choose the folder','Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Es lo mejor para llevar un show armado.':'Creates a folder with the project, its scenes and another folder, media, with your videos, photos and music. The best way to carry a finished show.','Lo mismo en un solo archivo. Se abre directo, sin descomprimir.':'The same in a single file. It opens as it is, no need to unzip.','Pesa pocos KB, pero tus videos y tu música no van adentro: hay que tenerlos aparte.':'It weighs a few KB, but your videos and music are not inside: you have to keep them yourself.','Crea una carpeta con el proyecto, sus escenas y otra carpeta, media, con tus videos, fotos y música. Al volver a guardar, actualiza la misma.':'Creates a folder with the project, its scenes and another folder, media, with your videos, photos and music. Saving again updates the same one.','Lo mismo en un solo archivo, para otra compu o como respaldo. Se abre sin descomprimir.':'The same in a single file, for another computer or as a backup. It opens without unzipping.','Un .json de pocos KB. Al abrirlo, la app te pide la carpeta donde están tus archivos.':'A .json of a few KB. When you open it, the app asks for the folder where your files are.','Guardando en la carpeta…':'Saving in the folder…','Abriendo el proyecto…':'Opening the project…','Buscando en la carpeta…':'Looking in the folder…','El paquete supera los 4 GB. Guardalo en una carpeta.':'The package is over 4 GB. Save it in a folder.','No se pudo armar el paquete: un archivo dejó de estar disponible. Si estaba en un pendrive, conectalo.':'The package could not be made: a file is no longer available. If it was on a USB stick, plug it in.','No se pudo usar esa carpeta. Probá con otra, por ejemplo dentro de Documentos.':'That folder could not be used. Try another one, for example inside Documents.','No se pudo guardar en la carpeta. Fijate que haya lugar y que el disco siga conectado.':'Could not save in the folder. Check that there is room and that the disk is still plugged in.','En esa carpeta no hay un proyecto de xekuoia.':'There is no xekuoia project in that folder.','El navegador no dio permiso para abrirlos. Elegí la carpeta donde están.':'The browser did not allow opening them. Choose the folder where they are.','Ahí no está ninguno de los archivos que faltan.':'None of the missing files are there.','Instalar xekuoia':'Install xekuoia','xekuoia quedó instalada. Buscala entre tus programas.':'xekuoia is installed. Find it among your programs.','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
 'Automática':'Automatic',
 'Completa':'Full',
 'Mitad':'Half',
@@ -5264,7 +5375,8 @@ const PATS=[[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[
  [/^No pude leer (.+)\. Probá con OBJ, GLB o STL\.$/,m=>`Couldn’t read ${m[1]}. Try OBJ, GLB or STL.`],
  [/^Fuente agregada: (.+)\.$/,m=>`Font added: ${m[1]}.`],
  [/^No encontré "(.+)" en Google Fonts\. Revisá cómo se escribe o pegá el enlace de la fuente\.$/,m=>`Couldn’t find "${m[1]}" on Google Fonts. Check the spelling or paste the font’s link.`],
- [/^Faltan (1 archivo|\d+ archivos) de este proyecto\. Soltalos acá o elegilos: se reconectan por nombre y tamaño\.$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from this project. Drop them here or choose them: they relink by name and size.`],
+ [/^Faltan (1 archivo|\d+ archivos) de este proyecto\. Elegí la carpeta.*$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from this project. Choose the folder where they are, for example the project’s: it looks inside and connects them. You can also drop them here.`],
+ [/^Conecté (1 archivo|\d+ archivos)\. Los que quedan no están ahí\.$/,m=>`Connected ${m[1].replace('archivos','files').replace('archivo','file')}. The rest are not there.`],[/^Proyecto guardado en la carpeta (.+)\.$/,m=>`Project saved in the folder ${m[1]}.`],[/^Guardando en la carpeta… (\d+ %)$/,m=>`Saving in the folder… ${m[1]}`],[/^Armando el paquete… (\d+ %)$/,m=>`Building the package… ${m[1]}`],[/^Se guardó, pero faltan: (.+)\.$/,m=>`Saved, but these are missing: ${m[1]}.`],
  [/^Faltan (1 archivo|\d+ archivos) de la sesión anterior\.$/,m=>`${m[1]==='1 archivo'?'1 file is':m[1].replace(' archivos',' files are')} missing from the last session.`],
  [/^Proyecto abierto: (.+)\. Las capas están ocultas: lanzalas con el ojo o las teclas\.$/,m=>`Project opened: ${m[1]}. Layers are hidden: launch them with the eye or the keys.`],
  [/^Proyecto abierto: (.+)\.$/,m=>`Project opened: ${m[1]}.`],

@@ -27,6 +27,17 @@ jobs:
           EXE="$(cygpath -u "$LOCALAPPDATA")/Programs/xekuoia/xekuoia.exe"
           ls -la "$EXE"
           node test/smoke.js "$(cygpath -w "$EXE")"
+      - name: Descomprimir un proyecto con el Explorador de Windows
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:TEMP 'xekuoia-prueba.xekuoia.zip'
+          Set-Content -Path $zip -Stream Zone.Identifier -Value "[ZoneTransfer]`nZoneId=3"
+          $to = Join-Path $env:TEMP 'xk-proyecto'; New-Item -ItemType Directory $to | Out-Null
+          $sh = New-Object -ComObject Shell.Application
+          $sh.NameSpace($to).CopyHere($sh.NameSpace($zip).Items(), 0x614)
+          Start-Sleep 5
+          Get-ChildItem $to -Recurse | Format-Table FullName, Length, LastWriteTime
+          if (!(Test-Path "$to/project.json") -or !(Get-ChildItem "$to/media" -Filter *.png)) { throw 'faltan archivos al descomprimir' }
       - uses: actions/upload-artifact@v4
         with:
           name: xekuoia-windows

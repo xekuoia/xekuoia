@@ -41,6 +41,8 @@ function start() {
     desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
       .then(s => done(s.length ? { video: s[0], ...(process.platform === 'win32' ? { audio: 'loopback' } : {}) } : {})).catch(() => done({}));
   });
+  /* browsers refuse folders such as Documents or the desktop itself; here the page is ours and only writes the project folder it creates */
+  ses.on('file-system-access-restricted', (e, d, done) => done(isOurs(d.origin) ? 'allow' : 'deny'));
   screen.on('display-added', () => setTimeout(placeOutput, 800));
   openMain();
 }

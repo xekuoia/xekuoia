@@ -356,3 +356,5 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 .mgal>.mnone{opacity:.7}
 #liteStop[hidden]{display:none}
 .mi[hidden]{display:none}
+.rnote{color:#ffb4a8;margin:0 0 10px}
+#relink .acts [hidden],.popt[hidden]{display:none}
