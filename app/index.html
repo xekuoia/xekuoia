@@ -1104,6 +1104,7 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 .mgal>.mup:focus-within,.mgal>button:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
 .mgal>.mnone{opacity:.7}
 #liteStop[hidden]{display:none}
+.mi[hidden]{display:none}
 </style>
 </head>
 <body data-layout="side">
@@ -1127,6 +1128,7 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
   <button class="mi" id="pcolMi" aria-keyshortcuts="P"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v10h-11zM10 3v10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="ml">Ocultar panel</span><kbd>P</kbd></button>
   <div class="msep" role="separator"></div>
   <div class="mi mlang"><span class="ml">Idioma</span><div class="seg" id="langSeg" role="group" aria-label="Idioma"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div></div>
+  <button class="mi" id="instBtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true" style="width:15px;height:15px"><path d="M8 2.5v7M5 6.8l3 3 3-3M2.8 11.5v2h10.4v-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ml">Instalar xekuoia</span></button>
   <button class="mi" id="helpBtn" aria-haspopup="dialog" title="Cómo usar xekuoia"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:15px;height:15px"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.5c0 1.3-1.9 1.6-1.9 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg><span class="ml">Cómo usar xekuoia</span></button>
   <div class="msep" role="separator"></div>
   <a class="mi" id="donateBtn" href="https://github.com/sponsors/xekuoia" target="_blank" rel="noopener noreferrer" title="Apoyar xekuoia en GitHub Sponsors"><svg viewBox="0 0 16 16" aria-hidden="true" style="width:15px;height:15px"><path d="M8 13.6S2.2 10.2 2.2 6.1A2.9 2.9 0 0 1 8 4.7a2.9 2.9 0 0 1 5.8 1.4c0 4.1-5.8 7.5-5.8 7.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="ml">Apoyar xekuoia</span></a>
@@ -1708,6 +1710,8 @@ function addClip(blob,name,id,onReady,opts={}){
   if(isV&&!OUT&&blob instanceof File&&(!opts.noCache||FH.has(blob)))toMemory(item).then(()=>{if(BIN.includes(item))el.src=item.url;});else el.src=url;
   return item;
 }
+/* a video that is no longer used lets go of its decoder now; left alone, the browser keeps it until it feels like cleaning up */
+function dropMedia(b,revoke=true){const el=b.el;if(el&&el.tagName==='VIDEO'){el.onerror=null;el.pause();el.removeAttribute('src');el.load();const v=VTEX.get(el);if(v){gl?.deleteTexture(v.tex);VTEX.delete(el);}}if(revoke&&b.url)URL.revokeObjectURL(b.url);}
 /* videos: how many frames each one has shown, so a layer is only redrawn when its video really has a new frame */
 const VFRAME=new WeakMap();
 function countFrames(el){if(!el.requestVideoFrameCallback)return;VFRAME.set(el,0);const f=()=>{VFRAME.set(el,VFRAME.get(el)+1);el.requestVideoFrameCallback(f);};el.requestVideoFrameCallback(f);}
@@ -1877,7 +1881,7 @@ function runVideos(t,on,phase){
     else if(phase)steerVideo(el,w,st);}}
 function syncVideos(){runVideos(S.t,S.playing,false);}
 function buildBin(){
-  if(OUT)return;
+  if(OUT)return;if(OUTS.size||childWin)post({type:'bank',ids:BIN.map(b=>b.id)});
   const L=selLayer(),cur=L.type==='media'||L.type==='modelo'?L.p.clip.v:-1;
   $('#bin').innerHTML=BIN.map(b=>`<div class="clip${b.id===cur?' on':''}" data-id="${b.id}"><button class="use" aria-label="${L.type==='media'?'Usar':'Agregar como capa'} ${esc(b.name)}">${b.thumb?`<img src="${b.thumb}" alt="">`:''}</button><span class="k">${b.kind==='video'?'Video':b.kind==='model'?'3D':'Imagen'}</span><button class="x" aria-label="Quitar ${esc(b.name)} del banco">${IC.x}</button></div>`).join('')
    +(audioActive()?`<button class="music" id="musicTile" style="text-align:left"><span class="cap">${AUD.mode==='live'?(AUD.sys?'Audio de la compu':'Entrada en vivo'):'Track'}</span><b>${esc(AUD.mode==='live'?AUD.label:aname)}</b><div class="meter"><i id="meter"></i></div></button>`:'')
@@ -1887,7 +1891,7 @@ function buildBin(){
 if(!OUT){
 $('#bin').addEventListener('click',e=>{
   const tile=e.target.closest('.clip');if(!tile)return;const id=+tile.dataset.id;
-  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;b.el.pause?.();URL.revokeObjectURL(b.url);BIN.splice(i,1);
+  if(e.target.closest('.x')){const i=BIN.findIndex(b=>b.id===id),b=BIN[i];if(!b)return;dropMedia(b);BIN.splice(i,1);
     for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();mediaTidy();}
   else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});placeNew([N]);S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
   else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});placeNew([N]);S.tab='fuente';S.selU='media';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
@@ -3012,10 +3016,10 @@ let stateQueued=false,XFPOST=0;
 let lastStateAt=0;
 function markState(){if(OUT)return;if(READY)RESCUE.due=true;if(stateQueued)return;stateQueued=true;const wait=XFPOST?0:Math.max(0,40-(performance.now()-lastStateAt));const go=()=>{stateQueued=false;lastStateAt=performance.now();if(OUTS.size||childWin)post({type:'state',state:serial(),xf:XFPOST});XFPOST=0;};wait?setTimeout(()=>requestAnimationFrame(go),wait):requestAnimationFrame(go);}
 const sendClock=()=>{if(!OUT)post({type:'clock',playing:S.playing,t:S.t,at:Date.now()});};
-const clipMsg=it=>it.remote?{type:'clip',id:it.id,name:it.name,url:it.url,kind:it.kind}:{type:'clip',id:it.id,name:it.name,blob:it.blob,kind:it.kind};
+const clipMsg=it=>it.remote?{type:'clip',k:it.url,id:it.id,name:it.name,url:it.url,kind:it.kind}:{type:'clip',k:it.url,id:it.id,name:it.name,blob:it.blob,kind:it.kind};
 const sendClip=it=>{if(!OUT&&(OUTS.size||childWin))post(clipMsg(it));};
 
-function sendAll(){post({type:'state',state:serial()});for(const b of BIN)post(clipMsg(b));post({type:'boost',v:BOOST});sendClock();postAudio(S.t);}
+function sendAll(){post({type:'bank',ids:BIN.map(b=>b.id)});post({type:'state',state:serial()});for(const b of BIN)post(clipMsg(b));post({type:'boost',v:BOOST});sendClock();postAudio(S.t);}
 const LIVEIN={s:'',n:0};
 function onLive(m){
   if(!m||!m.type)return;
@@ -3026,7 +3030,8 @@ function onLive(m){
   // output side
   if(m.s){if(m.s!==LIVEIN.s){LIVEIN.s=m.s;LIVEIN.n=0;}if(m.n<=LIVEIN.n)return;LIVEIN.n=m.n;}
   if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outSyncVideos(false);outConnected();}
-  else if(m.type==='clip'){if(m.re===1&&m.blob instanceof Blob){const i=BIN.findIndex(b=>b.id===m.id);if(i>=0){BIN[i].el.pause?.();URL.revokeObjectURL(BIN[i].url);BIN.splice(i,1);}}if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>outSyncVideos());else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
+  else if(m.type==='clip'){{const i=BIN.findIndex(b=>b.id===m.id);if(i>=0&&BIN[i].from!==m.k){dropMedia(BIN[i]);BIN.splice(i,1);}}if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>outSyncVideos());else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);const it=BIN.find(b=>b.id===m.id);if(it)it.from=m.k;}}
+  else if(m.type==='bank'){if(Array.isArray(m.ids))for(const b of BIN.filter(b=>!m.ids.includes(b.id))){dropMedia(b);BIN.splice(BIN.indexOf(b),1);}}
   else if(m.type==='aud'){Object.assign(AF.lvl,m.lvl);AF.spec=m.spec;AF.wave=m.wave;}
   else if(m.type==='boost'){BOOST=BOOST_T=m.v;}
   else if(m.type==='clock'){OC.playing=m.playing;OC.t=m.t;OC.at=m.at;outSyncVideos();outConnected();}
@@ -3038,11 +3043,25 @@ function updateOutStatus(){const now=Date.now();for(const [k,v] of OUTS)if(now-v
   for(const id of ['#outLed','#outLed2']){const l=$(id);if(l)l.classList.toggle('ok',n>0);}
   const s=$('#outStat');if(s)s.innerHTML=n?`<span class="led ok"></span>${n===1?'Una salida conectada.':n+' salidas conectadas.'}${mirrorOn()?' <span class="dim">Copia el monitor cuadro por cuadro, sin demora.</span>':' <span class="dim">Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.</span>'}`:'Ninguna salida conectada todavía.';}
 if(!OUT)setInterval(updateOutStatus,3000);
+/* opened from the computer (file://) the browser does not let two pages see each other, so the output can't copy the monitor.
+   There, this window opens an empty one and draws in it: one page, one set of videos */
+const LIGHT={win:null,run:0,box:'',pin:'',at:0};
+function openLight(){const w=window.open('','xekuoia-salida','popup,width=720,height=1280');if(!w)return null;const d=w.document;d.title='xekuoia · salida';d.body.replaceChildren();
+  d.documentElement.style.cssText=d.body.style.cssText='margin:0;width:100%;height:100%;background:#000;overflow:hidden;cursor:none';
+  const c=d.createElement('canvas'),g=c.getContext('2d',{alpha:false});c.style.cssText='position:absolute;transform-origin:0 0';d.body.append(c);
+  const full=()=>{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{});};
+  d.onclick=full;d.onkeydown=e=>{if(e.key==='f'||e.key==='F')full();};
+  LIGHT.win=w;LIGHT.box=LIGHT.pin='';LIGHT.at=0;const run=++LIGHT.run;
+  const step=()=>{if(LIGHT.win!==w||LIGHT.run!==run||w.closed)return;const now=Date.now();if(now-LIGHT.at>1000){LIGHT.at=now;OUTS.set('light',now);MIRS.set('light',true);if(!OUTLIVE)updateOutStatus();}
+    if(c.width!==out.width||c.height!==out.height){c.width=out.width;c.height=out.height;LIGHT.box='';}g.drawImage(out,0,0);mirPin(c,LIGHT);w.requestAnimationFrame(step);};
+  w.requestAnimationFrame(step);
+  w.addEventListener('pagehide',()=>{if(LIGHT.win===w)LIGHT.win=null;OUTS.delete('light');MIRS.delete('light');updateOutStatus();});return w;}
+addEventListener('pagehide',()=>{if(LIGHT.win&&!LIGHT.win.closed)LIGHT.win.close();});
 function drawOutSheet(){
   const url=IN_ARTIFACT?ARTIFACT_URL+'#salida':location.href.split('#')[0]+'#salida';
   $('#outActs').innerHTML=(IN_ARTIFACT?`<a class="btn solid" href="${esc(url)}" target="_blank" rel="noopener">Abrir salida en otra ventana</a>`:`<button class="btn solid" id="openOut">Abrir salida en otra ventana</button>`)
     +`<button class="btn" id="copyOut">Copiar enlace</button>`;
-  $('#openOut')?.addEventListener('click',()=>{childWin=window.open(url,'xekuoia-salida','popup,width=720,height=1280');if(!childWin)toast('El navegador bloqueó la ventana. Permití ventanas emergentes para esta página.');});
+  $('#openOut')?.addEventListener('click',()=>{if(location.protocol==='file:'){if(!openLight())toast('El navegador bloqueó la ventana. Permití ventanas emergentes para esta página.');return;}childWin=window.open(url,'xekuoia-salida','popup,width=720,height=1280');if(!childWin)toast('El navegador bloqueó la ventana. Permití ventanas emergentes para esta página.');});
   $('#copyOut').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url);toast('Enlace copiado. Pegalo en una ventana nueva.');}catch(e){toast('No se pudo copiar. El enlace es: '+url);}});
   updateOutStatus();}
 /* ================= show recorder: records the monitor (and the sound) while you play ================= */
@@ -3114,7 +3133,9 @@ if(!OUT){$('#recStop')?.addEventListener('click',stopShowRec);
 const OC={playing:false,t:0,at:Date.now()};const ME='o'+Math.random().toString(36).slice(2,8);let gotState=false;
 function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='Conectada. Clic o F para pantalla completa.';setTimeout(()=>$('#outMsg').classList.add('hide'),2500);}}
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
-function outSyncVideos(phase=true){if(MIR.on){for(const b of BIN)if(b.kind==='video')b.el.pause();return;}
+/* while it copies the monitor, the output keeps no videos open: the main window already has them */
+function outSyncVideos(phase=true){if(MIR.on){for(const b of BIN)if(b.kind==='video'&&b.el.hasAttribute('src')){b.el.onerror=null;b.el.pause();b.el.removeAttribute('src');b.el.load();}return;}
+  for(const b of BIN)if(b.kind==='video'&&b.url&&!b.el.hasAttribute('src')){b.el.addEventListener('loadeddata',()=>outSyncVideos(),{once:true});b.el.src=b.url;}
   const t=outT();runVideos(t,OC.playing,phase);if(!OC.playing)for(const [el,w] of videosNow(t))if(Math.abs(el.currentTime-w.at)>.05)el.currentTime=w.at;}
 /* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
    It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
@@ -3126,17 +3147,20 @@ function mirOK(){return !S.layers.some(L=>L.fx?.esquinas?.on&&L.fx.esquinas.p.do
 function mirSay(){post({type:'alive',from:ME,load:Math.round(LOAD.ema),sc:liveScale(),vr:MIR.on?0:Math.round(vramNow()),mir:MIR.on?1:0});}
 function mirSet(on){if(on===MIR.on)return;MIR.on=on;
   if(on&&!MIR.cv){MIR.cv=document.createElement('canvas');MIR.cv.id='mirror';MIR.cv.setAttribute('aria-hidden','true');out.after(MIR.cv);MIR.ctx=MIR.cv.getContext('2d',{alpha:false});}
-  MIR.cv&&(MIR.cv.hidden=!on);out.style.visibility=on?'hidden':'';if(!on)resetAllFB();outSyncVideos();mirSay();}
+  if(on){MIR.hold=0;MIR.cv.hidden=false;out.style.visibility='hidden';}else{MIR.hold=performance.now()+2500;resetAllFB();}outSyncVideos();mirSay();}
 /* corner map of the whole output, only for the live output: the monitor sends it straight, so the warp goes on here as a CSS homography */
-function mirPin(){const c=MIR.cv,E=S.master.fx.esquinas,mon=c.parentElement,r=mon.getBoundingClientRect(),k=c.width/c.height;
+function mirPin(c=MIR.cv,MIR_=MIR){const E=S.master.fx.esquinas,r=c.parentElement.getBoundingClientRect(),k=c.width/c.height;
   let w=r.width,h=w/k;if(h>r.height){h=r.height;w=h*k;}const box=`${w}x${h}`;
-  if(box!==MIR.box){MIR.box=box;Object.assign(c.style,{width:w+'px',height:h+'px',left:(r.width-w)/2+'px',top:(r.height-h)/2+'px'});}
+  if(box!==MIR_.box){MIR_.box=box;Object.assign(c.style,{width:w+'px',height:h+'px',left:(r.width-w)/2+'px',top:(r.height-h)/2+'px'});}
   const m=E&&E.on&&E.p.donde.v===OUTONLY?pinForward(E.p.pin.v):null;
   const css=m?`matrix3d(${[m[0],m[3]*h/w,0,m[6]/w, m[1]*w/h,m[4],0,m[7]/h, 0,0,1,0, m[2]*w,m[5]*h,0,1].map(x=>+x.toFixed(6)).join(',')})`:'';
-  if(css!==MIR.pin){MIR.pin=css;c.style.transform=css;}}
+  if(css!==MIR_.pin){MIR_.pin=css;c.style.transform=css;}}
 function outLoop(){const t=outT();S.t=t;const src=mirSrc();mirSet(!!src&&mirOK());
   if(MIR.on){const c=MIR.cv;if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height;MIR.box='';}try{MIR.ctx.drawImage(src,0,0);}catch(e){mirSet(false);}mirPin();}
-  else if(S.layers.length)render(t);requestAnimationFrame(outLoop);}
+  else if(S.layers.length)render(t);
+  /* leaving the mirror: its last image stays until the videos are open again */
+  if(MIR.hold&&(performance.now()>MIR.hold||[...videosNow(t).keys()].every(el=>el.readyState>1))){MIR.hold=0;if(MIR.cv)MIR.cv.hidden=true;out.style.visibility='';}
+  requestAnimationFrame(outLoop);}
 if(OUT){
   $('#outMsg').hidden=false;
   S.master=newMaster();setRes(baseRes());
@@ -4722,8 +4746,8 @@ function loadExporter(){return MBP||=(async()=>{let mb=null;try{mb=await loadLoc
 const LITE={on:false,conv:null,stop:false};
 const LITEW={1920:12e6,1280:7e6};
 function liteBtns(){const b=$('#liteStop');if(!b)return;b.hidden=!LITE.on;for(const x of $('#liteQ').children)x.disabled=LITE.on;}
-function swapClip(item,blob){const i=BIN.indexOf(item);if(i<0)return null;item.el.pause();URL.revokeObjectURL(item.url);BIN.splice(i,1);
-  const it=addClip(blob,item.name,item.id,()=>{refreshMedia();if(OUTS.size||childWin)post({...clipMsg(it),re:1});});BIN.splice(BIN.indexOf(it),1);BIN.splice(i,0,it);return it;}
+function swapClip(item,blob){const i=BIN.indexOf(item);if(i<0)return null;dropMedia(item);BIN.splice(i,1);
+  const it=addClip(blob,item.name,item.id,()=>{refreshMedia();if(OUTS.size||childWin)post(clipMsg(it));});BIN.splice(BIN.indexOf(it),1);BIN.splice(i,0,it);return it;}
 async function liteOne(MB,item,max,say){
   const input=new MB.Input({formats:MB.ALL_FORMATS,source:new MB.BlobSource(item.blob)});
   try{const tr=await input.getPrimaryVideoTrack();if(!tr)return null;
@@ -4789,7 +4813,7 @@ function guard(next){if(!DIRTY){next();return;}GUARD=next;$('#unsaved').classLis
 function closeGuard(){GUARD=null;$('#unsaved').classList.remove('open');}
 async function guardGo(save){const next=GUARD;closeGuard();if(save){const ok=await save();if(ok===false)return;}if(next)next();}
 function readBin(){try{return JSON.parse(localStorage.getItem('xekuoia-bin')||'null');}catch(e){return null;}}
-function resetBin(){for(const b of BIN){try{b.el.pause();}catch(e){}URL.revokeObjectURL(b.url);}BIN.length=0;}
+function resetBin(){for(const b of BIN)dropMedia(b);BIN.length=0;}
 /* bring media back: from memory, a bundle, the browser cache or the web; returns what is still missing */
 const cleanMedia=m=>m&&typeof m==='object'&&Number.isInteger(+m.id)&&+m.id>0&&+m.id<1e6?{id:+m.id,name:String(m.name||'archivo').slice(0,120),kind:m.kind==='video'?'video':m.kind==='model'?'model':'image',size:Number.isFinite(+m.size)?+m.size:0,
   type:/^(image|video|audio|model)\/[\w.+-]+$/.test(m.type)?m.type:'',hash:/^[\w:.\/-]{1,200}$/.test(m.hash)?m.hash:'',url:typeof m.url==='string'&&/^https:\/\//.test(m.url)?m.url:undefined,thumb:typeof m.thumb==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.thumb)?m.thumb:undefined}:null;
@@ -4865,7 +4889,7 @@ async function openProjectFile(f){
 }
 async function applyProject(data,bundle={},keep=[]){
   pause();for(const sh of SHEETS())closeSheet(sh);const hold=keep.map(b=>({hash:b.hash,blob:b.blob}));
-  for(const b of BIN){try{b.el.pause();}catch(e){}}BIN.length=0;
+  for(const b of BIN)dropMedia(b,false);BIN.length=0;
   hydrate(data.state,true);PROJ.name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,60):'Proyecto sin nombre';
   const v=data.view||{};S.selL=layerById(v.selL)?v.selL:(S.layers[S.layers.length-1]?.id||'master');S.tab=v.tab||'fuente';S.selU=v.selU||'grano';
   const L=selLayer();if(S.tab==='fuente'){if(L.type==='master')S.tab='tiempo';else S.selU=L.type;}
@@ -4989,6 +5013,14 @@ addEventListener('storage',e=>{if(e.key==='xekuoia-tope-video'&&TOPES.includes(e
 if(!OUT){drawTope();$('#topeQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!TOPES.includes(b.dataset.n))return;TOPE.v=b.dataset.n;try{localStorage.setItem('xekuoia-tope-video',TOPE.v);}catch(err){}drawTope();syncVideos();});}
 if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!VIVOQ.includes(b.dataset.q))return;VIVO.q=b.dataset.q;VIVO.auto=1;
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
+
+/* ================= installable: own window, no tabs or bookmarks, and it opens without internet (only on the web, never from a file) ================= */
+if(!OUT&&window.self===window.top&&'serviceWorker' in navigator&&(/(^|\.)xekuoia\.com$/.test(location.hostname)||location.hostname==='localhost')){
+  document.head.append(Object.assign(document.createElement('link'),{rel:'manifest',href:'manifest.webmanifest'}));
+  navigator.serviceWorker.register('sw.js').catch(()=>{});let ask=null;const b=$('#instBtn');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(b)b.hidden=false;});
+  addEventListener('appinstalled',()=>{ask=null;if(b)b.hidden=true;toast('xekuoia quedó instalada. Buscala entre tus programas.');});
+  b?.addEventListener('click',()=>{ask?.prompt();});}
 
 /* ================= i18n: Spanish source → English ================= */
 const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bends the image into a planet","Agujero":"Hole","Derretir":"Melt","La imagen se cae en hilos":"The image drips down in strands","Cae y vuelve":"Falls and returns","Abajo":"Down","Arriba":"Up","Hilos":"Strands","Desparejo":"Unevenness","Rayos de luz":"Light rays","La luz de la imagen se dispara en rayos":"The light in the image bursts into rays","Oscurecer":"Darken","Realimentación":"Feedback","Estelas que se alejan y cambian de color en cada vuelta":"Trails that drift away and change color on every pass","Qué deja estela":"What leaves a trail","Colores":"Colors","Bordes":"Edges","Cambio de color":"Color shift","Tinte":"Tint","Ondulación":"Ripple","Túnel infinito":"Endless tunnel","Enrolla la imagen en un túnel que avanza":"Rolls the image into a moving tunnel","Avance":"Travel","Torsión":"Twist","Centro oscuro":"Dark center","Escáner":"Scanner","Una línea recorre la imagen y la estira hasta el borde":"A line sweeps the image and stretches it to the edge","Recorrido":"Path","Ida":"One way","Ida y vuelta":"Back and forth","Línea de luz":"Light line","Caleidoscopio":"Kaleidoscope","Espejos: mandala, mitades o mosaico":"Mirrors: mandala, halves or tiles","Espejo doble":"Double mirror","Centro X":"Center X","Centro Y":"Center Y","Deformar con capa":"Deform with layer","Otra capa empuja y derrite esta imagen":"Another layer pushes and melts this image","Deformar con":"Deform with","La misma imagen":"The image itself","Vidrio":"Glass","Empuje":"Push","Podés ocultar la otra capa con el ojo: igual sigue deformando.":"You can hide the other layer with the eye: it keeps deforming.","Color ácido":"Acid color","Bandas de color que circulan según la luz":"Color bands that cycle with the light","Escalones":"Steps","Contorno":"Outline","Fuego":"Fire","Tóxico":"Toxic","Golpe al beat":"Beat hit","Cambia toda la imagen en cada golpe del tempo":"Changes the whole image on every hit of the tempo","Negativo":"Negative","Blanco y negro":"Black and white","Destello":"Flash","Apagón":"Blackout","Congelar":"Freeze","Variado":"Mixed","Cada":"Every","Duración":"Duration","Sigue el tempo y nunca pasa de tres destellos por segundo. Aun así, avisá al público que hay luces intermitentes.":"It follows the tempo and never goes over three flashes per second. Even so, warn the audience about flashing lights.","Glitch de bloques":"Block glitch","Corta la imagen en franjas y bloques corridos al ritmo":"Cuts the image into strips and blocks that shift on the beat","Cambia cada":"Changes every","Corrimiento":"Shift","Franjas":"Strips","Bloques":"Blocks","Imagen en letras":"Image in letters","Escribe la imagen con letras":"Writes the image with letters","Con":"With","Letras xekuoia":"xekuoia letters","Signos":"Symbols","Ceros y unos":"Ones and zeros","Texto propio":"Your text","De la imagen":"From the image","Color de las letras":"Letter color","Fondo negro":"Black background","Posición":"Position",
@@ -5179,7 +5211,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
-'Calidad en vivo':'Live quality','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
+'Calidad en vivo':'Live quality','Instalar xekuoia':'Install xekuoia','xekuoia quedó instalada. Buscala entre tus programas.':'xekuoia is installed. Find it among your programs.','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
 'Automática':'Automatic',
 'Completa':'Full',
 'Mitad':'Half',

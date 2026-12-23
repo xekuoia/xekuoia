@@ -14,7 +14,11 @@ Instrumento visual para crear reels, motion graphics y visuales en vivo desde el
 
 ## Usarla sin conexión
 
-Descargá [`app/index.html`](app/index.html) y abrilo con Chrome o Edge. Es la app completa en un solo archivo. Trae adentro las fuentes y el exportador de video, así que anda sin internet, incluida la exportación a MP4. Solo necesitan conexión agregar otra fuente de Google Fonts y pegar links de Giphy.
+Bajá el zip desde **Code > Download ZIP**, descomprimilo y abrí `index.html` con Chrome o Edge: entra directo a la app. También alcanza con descargar solo [`app/index.html`](app/index.html). Es la app completa en un solo archivo. Trae adentro las fuentes y el exportador de video, así que anda sin internet, incluida la exportación a MP4. 
+
+Desde [xekuoia.com/app](https://xekuoia.com/app) también podés instalarla: menú ⋯ > Instalar xekuoia. Queda en su propia ventana, sin pestañas ni marcadores, y abre sin internet.
+
+Solo necesitan conexión agregar otra fuente de Google Fonts y pegar links de Giphy.
 
 ## Privacidad
 
