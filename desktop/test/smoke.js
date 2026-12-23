@@ -34,10 +34,13 @@ const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
   await (await page.$('#openIn')).setInputFiles(zip); await wait(2500);
   assert.equal(await page.evaluate(() => document.querySelectorAll('#bin .clip').length + (document.querySelector('#relink').classList.contains('open') ? 100 : 0)), 1, 'the project opened without its file');
   /* "Open project" with the .json: it brings its media folder, and saving goes back to that same folder */
-  const show = fs.mkdtempSync(path.join(os.tmpdir(), 'mi show ')), pj = path.join(show, 'project.json'); fs.mkdirSync(path.join(show, 'media'));
+  const docs = path.join(os.homedir(), 'Documents'), show = fs.mkdtempSync(path.join(fs.existsSync(docs) ? docs : os.tmpdir(), 'mi show ')), pj = path.join(show, 'project.json'); fs.mkdirSync(path.join(show, 'media'));
   fs.writeFileSync(path.join(show, 'media', 'nandu- prueba.png'), png); fs.writeFileSync(pj, json.replace(/"name":"Proyecto sin nombre"/, '"name":"Desde la carpeta"')); const before = fs.statSync(pj).mtimeMs;
   await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, pj);
-  await page.evaluate(() => document.querySelector('#openDir').click()); await wait(2500);
+  app.process().stderr.on('data', d => /pick-project/.test(String(d)) && console.log(String(d)));
+  await page.evaluate(() => { window.LOG = []; for (const t of ['dragenter', 'dragover', 'drop']) document.addEventListener(t, e => LOG.push('late ' + t), true); addEventListener('drop', e => { const i = e.dataTransfer.items[0]; LOG.push('drop ' + e.dataTransfer.files.length); i?.getAsFileSystemHandle().then(h => LOG.push(h.kind + ' ' + h.name), x => LOG.push(String(x))); }, true); });
+  await page.evaluate(() => document.querySelector('#openDir').click()); await wait(4000);
+  console.log(await page.evaluate(() => ({ log: LOG, toast: document.querySelector('#toast').textContent, unsaved: document.querySelector('#unsaved').classList.contains('open') })));
   const opened = await page.evaluate(() => ({ name: document.querySelector('#projName').textContent, clips: document.querySelectorAll('#bin .clip').length, missing: document.querySelector('#relink').classList.contains('open') }));
   console.log(opened); assert.deepEqual(opened, { name: 'Desde la carpeta', clips: 1, missing: false });
   await page.evaluate(() => document.querySelector('#saveProj').click()); await wait(2000); assert(fs.statSync(pj).mtimeMs > before, 'it did not save in the folder it was opened from');

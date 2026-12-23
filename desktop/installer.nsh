@@ -142,7 +142,7 @@ Function xkInstalling
   SendMessage $0 0x2001 0 ${XK_LINE}
   System::Call 'user32::SetWindowPos(p r0, p 0, i 40, i 306, i 240, i 6, i 0x24)'
   !insertmacro xkLabel r8 "$(xkInstallingTitle)" 40 138 260 72 $xkTitle ${XK_PAPER}
-  !insertmacro xkLabel r8 "$(xkInstallingText)" 40 218 240 64 $xkText ${XK_MUTED}
+  !insertmacro xkLabel r8 "$(xkInstallingText)" 40 188 240 64 $xkText ${XK_MUTED}
   !insertmacro xkLabel r8 "$(xkFoot)" 40 344 260 18 $xkSmall ${XK_MUTED}
   !insertmacro xkArtwork "instalando.bmp"
 FunctionEnd
@@ -181,13 +181,13 @@ Function xkDone
   System::Call 'user32::LoadImage(p 0, t "$PLUGINSDIR\$(xkButton)", i 0, i 0, i 0, i 0x10) p.s'
   Pop $1
   SendMessage $xkBtn ${STM_SETIMAGE} 0 $1
-  ${NSD_CreateLabel} 226 305 80 22 "$(xkClose)"
+  ${NSD_CreateLabel} 226 303 80 22 "$(xkClose)"
   Pop $0
   SendMessage $0 ${WM_SETFONT} $xkText 1
   SetCtlColors $0 ${XK_PAPER} ${XK_INK}
   ${NSD_OnClick} $0 xkClickClose
   !insertmacro xkLabel r8 "$(xkDoneTitle)" 40 138 270 72 $xkTitle ${XK_PAPER}
-  !insertmacro xkLabel r8 "$(xkDoneText)" 40 218 250 44 $xkText ${XK_MUTED}
+  !insertmacro xkLabel r8 "$(xkDoneText)" 40 224 250 44 $xkText ${XK_MUTED}
   !insertmacro xkLabel r8 "$(xkFoot)" 40 358 260 18 $xkSmall ${XK_MUTED}
   !insertmacro xkArtwork "listo.bmp"
   nsDialogs::Show

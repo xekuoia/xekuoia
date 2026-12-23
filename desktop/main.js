@@ -94,7 +94,7 @@ async function pickProject() {
     const data = { items: [], files: [what], dragOperationsMask: 1 };
     for (const type of ['dragEnter', 'dragOver', 'drop']) await dbg.sendCommand('Input.dispatchDragEvent', { type, x: 5, y: 5, data });
     return 'ok';
-  } catch (e) { return 'no'; } finally { try { dbg.detach(); } catch (e) { /* it was not attached */ } }
+  } catch (e) { console.error('pick-project', String(e)); return 'no'; } finally { try { dbg.detach(); } catch (e) { /* it was not attached */ } }
 }
 
 /* the page died: it opens again by itself, with the session and, if it was open, the output. Three times in a minute means it can't */
