@@ -1,0 +1,27 @@
+/* opens the built app and checks what matters live: it draws, the output copies the monitor, and it comes back after a crash.
+   node test/smoke.js [path to the executable]   (without a path it uses Electron and the source) */
+const { _electron } = require('playwright-core');
+const assert = require('node:assert'), os = require('node:os'), path = require('node:path'), fs = require('node:fs');
+const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const args = ['--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'xk-')), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), ...(exe ? [] : [path.join(__dirname, '..')])];
+  const app = await _electron.launch({ args, ...(exe ? { executablePath: exe } : {}) });
+  const page = await app.firstWindow(); await wait(4000);
+  const info = await page.evaluate(() => ({ url: location.href, secure: isSecureContext, node: typeof require, encoder: 'VideoEncoder' in window, layers: __bastidor.S.layers.length }));
+  console.log(info); assert.equal(info.url, 'app://xekuoia/index.html'); assert(info.secure && info.encoder && info.node === 'undefined');
+  const ink = p => p.evaluate(() => { const c = document.querySelector('#mirror:not([hidden])') || document.querySelector('#out'), d = document.createElement('canvas'); d.width = d.height = 64; const g = d.getContext('2d'); g.drawImage(c, 0, 0, 64, 64); return g.getImageData(0, 0, 64, 64).data.filter((v, i) => i % 4 < 3 && v > 12).length; });
+  /* half quality: the machines that run this have no graphics card */
+  await page.evaluate(() => document.querySelector('#vivoQ [data-q=".5"]').click());
+  await page.evaluate(() => { if (!__bastidor.S.playing) document.querySelector('#play').click(); }); await wait(1500);
+  assert(await ink(page) > 50, 'the monitor is black');
+  await page.click('#outBtn'); const [out] = await Promise.all([app.waitForEvent('window'), page.click('#openOut')]); await wait(4000);
+  assert(await out.evaluate(() => !!document.querySelector('#mirror:not([hidden])')), 'the output does not copy the monitor'); assert(await ink(out) > 50, 'the output is black');
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !/#salida/.test(w.webContents.getURL())).minimize()); await wait(1500);
+  const t = () => page.evaluate(() => __bastidor.S.t), a = await t(); await wait(400); assert.notEqual(a, await t(), 'it stops when minimised');
+  assert(await out.evaluate(() => !!document.querySelector('#mirror:not([hidden])')), 'minimised, the output stops copying');
+  await wait(5000);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !/#salida/.test(w.webContents.getURL())).webContents.forcefullyCrashRenderer()); await wait(9000);
+  const back = await app.evaluate(async ({ BrowserWindow }) => { const r = {}; for (const w of BrowserWindow.getAllWindows()) r[/#salida/.test(w.webContents.getURL()) ? 'out' : 'main'] = await w.webContents.executeJavaScript("({playing:__bastidor.S.playing,mirror:!!document.querySelector('#mirror:not([hidden])')})"); return r; });
+  console.log(back); assert(back.main?.playing && back.out?.mirror, 'it does not come back after a crash');
+  console.log('OK'); await app.evaluate(({ app }) => app.exit(0)).catch(() => {}); process.exit(0);
+})().catch(e => { console.error(String(e).slice(0, 1500)); process.exit(1); });

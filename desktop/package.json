@@ -1,0 +1,62 @@
+{
+  "name": "xekuoia",
+  "productName": "xekuoia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "xekuoia para la compu: instrumento visual libre para reels, motion graphics y visuales en vivo.",
+  "homepage": "https://xekuoia.com",
+  "author": "Gio Casabona <info@xekuoia.com>",
+  "license": "GPL-3.0-or-later",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --x64 --publish never",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "com.xekuoia.app",
+    "copyright": "Copyright © 2026 Sergio \"Gio\" Casabona. GPL-3.0",
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      {
+        "from": "../app",
+        "to": "web",
+        "filter": [
+          "index.html"
+        ]
+      },
+      {
+        "from": "..",
+        "to": ".",
+        "filter": [
+          "LICENSE"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "../app/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "xekuoia-instalador-${version}.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xekuoia/xekuoia.git"
+  }
+}
