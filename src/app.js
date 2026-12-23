@@ -326,10 +326,20 @@ function addClip(blob,name,id,onReady,opts={}){
   if(!OUT){if(item.hash){if(!opts.noCache)cacheMedia(item.hash,blob,name);saveBin();}else hashFile(blob,name).then(h=>{item.hash=h;cacheMedia(h,blob,name);saveBin();});}
   const ready=()=>{const c=document.createElement('canvas');c.width=c.height=124;const g=c.getContext('2d');const w=isV?el.videoWidth:el.naturalWidth,h=isV?el.videoHeight:el.naturalHeight,k=Math.max(124/w,124/h);
     try{g.drawImage(el,(124-w*k)/2,(124-h*k)/2,w*k,h*k);item.thumb=c.toDataURL('image/jpeg',.7);}catch(e){}onReady&&onReady(item);};
+  if(isV)countFrames(el);
   if(isV)el.addEventListener('loadeddata',()=>{el.currentTime=Math.min(.1,(el.duration||1)/2);el.addEventListener('seeked',ready,{once:true});},{once:true});else el.onload=ready;
   el.onerror=()=>{toast('No se pudo abrir '+name+'.');const i=BIN.indexOf(item);if(i>=0)BIN.splice(i,1);buildBin();};
-  el.src=url;BIN.push(item);return item;
+  BIN.push(item);
+  if(isV&&!OUT&&blob instanceof File&&(!opts.noCache||FH.has(blob)))toMemory(item).then(()=>{if(BIN.includes(item))el.src=item.url;});else el.src=url;
+  return item;
 }
+/* videos: how many frames each one has shown, so a layer is only redrawn when its video really has a new frame */
+const VFRAME=new WeakMap();
+function countFrames(el){if(!el.requestVideoFrameCallback)return;VFRAME.set(el,0);const f=()=>{VFRAME.set(el,VFRAME.get(el)+1);el.requestVideoFrameCallback(f);};el.requestVideoFrameCallback(f);}
+/* a video picked from a USB stick would be read from it all along the show: it is copied to memory first (up to BIG each, MEMV in all) */
+const MEMV=1.5*1073741824,INMEM=new WeakSet();
+async function toMemory(item){const f=item.blob;if(f.size>BIG||BIN.reduce((n,b)=>n+(b.blob&&INMEM.has(b.blob)?b.size:0),0)+f.size>MEMV)return;
+  try{const m=new File([await f.arrayBuffer()],f.name,{type:f.type});INMEM.add(m);const h=FH.get(f);if(h)FH.set(m,h);URL.revokeObjectURL(item.url);item.blob=m;item.url=URL.createObjectURL(m);}catch(e){}}
 function resolveLink(raw){
   let url;try{url=new URL(String(raw).trim());}catch(e){return {err:'url'};}
   const h=url.hostname.toLowerCase(),path=url.pathname;
@@ -354,6 +364,7 @@ function addClipUrl(kind,url,name,id,done){
   const item={id,kind,el,url,name,remote:true,thumb:'',hash:'url:'+url};if(!OUT)setTimeout(saveBin);
   const ready=()=>{const c=document.createElement('canvas');c.width=c.height=124;const g=c.getContext('2d');const w=isV?el.videoWidth:el.naturalWidth,h=isV?el.videoHeight:el.naturalHeight,k=Math.max(124/w,124/h);
     try{g.drawImage(el,(124-w*k)/2,(124-h*k)/2,w*k,h*k);item.thumb=c.toDataURL('image/jpeg',.7);}catch(e){}buildBin();done&&done(true);};
+  if(isV)countFrames(el);
   if(isV)el.addEventListener('loadeddata',()=>{el.currentTime=Math.min(.1,(el.duration||1)/2);el.addEventListener('seeked',ready,{once:true});},{once:true});else el.onload=ready;
   el.onerror=()=>{const i=BIN.indexOf(item);if(i>=0)BIN.splice(i,1);buildBin();if(!OUT)toast(navigator.onLine?'No se pudo cargar ese enlace: el sitio no permite usarlo desde otra página o no es un archivo directo.':OFFLINE_MSG);done&&done(false);};
   el.src=url;BIN.push(item);return item;}
@@ -923,7 +934,12 @@ void main(){
   if(hit>0.){ float bw=smoothstep(hitTh-.08,hitTh+.08,lum(c)); vec3 k=hitMode<.5?1.-c:hitMode<1.5?vec3(bw):hitMode<2.5?mix(vec3(.02),hitCol,bw):hitMode<3.5?vec3(1.):vec3(0.); c=mix(c,k,hit); }
   o=vec4(clamp(c,0.,1.)*A,A);
 }`;
-let PX,PY,PA,PB,PC,PD,LOC=new Map(),dummy2,dummyA;
+/* a video straight from the decoder to the graphics card, placed like DRAW.media does (canvas pixels, y down) */
+const FSV=`#version 300 es
+precision highp float; uniform sampler2D vid; uniform vec2 ctr,size,px; uniform float ang; out vec4 o;
+void main(){ vec2 p=gl_FragCoord.xy-ctr; float c=cos(ang),s=sin(ang); vec2 q=vec2(p.x*c+p.y*s,p.y*c-p.x*s),d=clamp(size*.5-abs(q)+.5,0.,1.);
+  o=texture(vid,clamp(q/size+.5,.5/px,1.-.5/px),-.5)*d.x*d.y; }`;
+let PV,PX,PY,PA,PB,PC,PD,LOC=new Map(),dummy2,dummyA;
 function compile(fs){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x;};
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(p));p._id=Math.random();return p;}
@@ -931,7 +947,7 @@ function loc(p,n){const key=p._id+n;if(!LOC.has(key))LOC.set(key,gl.getUniformLo
 const f1=(p,n,v)=>gl.uniform1f(loc(p,n),v),f2=(p,n,x,y)=>gl.uniform2f(loc(p,n),x,y),f3=(p,n,v)=>gl.uniform3fv(loc(p,n),v),i1=(p,n,v)=>gl.uniform1i(loc(p,n),v);
 function tp(target){gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);}
 if(gl){
-  PA=compile(FSA);PB=compile(FSB);PX=compile(FSX);PY=compile(FSY);PC=compile(FSC);PD=compile(FSD);
+  PA=compile(FSA);PB=compile(FSB);PV=compile(FSV);PX=compile(FSX);PY=compile(FSY);PC=compile(FSC);PD=compile(FSD);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
@@ -987,12 +1003,32 @@ const PREFX=['deforma','caleido','tunel','glitch','escaner','planeta','derretir'
 /* run an effect chain; input={kind:'canvas'} or {kind:'tex',tex,fb}; returns output texture (y-up, premultiplied) */
 const BOOSTK={onda:'onda',turbulencia:'cant',ojo:'cant',datamosh:'cant',sort:'cant',rgb:'ab',glow:'cant',grano:'cant',desenfoque:'cant',luz:'cant',analogico:'cant',eco:'pers',desfase:'cant',semitono:'mix',dither:'mix',umbral:'mix',tunel:'tors',escaner:'onda',deforma:'cant',glitch:'cant',feed:'onda',derretir:'cant',rayos:'cant'};
 let BOOST=0,BOOST_T=0;
+/* what a media layer would draw now: with the same key as the last frame, the texture on the graphics card is still good.
+   Only trusted while the video runs on its own; paused, seeking or exporting, it always draws again */
+function mediaKey(L,t){const it=clipOf(L);if(!it||SIMFIX)return '';const el=it.el,P=L.p;let f=0;
+  if(it.kind==='video'){if(el.paused||el.seeking||el.readyState<2||!VFRAME.has(el))return '';f=VFRAME.get(el);}else if(!el.complete||!el.naturalWidth)return '';
+  return [it.id,it.url,f,W,H,P.ajuste.v,pv(P,'esc',t),pv(P,'x',t),pv(P,'y',t),pv(P,'rot',t)].join('|');}
+/* one texture per video, shared by the layers that use it. Bigger than Full HD goes through the 2D canvas, which shrinks it first */
+const VTEX=new Map(),VDIRECT=1920*1200;let vdirect=true;
+function videoDirect(L,g,t){const it=vdirect?clipOf(L):null;if(!it||it.kind!=='video')return false;const el=it.el,w=el.videoWidth,h=el.videoHeight;if(!w||!h||w*h>VDIRECT||el.readyState<2)return false;
+  const P=L.p,n=!SIMFIX&&!el.paused&&!el.seeking&&VFRAME.has(el)?VFRAME.get(el):-1;let v=VTEX.get(el);
+  gl.activeTexture(gl.TEXTURE0);
+  if(!v){for(const [e,x] of VTEX)if(!BIN.some(b=>b.el===e)){gl.deleteTexture(x.tex);VTEX.delete(e);}
+    v={tex:gl.createTexture(),n:-1,mip:false};VTEX.set(el,v);gl.bindTexture(gl.TEXTURE_2D,v.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+  else gl.bindTexture(gl.TEXTURE_2D,v.tex);
+  if(n<0||v.n!==n){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);}catch(e){vdirect=false;return false;}v.n=n;v.mip=false;}
+  const k=(P.ajuste.v==='Contener'?Math.min:Math.max)(W/w,H/h)*pv(P,'esc',t),q=RES.w/W,small=k*q<.7;
+  if(small&&!v.mip){gl.generateMipmap(gl.TEXTURE_2D);v.mip=true;}
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,small?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,g.src.fb);gl.viewport(0,0,RES.w,RES.h);gl.useProgram(PV);i1(PV,'vid',0);f2(PV,'px',w,h);
+  f2(PV,'ctr',(W/2+pv(P,'x',t)*W/2)*q,(H/2+pv(P,'y',t)*H/2)*q);f2(PV,'size',Math.max(.01,Math.abs(w*k*q)),Math.max(.01,Math.abs(h*k*q)));f1(PV,'ang',pv(P,'rot',t)*Math.PI/180);
+  gl.drawArrays(gl.TRIANGLES,0,3);return true;}
 function runChain(obj,F,tq,t,step,input,seedOff){
   const g=inst(obj),w=RES.w,h=RES.h,k=w/W,u=clamp(tq/S.dur),on=id=>F[id].on,Pv=(id,kk)=>{if(!on(id))return 0;let v=pv(F[id].p,kk,tq);if(BOOST>.001&&BOOSTK[id]===kk){const c=ctrl(id,kk);v=Math.min(c[4],v+(c[4]-c[3])*BOOST*.4);}return v;};
   const srcCanvas=input.kind==='canvas',pre=PREFX.some(on),postOn=POSTFX.some(on);
   if(pre&&!g.pre)g.pre=mkTarget();if(postOn&&!g.post)g.post=mkTarget();
   let canvasIn=srcCanvas;
-  if(canvasIn){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);}
+  if(canvasIn){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);if(!input.keep)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);}
   if(pre){
     const from=canvasIn?g.src.tex:input.tex,mod=input.mod;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,null);
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,mod?mod.tex:from);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,from);
@@ -1085,11 +1121,12 @@ function render(t){
   /* each layer is drawn at most once per frame; one that deforms another is drawn first. A loop between layers falls back to the image itself */
   const modFor=X=>{if(!X.fx.deforma.on)return null;const i=Ls.findIndex(l=>l.id===X.fx.deforma.p.con.v);return i<0||Ls[i]===X?null:layerOut(i);};
   const layerOut=i=>{if(OUTS.has(i))return OUTS.get(i);OUTS.set(i,null);const L=Ls[i],mod=modFor(L),{tq,step}=timeAt(L.fx,M.tq);
-    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,comp.width,comp.height);ctx.setTransform(k,0,0,k,0,0);
-    DRAW[L.type](ctx,L.p,tq,L);
+    const g=inst(L),key=mediaKey(L,tq),keep=(!!key&&g.key===key)||videoDirect(L,g,tq);g.key=key;
+    if(!keep){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,comp.width,comp.height);ctx.setTransform(k,0,0,k,0,0);
+      DRAW[L.type](ctx,L.p,tq,L);}
     let o;
-    if(anyFx(L.fx))o=runChain(L,L.fx,tq,t,step,{kind:'canvas',mod},i*17+3);
-    else{const g=inst(L);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);o={tex:g.src.tex,fb:g.src.fb,flip:1};}
+    if(anyFx(L.fx))o=runChain(L,L.fx,tq,t,step,{kind:'canvas',mod,keep},i*17+3);
+    else{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,g.src.tex);if(!keep)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,comp);o={tex:g.src.tex,fb:g.src.fb,flip:1};}
     OUTS.set(i,o);return o;};
   for(let i=0;i<Ls.length;i++){
     const L=Ls[i],next=Ls[i+1],asMatte=!!(next&&next.vis&&next.p.mascara.v!=='Ninguna');
@@ -1476,11 +1513,15 @@ document.addEventListener('fullscreenchange',()=>{setRes(baseRes());resetAllFB()
 const playBtn=$('#play'),scrub=$('#scrub');let wall0=0,t0=0,raf=0,frameN=0;
 function setPlayIcon(){if(OUT)return;playBtn.innerHTML=S.playing?IC.pause:IC.play;playBtn.setAttribute('aria-label',S.playing?'Pausar':'Reproducir');}
 function seekVideos(t){const M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(c&&c.kind==='video')c.el.currentTime=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);}}
+/* while playing, a video that is only a bit off is brought back by running slightly faster or slower; jumping makes every video stop to look for its frame */
+function steerVideo(v,target,vel){const d=v.duration;if(!(d>0)||!Number.isFinite(d)||v.paused){v.currentTime=target;v.playbackRate=vel;return;}
+  let e=target%d-v.currentTime;e-=Math.round(e/d)*d;if(Math.abs(e)>.3){v.currentTime=target%d;v.playbackRate=vel;}else v.playbackRate=vel*(1+clamp(e/S.dur,-.06,.06));}
+function steerVideos(t){const M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=inUse(L)&&clipOf(L);if(c&&c.kind==='video')steerVideo(c.el,(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1),+L.p.vel.v);}}
 function play(){if(S.playing)return;S.playing=true;actx=actx||new AudioContext();actx.resume();wall0=performance.now();t0=S.t;if(AUD.mode!=='live')startAudio();seekVideos(S.t);syncVideos();setPlayIcon();raf=requestAnimationFrame(tick);sendClock();}
 function pause(){S.playing=false;cancelAnimationFrame(raf);stopAudio();syncVideos();setPlayIcon();sendClock();if(AUD.mode==='live')liveLoop();}
 function togglePlay(){S.playing?pause():play();}
 function tick(now){if(!S.playing)return;let t=t0+(now-wall0)/1000;
-  if(t>=S.dur){t%=S.dur;t0=t;wall0=now;if(AUD.mode!=='live')startAudio();seekVideos(0);lastRec={};if(autosDirty){autosDirty=false;buildCats();if(S.tab==='auto')buildBrowser();}sendClock();}
+  if(t>=S.dur){t%=S.dur;t0=t;wall0=now;if(AUD.mode!=='live')startAudio();steerVideos(t);lastRec={};if(autosDirty){autosDirty=false;buildCats();if(S.tab==='auto')buildBrowser();}sendClock();}
   S.t=t;if(AUD.mode==='live')readLive();if(BOOST!==BOOST_T)stepBoost();render(t);postAudio(t);syncTime();updateLive();meters();if(++frameN%120===0)ambient();raf=requestAnimationFrame(tick);}
 const pad=n=>String(n).padStart(2,'0');
 function syncTime(){if(OUT)return;const p=S.t/S.dur;scrub.value=Math.round(p*1000);scrub.style.setProperty('--p',(p*100).toFixed(2)+'%');
@@ -1593,7 +1634,7 @@ function onLive(m){
   // output side
   if(m.s){if(m.s!==LIVEIN.s){LIVEIN.s=m.s;LIVEIN.n=0;}if(m.n<=LIVEIN.n)return;LIVEIN.n=m.n;}
   if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outConnected();}
-  else if(m.type==='clip'){if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>{});else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
+  else if(m.type==='clip'){if(m.re===1&&m.blob instanceof Blob){const i=BIN.findIndex(b=>b.id===m.id);if(i>=0){BIN[i].el.pause?.();URL.revokeObjectURL(BIN[i].url);BIN.splice(i,1);}}if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>outSyncVideos());else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
   else if(m.type==='aud'){Object.assign(AF.lvl,m.lvl);AF.spec=m.spec;AF.wave=m.wave;}
   else if(m.type==='boost'){BOOST=BOOST_T=m.v;}
   else if(m.type==='clock'){OC.playing=m.playing;OC.t=m.t;OC.at=m.at;outSyncVideos();outConnected();}
@@ -1680,8 +1721,9 @@ if(!OUT){$('#recStop')?.addEventListener('click',stopShowRec);
 const OC={playing:false,t:0,at:Date.now()};const ME='o'+Math.random().toString(36).slice(2,8);let gotState=false;
 function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='Conectada. Clic o F para pantalla completa.';setTimeout(()=>$('#outMsg').classList.add('hide'),2500);}}
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
-function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(!c||c.kind!=='video')continue;c.el.currentTime=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);
-  c.el.playbackRate=+L.p.vel.v;if(OC.playing&&inUse(L)&&!MIR.on)c.el.play().catch(()=>{});else c.el.pause();}}
+function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(!c||c.kind!=='video')continue;
+  if(MIR.on){c.el.pause();continue;}const target=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);
+  if(OC.playing&&inUse(L)){steerVideo(c.el,target,+L.p.vel.v);c.el.play().catch(()=>{});}else{c.el.currentTime=target;c.el.pause();}}}
 /* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
    It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
    drawing) or when a layer has a corner map only for the live output (the monitor doesn't draw that one). */
@@ -3282,6 +3324,46 @@ function loadRemoteExporter(){return new Promise((res,rej)=>{const sc=Object.ass
   sc.onload=()=>import(MB_URL).then(res,rej);sc.onerror=()=>rej(new Error(navigator.onLine?'no se pudo verificar el exportador. Probá de nuevo más tarde':'no hay conexión a internet para cargar el exportador'));document.head.append(sc);});}
 function loadExporter(){return MBP||=(async()=>{let mb=null;try{mb=await loadLocalExporter();}catch(e){}return mb||await loadRemoteExporter();})().catch(e=>{MBP=null;throw e;});}
 
+/* ================= lighter copies of the videos =================
+   with several video layers the cost is decoding: size and frames per second, not the weight of the file. This makes MP4 copies
+   (long side up to 1920 or 1280, 30 fps, no sound) inside the browser and swaps them in the bank. The original files are never touched */
+const LITE={on:false,conv:null,stop:false};
+const LITEW={1920:12e6,1280:7e6};
+function liteBtns(){const b=$('#liteStop');if(!b)return;b.hidden=!LITE.on;for(const x of $('#liteQ').children)x.disabled=LITE.on;}
+function swapClip(item,blob){const i=BIN.indexOf(item);if(i<0)return null;item.el.pause();URL.revokeObjectURL(item.url);BIN.splice(i,1);
+  const it=addClip(blob,item.name,item.id,()=>{refreshMedia();if(OUTS.size||childWin)post({...clipMsg(it),re:1});});BIN.splice(BIN.indexOf(it),1);BIN.splice(i,0,it);return it;}
+async function liteOne(MB,item,max,say){
+  const input=new MB.Input({formats:MB.ALL_FORMATS,source:new MB.BlobSource(item.blob)});
+  try{const tr=await input.getPrimaryVideoTrack();if(!tr)return null;
+    const w=await tr.getDisplayWidth(),h=await tr.getDisplayHeight(),st=await tr.computePacketStats(120),codec=await tr.getCodec(),k=Math.min(1,max/Math.max(w,h)),fps=st.averagePacketRate;
+    if(await tr.canBeTransparent())return null;
+    if(k===1&&fps<=31&&codec==='avc'&&st.averageBitrate<=LITEW[max]*1.6)return null;
+    const ev=x=>Math.max(2,Math.round(x*k/2)*2),width=ev(w),height=ev(h),vc=await MB.getFirstEncodableVideoCodec(['avc','vp9'],{width,height});if(!vc)throw new Error('codec');
+    const output=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:'in-memory'}),target:new MB.BufferTarget()});
+    const conv=LITE.conv=await MB.Conversion.init({input,output,tracks:'primary',copy:false,showWarnings:false,audio:{discard:true},
+      video:{width,height,fit:'fill',codec:vc,bitrate:LITEW[max],keyFrameInterval:1,allowTransformationMetadata:false,...(fps>31?{frameRate:30}:{})}});
+    if(!conv.isValid)throw new Error('codec');
+    conv.onProgress=say;if(LITE.stop)return null;await conv.execute();
+    const buf=output.target.buffer;if(!buf||!buf.byteLength)throw new Error('codec');
+    if(k===1&&fps<=31&&codec==='avc'&&buf.byteLength>=item.size)return null;
+    const f=new File([buf],item.name,{type:'video/mp4'});INMEM.add(f);return f;
+  }finally{LITE.conv=null;input.dispose?.();}}
+async function liteAll(max){if(LITE.on||!LITEW[max])return;const info=$('#liteInfo'),vids=BIN.filter(b=>b.kind==='video'&&!b.remote&&b.blob);
+  if(!vids.length){info.textContent='No hay videos cargados todavía.';return;}
+  if(REC.on){toast('Detené la grabación del show antes de aligerar.');return;}
+  if(!('VideoEncoder' in window)){info.textContent='Este navegador no puede codificar video. Abrí la app en Chrome o Edge en la compu.';return;}
+  pause();LITE.on=true;LITE.stop=false;liteBtns();const undo=[];let bad=0;
+  try{const MB=await loadExporter();
+    for(let i=0;i<vids.length&&!LITE.stop;i++){const item=vids[i],n=`Video ${i+1} de ${vids.length}`;info.textContent=n;
+      try{const f=await liteOne(MB,item,max,p=>{info.textContent=`${n}: ${Math.round(p*100)} %`;});if(f&&!LITE.stop){const old=item.blob,it=swapClip(item,f);if(it)undo.push([it.id,old,item.hash]);}}
+      catch(e){if(!LITE.stop)bad++;}}
+    info.textContent=(LITE.stop?'Cancelado. ':'')+(undo.length?`Videos aligerados: ${undo.length}. Guardá el proyecto con archivos para conservarlos.`:LITE.stop?'':bad?'':'Tus videos ya están livianos.')+(bad?` No se pudieron convertir: ${bad}.`:'');
+    if(undo.length)toast('Listo, tus videos quedaron más livianos.',{label:'Volver a los originales',fn:()=>{for(const [id,old] of undo){const it=BIN.find(b=>b.id===id);if(it)swapClip(it,old);}info.textContent='Volviste a los videos originales.';}});
+  }catch(e){info.textContent='No se pudo aligerar: '+(e.message||e)+'.';}
+  finally{LITE.on=false;liteBtns();}}
+if(!OUT){$('#liteQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)liteAll(+b.dataset.w);});
+  $('#liteStop')?.addEventListener('click',()=>{LITE.stop=true;LITE.conv?.cancel().catch(()=>{});});}
+
 /* ================= projects: media cache, save, open, relink ================= */
 const PROJ={name:'Proyecto sin nombre'};
 const IDB={db:null,put(k,v){return this._put(k,v);},get(k){return this._get(k);},_open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('xekuoia',1);r.onupgradeneeded=()=>r.result.createObjectStore('media');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});return this.db;},
@@ -3702,7 +3784,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
-'Calidad en vivo':'Live quality',
+'Calidad en vivo':'Live quality','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
 'Automática':'Automatic',
 'Completa':'Full',
 'Mitad':'Half',
@@ -3734,7 +3816,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[3]||''}`],[/^(Cancelado\. )?Videos aligerados: (\d+)\. Guardá el proyecto con archivos para conservarlos\.(?: No se pudieron convertir: (\d+)\.)?$/,m=>`${m[1]?'Canceled. ':''}Videos lightened: ${m[2]}. Save the project with files to keep them.${m[3]?` Could not convert: ${m[3]}.`:''}`],[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],

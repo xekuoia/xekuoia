@@ -354,3 +354,4 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 .mgal>.mup input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .mgal>.mup:focus-within,.mgal>button:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
 .mgal>.mnone{opacity:.7}
+#liteStop[hidden]{display:none}
