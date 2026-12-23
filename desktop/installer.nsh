@@ -119,6 +119,7 @@ FunctionEnd
 
 Function xkInstalling
   FindWindow $8 "#32770" "" $HWNDPARENT
+  System::Call 'user32::SetWindowPos(p r8, p 0, i 0, i 0, i ${XK_W}, i ${XK_H}, i 0x14)'
   System::Call 'user32::GetWindowLong(p r8, i -16) i.r0'
   IntOp $0 $0 | 0x02000000
   System::Call 'user32::SetWindowLong(p r8, i -16, i r0)'
@@ -192,6 +193,7 @@ Function xkDone
   nsDialogs::Show
 FunctionEnd
 
+  AutoCloseWindow true
   Page custom xkDone xkOpen " "
 !macroend
 
