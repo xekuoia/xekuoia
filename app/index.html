@@ -1851,7 +1851,7 @@ function readLive(){if(!AUD.an)return;const an=AUD.an,bin=actx.sampleRate/an.fft
   for(let b=0;b<48;b++){const f=40*Math.pow(300,b/47),i=Math.min(FB_.length-1,Math.round(f/bin)),v=clamp((FB_[i]+90)/62+b/47*.15);LIV.spec[b]=Math.max(v,LIV.spec[b]*.84);}
   for(let i=0;i<256;i++)LIV.wave[i]=TB_[i*4]||0;}
 let liveRaf=0;
-function liveLoop(){cancelAnimationFrame(liveRaf);const step=()=>{if(AUD.mode!=='live'||!AUD.an)return;if(!S.playing){readLive();render(S.t);postAudio(S.t);meters();}liveRaf=requestAnimationFrame(step);};liveRaf=requestAnimationFrame(step);}
+function liveLoop(){cancelAnimationFrame(liveRaf);const step=(now,pumped)=>{if(AUD.mode!=='live'||!AUD.an)return;if(!S.playing){LOOP.at=performance.now();if(!pumped)LOOP.pumped=false;readLive();render(S.t);postAudio(S.t);meters();}if(!pumped)liveRaf=requestAnimationFrame(step);};LOOP.live=step;liveRaf=requestAnimationFrame(step);}
 function audioActive(){return AUD.mode==='live'?!!AUD.an:!!ENVB;}
 function postAudio(t){if(OUT||!(OUTS.size||childWin)||!audioActive())return;post({type:'aud',lvl:{all:envAt(t,'all'),low:envAt(t,'low'),mid:envAt(t,'mid'),high:envAt(t,'high')},spec:specAt(t),wave:waveAt(t)});}
 function meters(){const t=S.t;const m=document.getElementById('meter');if(m)m.style.transform=`scaleX(${envAt(t).toFixed(3)})`;
@@ -2400,7 +2400,7 @@ const BOOSTK={onda:'onda',turbulencia:'cant',ojo:'cant',datamosh:'cant',sort:'ca
 let BOOST=0,BOOST_T=0;
 /* what a media layer would draw now: with the same key as the last frame, the texture on the graphics card is still good.
    Only trusted while the video runs on its own; paused, seeking or exporting, it always draws again */
-function frameOf(el){if(SIMFIX||el.seeking||el.readyState<2||!VFRAME.has(el)||el.paused&&!(S.playing||OUT))return '';return VFRAME.get(el)+(el.paused?'@'+el.currentTime:'');}
+function frameOf(el){if(SIMFIX||LOOP.pumped||el.seeking||el.readyState<2||!VFRAME.has(el)||el.paused&&!(S.playing||OUT))return '';return VFRAME.get(el)+(el.paused?'@'+el.currentTime:'');}
 function mediaKey(L,t){const it=clipOf(L);if(!it||SIMFIX)return '';const el=it.el,P=L.p;let f=0;
   if(it.kind==='video'){f=frameOf(el);if(!f)return '';}else if(!el.complete||!el.naturalWidth)return '';
   return [it.id,it.url,f,W,H,P.ajuste.v,pv(P,'esc',t),pv(P,'x',t),pv(P,'y',t),pv(P,'rot',t)].join('|');}
@@ -2916,9 +2916,13 @@ function steerVideo(v,w,st){const d=v.duration;if(!(d>0)||!Number.isFinite(d))re
 function play(){if(S.playing)return;S.playing=true;actx=actx||new AudioContext();actx.resume();wall0=performance.now();t0=S.t;if(AUD.mode!=='live')startAudio();seekVideos(S.t);syncVideos();setPlayIcon();raf=requestAnimationFrame(tick);sendClock();}
 function pause(){S.playing=false;cancelAnimationFrame(raf);stopAudio();syncVideos();setPlayIcon();sendClock();if(AUD.mode==='live')liveLoop();}
 function togglePlay(){S.playing?pause():play();}
-function tick(now){if(!S.playing)return;let t=t0+(now-wall0)/1000;
+/* a minimised window gets no frames from the system even when nothing else holds it back (the desktop app). The output, which is
+   on screen, then keeps this one going: it calls pump on every frame of its own */
+const LOOP={live:null,at:0,pumped:false};
+function pump(){if(performance.now()-LOOP.at<120&&!LOOP.pumped)return;const f=S.playing?tick:AUD.mode==='live'?LOOP.live:null;if(!f)return;LOOP.pumped=true;f(performance.now(),true);}
+function tick(now,pumped){if(!S.playing)return;LOOP.at=performance.now();if(!pumped)LOOP.pumped=false;let t=t0+(now-wall0)/1000;
   if(t>=S.dur){t%=S.dur;t0=t;wall0=now;if(AUD.mode!=='live')startAudio();runVideos(t,true,true);lastRec={};if(autosDirty){autosDirty=false;buildCats();if(S.tab==='auto')buildBrowser();}sendClock();}
-  S.t=t;if(AUD.mode==='live')readLive();if(BOOST!==BOOST_T)stepBoost();render(t);postAudio(t);syncTime();updateLive();meters();if(++frameN%120===0)ambient();raf=requestAnimationFrame(tick);}
+  S.t=t;if(AUD.mode==='live')readLive();if(BOOST!==BOOST_T)stepBoost();render(t);postAudio(t);syncTime();updateLive();meters();if(++frameN%120===0)ambient();if(!pumped)raf=requestAnimationFrame(tick);}
 const pad=n=>String(n).padStart(2,'0');
 function syncTime(){if(OUT)return;const p=S.t/S.dur;scrub.value=Math.round(p*1000);scrub.style.setProperty('--p',(p*100).toFixed(2)+'%');
   $('#tNow').textContent=`${pad(Math.floor(S.t/60))}:${pad(Math.floor(S.t%60))}.${Math.floor(S.t*10)%10}`;$('#tBeat').textContent=`Beat ${Math.floor(S.t*S.bpm/60)+1} de ${Math.ceil(S.dur*S.bpm/60)}`;}
@@ -3156,7 +3160,7 @@ function mirPin(c=MIR.cv,MIR_=MIR){const E=S.master.fx.esquinas,r=c.parentElemen
   const css=m?`matrix3d(${[m[0],m[3]*h/w,0,m[6]/w, m[1]*w/h,m[4],0,m[7]/h, 0,0,1,0, m[2]*w,m[5]*h,0,1].map(x=>+x.toFixed(6)).join(',')})`:'';
   if(css!==MIR_.pin){MIR_.pin=css;c.style.transform=css;}}
 function outLoop(){const t=outT();S.t=t;const src=mirSrc();mirSet(!!src&&mirOK());
-  if(MIR.on){const c=MIR.cv;if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height;MIR.box='';}try{MIR.ctx.drawImage(src,0,0);}catch(e){mirSet(false);}mirPin();}
+  if(MIR.on){try{window.opener.__bastidor?.pump?.();}catch(e){}const c=MIR.cv;if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height;MIR.box='';}try{MIR.ctx.drawImage(src,0,0);}catch(e){mirSet(false);}mirPin();}
   else if(S.layers.length)render(t);
   /* leaving the mirror: its last image stays until the videos are open again */
   if(MIR.hold&&(performance.now()>MIR.hold||[...videosNow(t).keys()].every(el=>el.readyState>1))){MIR.hold=0;if(MIR.cv)MIR.cv.hidden=true;out.style.visibility='';}
@@ -5494,7 +5498,7 @@ else{S.fmt='16:9';blankScene(true);updateProjBtn();
   setTimeout(()=>{READY=true;rescueOffer();},0);}
 try{const l=localStorage.getItem('bastidor-lang');if(l)setLang(l);else if(!/^es/i.test(navigator.language||''))setLang('en');else setLang('es');}catch(e){setLang('es');}
 Promise.all(Object.keys(FONTS).map(ensureFont)).then(refresh);document.fonts.ready.then(refresh);
-window.__bastidor={_midiOk:()=>{midiState='ok';drawMidiSheet();},prof:()=>PROF,S,applyScene,selectLayer,toggleFx,refresh,onMidi:d=>onMidi({data:d}),moveLayer,deleteLayer,boost:()=>BOOST,aud:()=>({mode:AUD.mode,err:AUD.err,label:AUD.label,lvl:{...LIV}})};
+window.__bastidor={pump,_midiOk:()=>{midiState='ok';drawMidiSheet();},prof:()=>PROF,S,applyScene,selectLayer,toggleFx,refresh,onMidi:d=>onMidi({data:d}),moveLayer,deleteLayer,boost:()=>BOOST,aud:()=>({mode:AUD.mode,err:AUD.err,label:AUD.label,lvl:{...LIV}})};
 }
 
 </script>
