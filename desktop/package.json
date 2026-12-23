@@ -1,7 +1,7 @@
 {
   "name": "xekuoia",
   "productName": "xekuoia",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "xekuoia para la compu: instrumento visual libre para reels, motion graphics y visuales en vivo.",
   "homepage": "https://xekuoia.com",
@@ -50,8 +50,13 @@
       "icon": "../app/icon-512.png"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
+      "include": "installer.nsh",
+      "installerLanguages": [
+        "es_ES",
+        "en_US"
+      ],
       "artifactName": "xekuoia-instalador-${version}.exe"
     }
   },

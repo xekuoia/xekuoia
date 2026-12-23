@@ -5,6 +5,7 @@ on:
     paths: ['desktop/**', '.github/workflows/desktop.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   windows:
     runs-on: windows-latest
@@ -20,13 +21,59 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run win
+      - name: Instalar antes la version anterior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for RUN in $(gh run list -R "$GITHUB_REPOSITORY" -w desktop.yml -b main -s success -L 5 --json databaseId -q '.[].databaseId'); do
+            gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n xekuoia-windows -D anterior && break
+          done
+          if ls anterior/*.exe; then
+            anterior/xekuoia-instalador-*.exe //S; sleep 5
+            node test/upgrade.js "$(cygpath -w "$(cygpath -u "$LOCALAPPDATA")/Programs/xekuoia/xekuoia.exe")" put
+            echo "ANTERIOR=1" >> "$GITHUB_ENV"
+          fi
+      - name: Instalar con la ventana, como una persona
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $A = [System.Windows.Automation.AutomationElement]; $all = [System.Windows.Automation.Condition]::TrueCondition
+          $p = Start-Process (Get-Item dist/xekuoia-instalador-*.exe) -PassThru
+          $seen = [ordered]@{}; $bar = $false; $done = $false; $end = (Get-Date).AddSeconds(150)
+          while (!$done -and (Get-Date) -lt $end -and !$p.HasExited) {
+            $c = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $p.Id)
+            foreach ($w in $A::RootElement.FindAll('Children', $c)) {
+              $els = @($w.FindAll('Descendants', $all))
+              foreach ($e in $els) {
+                $type = $e.Current.ControlType.ProgrammaticName; $seen["$type $($e.Current.Name)"] = 1
+                if ($type -eq 'ControlType.ProgressBar') { $bar = $true }
+              }
+              $run = $els | Where-Object { $_.Current.ControlType.ProgrammaticName -eq 'ControlType.CheckBox' -and $_.Current.Name -match 'xekuoia' } | Select-Object -First 1
+              if ($run) {
+                $run.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+                $ok = $els | Where-Object { $_.Current.AutomationId -eq '1' } | Select-Object -First 1
+                $ok.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $done = $true; break
+              }
+            }
+            Start-Sleep -Milliseconds 200
+          }
+          $seen.Keys; "progreso: $bar  final: $done"
+          if (!$bar -or !$done) { throw 'el instalador no mostro el progreso o el aviso final' }
+          $p.WaitForExit(20000) | Out-Null
       - name: Instalar y probar
         run: |
-          ./dist/xekuoia-instalador-*.exe //S
-          sleep 5
           EXE="$(cygpath -u "$LOCALAPPDATA")/Programs/xekuoia/xekuoia.exe"
           ls -la "$EXE"
           node test/smoke.js "$(cygpath -w "$EXE")"
+      - name: Actualizar no deja dos copias ni borra lo guardado
+        if: env.ANTERIOR == '1'
+        shell: pwsh
+        run: |
+          node test/upgrade.js "$env:LOCALAPPDATA\Programs\xekuoia\xekuoia.exe" get
+          if ($LASTEXITCODE) { exit 1 }
+          $k = @(Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'xekuoia*' })
+          $k | Format-Table DisplayName, DisplayVersion
+          if ($k.Count -ne 1) { throw "hay $($k.Count) copias instaladas" }
       - name: Descomprimir un proyecto con el Explorador de Windows
         shell: pwsh
         run: |
