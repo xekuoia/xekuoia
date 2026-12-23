@@ -483,8 +483,24 @@ const clipOf=L=>L&&L.type==='media'?BIN.find(b=>b.id===L.p.clip.v):null;
 /* a hidden layer keeps running while a visible layer (or the main output) uses it to deform its image */
 const deformsWith=(X,id)=>!!X&&X.fx.deforma.on&&X.fx.deforma.p.con.v===id;
 const inUse=L=>L.vis||deformsWith(S.master,L.id)||S.layers.some(X=>X!==L&&X.vis&&deformsWith(X,L.id));
-function syncVideos(){const want=new Set();if(S.playing)for(const L of S.layers)if(L.type==='media'&&inUse(L)){const c=clipOf(L);if(c&&c.kind==='video'){want.add(c);c.el.playbackRate=+L.p.vel.v;}}
-  for(const b of BIN)if(b.kind==='video'){if(want.has(b))b.el.play().catch(()=>{});else b.el.pause();}}
+/* which videos run. Live, a video that is switched on starts at once from where it stands (it was rewound when it was switched off):
+   looking for the right moment of the loop would hold the projector. VST keeps how far each one is from the loop, its speed and the order they started in */
+const VST=new WeakMap();let vSeq=0;
+const TOPES=['2','3','4','0'];
+const TOPE={v:(()=>{try{const v=localStorage.getItem('xekuoia-tope-video');return TOPES.includes(v)?v:'3';}catch(e){return '3';}})()};
+const liveNow=()=>OUT||OUTS.size>0||!!document.fullscreenElement;
+function videosNow(t){const M=timeAt(S.master.fx,t).tq,m=new Map();for(const L of S.layers){const c=inUse(L)&&clipOf(L);if(c&&c.kind==='video'&&!m.has(c.el))m.set(c.el,{vel:+L.p.vel.v,at:(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1)});}return m;}
+function runVideos(t,on,phase){
+  const want=videosNow(t),top=on&&liveNow()?+TOPE.v:0,still=new Set();
+  if(top&&want.size>top){const order=[...want.keys()].map((el,i)=>[el,VST.get(el)?.seq||1e9+i]).sort((a,b)=>b[1]-a[1]);for(const [el] of order.slice(top))still.add(el);}
+  for(const b of BIN){if(b.kind!=='video')continue;const el=b.el,w=want.get(el);
+    if(!on||still.has(el)){el.pause();continue;}
+    if(!w){if(!el.paused)el.pause();VST.delete(el);if(el.currentTime>.05&&!el.seeking)el.currentTime=0;continue;}
+    const st=VST.get(el);
+    if(el.paused){if(phase&&Math.abs(el.currentTime-w.at)>.05)el.currentTime=w.at;VST.set(el,{off:el.currentTime-w.at,vel:w.vel,seq:++vSeq});el.playbackRate=w.vel;el.play().catch(()=>{});}
+    else if(!st||st.vel!==w.vel){VST.set(el,{off:el.currentTime-w.at,vel:w.vel,seq:st?.seq||++vSeq});el.playbackRate=w.vel;}
+    else if(phase)steerVideo(el,w,st);}}
+function syncVideos(){runVideos(S.t,S.playing,false);}
 function buildBin(){
   if(OUT)return;
   const L=selLayer(),cur=L.type==='media'||L.type==='modelo'?L.p.clip.v:-1;
@@ -1005,18 +1021,19 @@ const BOOSTK={onda:'onda',turbulencia:'cant',ojo:'cant',datamosh:'cant',sort:'ca
 let BOOST=0,BOOST_T=0;
 /* what a media layer would draw now: with the same key as the last frame, the texture on the graphics card is still good.
    Only trusted while the video runs on its own; paused, seeking or exporting, it always draws again */
+function frameOf(el){if(SIMFIX||el.seeking||el.readyState<2||!VFRAME.has(el)||el.paused&&!(S.playing||OUT))return '';return VFRAME.get(el)+(el.paused?'@'+el.currentTime:'');}
 function mediaKey(L,t){const it=clipOf(L);if(!it||SIMFIX)return '';const el=it.el,P=L.p;let f=0;
-  if(it.kind==='video'){if(el.paused||el.seeking||el.readyState<2||!VFRAME.has(el))return '';f=VFRAME.get(el);}else if(!el.complete||!el.naturalWidth)return '';
+  if(it.kind==='video'){f=frameOf(el);if(!f)return '';}else if(!el.complete||!el.naturalWidth)return '';
   return [it.id,it.url,f,W,H,P.ajuste.v,pv(P,'esc',t),pv(P,'x',t),pv(P,'y',t),pv(P,'rot',t)].join('|');}
 /* one texture per video, shared by the layers that use it. Bigger than Full HD goes through the 2D canvas, which shrinks it first */
 const VTEX=new Map(),VDIRECT=1920*1200;let vdirect=true;
 function videoDirect(L,g,t){const it=vdirect?clipOf(L):null;if(!it||it.kind!=='video')return false;const el=it.el,w=el.videoWidth,h=el.videoHeight;if(!w||!h||w*h>VDIRECT||el.readyState<2)return false;
-  const P=L.p,n=!SIMFIX&&!el.paused&&!el.seeking&&VFRAME.has(el)?VFRAME.get(el):-1;let v=VTEX.get(el);
+  const P=L.p,n=frameOf(el);let v=VTEX.get(el);
   gl.activeTexture(gl.TEXTURE0);
   if(!v){for(const [e,x] of VTEX)if(!BIN.some(b=>b.el===e)){gl.deleteTexture(x.tex);VTEX.delete(e);}
-    v={tex:gl.createTexture(),n:-1,mip:false};VTEX.set(el,v);gl.bindTexture(gl.TEXTURE_2D,v.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+    v={tex:gl.createTexture(),n:'',mip:false};VTEX.set(el,v);gl.bindTexture(gl.TEXTURE_2D,v.tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
   else gl.bindTexture(gl.TEXTURE_2D,v.tex);
-  if(n<0||v.n!==n){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);}catch(e){vdirect=false;return false;}v.n=n;v.mip=false;}
+  if(!n||v.n!==n){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el);}catch(e){vdirect=false;return false;}v.n=n;v.mip=false;}
   const k=(P.ajuste.v==='Contener'?Math.min:Math.max)(W/w,H/h)*pv(P,'esc',t),q=RES.w/W,small=k*q<.7;
   if(small&&!v.mip){gl.generateMipmap(gl.TEXTURE_2D);v.mip=true;}
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,small?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
@@ -1507,21 +1524,21 @@ recBtn.addEventListener('click',()=>{if(!LEARN.on)setRec(!S.rec);});
 $('#fsBtn').addEventListener('click',goFull);
 }
 async function goFull(){try{if(document.fullscreenElement)await document.exitFullscreen();else await mon.requestFullscreen();}catch(e){toast('Esta vista no permite pantalla completa. Abrí el artefacto en su propia pestaña.');}}
-document.addEventListener('fullscreenchange',()=>{setRes(baseRes());resetAllFB();refresh();});
+document.addEventListener('fullscreenchange',()=>{setRes(baseRes());resetAllFB();refresh();if(!OUT)syncVideos();});
 
 /* ================= transport ================= */
 const playBtn=$('#play'),scrub=$('#scrub');let wall0=0,t0=0,raf=0,frameN=0;
 function setPlayIcon(){if(OUT)return;playBtn.innerHTML=S.playing?IC.pause:IC.play;playBtn.setAttribute('aria-label',S.playing?'Pausar':'Reproducir');}
-function seekVideos(t){const M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(c&&c.kind==='video')c.el.currentTime=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);}}
-/* while playing, a video that is only a bit off is brought back by running slightly faster or slower; jumping makes every video stop to look for its frame */
-function steerVideo(v,target,vel){const d=v.duration;if(!(d>0)||!Number.isFinite(d)||v.paused){v.currentTime=target;v.playbackRate=vel;return;}
-  let e=target%d-v.currentTime;e-=Math.round(e/d)*d;if(Math.abs(e)>.3){v.currentTime=target%d;v.playbackRate=vel;}else v.playbackRate=vel*(1+clamp(e/S.dur,-.06,.06));}
-function steerVideos(t){const M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=inUse(L)&&clipOf(L);if(c&&c.kind==='video')steerVideo(c.el,(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1),+L.p.vel.v);}}
+function seekVideos(t){for(const [el,w] of videosNow(t)){el.currentTime=w.at;const st=VST.get(el);if(st)st.off=0;}}
+/* a video that is only a bit off is brought back by running slightly faster or slower. Jumping makes it stop to look for its frame, so live it never jumps */
+function steerVideo(v,w,st){const d=v.duration;if(!(d>0)||!Number.isFinite(d))return;const to=(((w.at+st.off)%d)+d)%d;
+  let e=to-v.currentTime;e-=Math.round(e/d)*d;if(Math.abs(e)<=.3){v.playbackRate=w.vel*(1+clamp(e/S.dur,-.06,.06));return;}
+  v.playbackRate=w.vel;if(liveNow())st.off=v.currentTime-w.at;else v.currentTime=to;}
 function play(){if(S.playing)return;S.playing=true;actx=actx||new AudioContext();actx.resume();wall0=performance.now();t0=S.t;if(AUD.mode!=='live')startAudio();seekVideos(S.t);syncVideos();setPlayIcon();raf=requestAnimationFrame(tick);sendClock();}
 function pause(){S.playing=false;cancelAnimationFrame(raf);stopAudio();syncVideos();setPlayIcon();sendClock();if(AUD.mode==='live')liveLoop();}
 function togglePlay(){S.playing?pause():play();}
 function tick(now){if(!S.playing)return;let t=t0+(now-wall0)/1000;
-  if(t>=S.dur){t%=S.dur;t0=t;wall0=now;if(AUD.mode!=='live')startAudio();steerVideos(t);lastRec={};if(autosDirty){autosDirty=false;buildCats();if(S.tab==='auto')buildBrowser();}sendClock();}
+  if(t>=S.dur){t%=S.dur;t0=t;wall0=now;if(AUD.mode!=='live')startAudio();runVideos(t,true,true);lastRec={};if(autosDirty){autosDirty=false;buildCats();if(S.tab==='auto')buildBrowser();}sendClock();}
   S.t=t;if(AUD.mode==='live')readLive();if(BOOST!==BOOST_T)stepBoost();render(t);postAudio(t);syncTime();updateLive();meters();if(++frameN%120===0)ambient();raf=requestAnimationFrame(tick);}
 const pad=n=>String(n).padStart(2,'0');
 function syncTime(){if(OUT)return;const p=S.t/S.dur;scrub.value=Math.round(p*1000);scrub.style.setProperty('--p',(p*100).toFixed(2)+'%');
@@ -1633,7 +1650,7 @@ function onLive(m){
     return;}
   // output side
   if(m.s){if(m.s!==LIVEIN.s){LIVEIN.s=m.s;LIVEIN.n=0;}if(m.n<=LIVEIN.n)return;LIVEIN.n=m.n;}
-  if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outConnected();}
+  if(m.type==='state'){const keepT=S.t;if(m.xf>0)xfCapture(m.xf);hydrate(m.state,true);S.t=keepT;setRes(baseRes());outSyncVideos(false);outConnected();}
   else if(m.type==='clip'){if(m.re===1&&m.blob instanceof Blob){const i=BIN.findIndex(b=>b.id===m.id);if(i>=0){BIN[i].el.pause?.();URL.revokeObjectURL(BIN[i].url);BIN.splice(i,1);}}if(!BIN.some(b=>b.id===m.id)){if(m.blob)(m.kind==='model'?addModel:addClip)(m.blob,m.name,m.id,()=>outSyncVideos());else if(m.url)addClipUrl(m.kind,m.url,m.name,m.id);}}
   else if(m.type==='aud'){Object.assign(AF.lvl,m.lvl);AF.spec=m.spec;AF.wave=m.wave;}
   else if(m.type==='boost'){BOOST=BOOST_T=m.v;}
@@ -1641,9 +1658,10 @@ function onLive(m){
 }
 bc&&bc.addEventListener('message',e=>onLive(e.data));
 window.addEventListener('message',e=>{if(e.data&&e.data.bastidor)onLive(e.data);});
-function updateOutStatus(){const now=Date.now();for(const [k,v] of OUTS)if(now-v>6000){OUTS.delete(k);MIRS.delete(k);}const n=OUTS.size;mirrorCheck();
+let OUTLIVE=false;
+function updateOutStatus(){const now=Date.now();for(const [k,v] of OUTS)if(now-v>6000){OUTS.delete(k);MIRS.delete(k);}const n=OUTS.size;mirrorCheck();if(S.playing&&(n>0)!==OUTLIVE){OUTLIVE=n>0;syncVideos();}
   for(const id of ['#outLed','#outLed2']){const l=$(id);if(l)l.classList.toggle('ok',n>0);}
-  const s=$('#outStat');if(s)s.innerHTML=n?`<span class="led ok"></span>${n===1?'Una salida conectada.':n+' salidas conectadas.'}${mirrorOn()?' <span class="dim">Copia el monitor cuadro por cuadro, sin demora.</span>':''}`:'Ninguna salida conectada todavía.';}
+  const s=$('#outStat');if(s)s.innerHTML=n?`<span class="led ok"></span>${n===1?'Una salida conectada.':n+' salidas conectadas.'}${mirrorOn()?' <span class="dim">Copia el monitor cuadro por cuadro, sin demora.</span>':' <span class="dim">Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.</span>'}`:'Ninguna salida conectada todavía.';}
 if(!OUT)setInterval(updateOutStatus,3000);
 function drawOutSheet(){
   const url=IN_ARTIFACT?ARTIFACT_URL+'#salida':location.href.split('#')[0]+'#salida';
@@ -1721,9 +1739,8 @@ if(!OUT){$('#recStop')?.addEventListener('click',stopShowRec);
 const OC={playing:false,t:0,at:Date.now()};const ME='o'+Math.random().toString(36).slice(2,8);let gotState=false;
 function outConnected(){if(!gotState){gotState=true;$('#outMsgT').textContent='Conectada. Clic o F para pantalla completa.';setTimeout(()=>$('#outMsg').classList.add('hide'),2500);}}
 function outT(){return OC.playing?((OC.t+(Date.now()-OC.at)/1000)%S.dur+S.dur)%S.dur:OC.t;}
-function outSyncVideos(){const t=outT(),M=timeAt(S.master.fx,t).tq;for(const L of S.layers){const c=clipOf(L);if(!c||c.kind!=='video')continue;
-  if(MIR.on){c.el.pause();continue;}const target=(timeAt(L.fx,M).tq*L.p.vel.v)%(c.el.duration||1);
-  if(OC.playing&&inUse(L)){steerVideo(c.el,target,+L.p.vel.v);c.el.play().catch(()=>{});}else{c.el.currentTime=target;c.el.pause();}}}
+function outSyncVideos(phase=true){if(MIR.on){for(const b of BIN)if(b.kind==='video')b.el.pause();return;}
+  const t=outT();runVideos(t,OC.playing,phase);if(!OC.playing)for(const [el,w] of videosNow(t))if(Math.abs(el.currentTime-w.at)>.05)el.currentTime=w.at;}
 /* mirror: opened from the main window (same browser, same origin), the output copies the monitor's canvas every frame.
    It falls back to drawing its own copy when it has no opener (copied link), when the main window is hidden (it stops
    drawing) or when a layer has a corner map only for the live output (the monitor doesn't draw that one). */
@@ -1989,7 +2006,7 @@ function recallScene(i,o={}){if(OUT)return;const s=SCN.slots[i];if(!s){if(!o.fro
   const keepT=S.t;KEYSAVE=null;HELD.clear();
   hydrate({...serial(),layers:s.state.layers,master:s.state.master,scene:''},true);S.t=keepT;
   if(!layerById(S.selL)){S.selL=S.layers[S.layers.length-1]?.id||'master';}const L=selLayer();if(S.tab==='fuente'){if(L.type==='master')S.tab='tiempo';else S.selU=L.type;}
-  SCN.cur=i;resizeRec();syncTop();buildLayers();buildCats();buildBrowser();buildInsp();syncVideos();if(S.playing)seekVideos(S.t);
+  SCN.cur=i;resizeRec();syncTop();buildLayers();buildCats();buildBrowser();buildInsp();syncVideos();if(S.playing&&!liveNow())seekVideos(S.t);
   XFPOST=sec;markDirty();markState();scnRef();
   if(!S.playing){if(!(AUD.mode==='live'&&AUD.an))render(S.t);xfKick();}drawScenes();scFlash(i);}
 const IC_UPD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3592,6 +3609,9 @@ function loadLoop(now){if(LOAD.last&&document.visibilityState==='visible'){const
   LOAD.last=now;if(now-LOAD.shown>600){LOAD.shown=now;drawLoad();}requestAnimationFrame(loadLoop);}
 requestAnimationFrame(loadLoop);
 addEventListener('storage',e=>{if(e.key==='xekuoia-vivo'&&VIVOQ.includes(e.newValue)){VIVO.q=e.newValue;VIVO.auto=1;vivoApply();drawVivo();}});
+function drawTope(){const b=$('#topeQ');if(b)for(const x of b.children)x.setAttribute('aria-pressed',String(x.dataset.n===TOPE.v));}
+addEventListener('storage',e=>{if(e.key==='xekuoia-tope-video'&&TOPES.includes(e.newValue)){TOPE.v=e.newValue;drawTope();if(OUT)outSyncVideos(false);else syncVideos();}});
+if(!OUT){drawTope();$('#topeQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||!TOPES.includes(b.dataset.n))return;TOPE.v=b.dataset.n;try{localStorage.setItem('xekuoia-tope-video',TOPE.v);}catch(err){}drawTope();syncVideos();});}
 if(!OUT){drawVivo();$('#vivoQ')?.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!VIVOQ.includes(b.dataset.q))return;VIVO.q=b.dataset.q;VIVO.auto=1;
   try{localStorage.setItem('xekuoia-vivo',VIVO.q);}catch(err){}drawVivo();vivoApply();});}
 
@@ -3784,7 +3804,7 @@ const DICT={"Planeta":"Planet","Curva la imagen hasta volverla un planeta":"Bend
 'No se pudo abrir 1 archivo. Si está en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilo a mano.':'Could not open 1 file. If it is on an external drive or USB stick, connect it and tap again, or pick it by hand.',
 'Sesión recuperada. Tocá Escuchar para volver a tomar el sonido en vivo.':'Session recovered. Tap Listen to pick up the live sound again.',
 'Escuchar':'Listen',
-'Calidad en vivo':'Live quality','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
+'Calidad en vivo':'Live quality','Videos a la vez':'Videos at once','Sin tope':'No limit','Solo en vivo. Si prendés uno más, el que lleva más tiempo queda quieto como una foto, y sus efectos siguen. Al apagar otro, vuelve a correr.':'Live only. If you switch on one more, the one that has been running longest holds still like a photo, and its effects keep going. When you switch another off, it runs again.','Procesa los videos por su cuenta y exige el doble. Para que copie el monitor, abrila con el botón desde xekuoia.com/app y dejá esta ventana a la vista.':'It processes the videos on its own and works twice as hard. To make it copy the monitor, open it with the button from xekuoia.com/app and keep this window in view.','Aligerar videos':'Lighten videos','Con varias capas de video, lo que más exige a la compu es el tamaño y los cuadros por segundo de cada una. Esto pasa los videos cargados a copias livianas, a 30 cuadros y sin sonido. Tus archivos originales no se tocan.':'With several video layers, what strains the computer most is the size and frame rate of each one. This turns your loaded videos into light copies, at 30 frames per second and without sound. Your original files are not touched.','No hay videos cargados todavía.':'No videos loaded yet.','Detené la grabación del show antes de aligerar.':'Stop the show recording before lightening.','Tus videos ya están livianos.':'Your videos are already light.','Listo, tus videos quedaron más livianos.':'Done, your videos are lighter now.','Volver a los originales':'Back to the originals','Volviste a los videos originales.':'You are back to the original videos.',
 'Automática':'Automatic',
 'Completa':'Full',
 'Mitad':'Half',
