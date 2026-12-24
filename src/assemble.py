@@ -33,6 +33,10 @@ extra+=open(D+'extra2.css').read()+open(D+'extra3.css').read()
 js=open(D+'app.js').read();assert js.count(MB_SRI)==1,'el MB_SRI de app.js no coincide con src/vendor/mediabunny.min.mjs';BOOT='/* ================= boot ================= */'
 assert js.count(BOOT)==1
 js=js.replace(BOOT,open(D+'ui3.js').read()+'\n'+BOOT)
-html=head+css+extra+"</style>\n</head>\n"+open(D+'body.html').read()+"\n<script type=\"text/plain\" id=\"mbLib\">"+MB+"</script>\n<script>\n"+js+"\n</script>\n</body>\n</html>\n"
+# bienvenida: el logo sale de brand/ y la imagen va adentro del archivo
+body=open(D+'body.html').read();assert body.count('{{LOCKUP}}')==1 and extra.count('{{BIENVENIDA}}')==1
+body=body.replace('{{LOCKUP}}',open(os.path.join(D,os.pardir,'brand','lockup.svg')).read().strip())
+extra=extra.replace('{{BIENVENIDA}}','data:image/jpeg;base64,'+base64.b64encode(open(D+'img/bienvenida.jpg','rb').read()).decode())
+html=head+css+extra+"</style>\n</head>\n"+body+"\n<script type=\"text/plain\" id=\"mbLib\">"+MB+"</script>\n<script>\n"+js+"\n</script>\n</body>\n</html>\n"
 open(OUT,'w').write(html)
 print(len(html))

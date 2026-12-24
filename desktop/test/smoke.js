@@ -9,6 +9,11 @@ const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
   const page = await app.firstWindow(); await wait(4000);
   const info = await page.evaluate(() => ({ url: location.href, secure: isSecureContext, node: typeof require, encoder: 'VideoEncoder' in window, layers: __bastidor.S.layers.length }));
   console.log(info); assert.equal(info.url, 'app://xekuoia/index.html'); assert(info.secure && info.encoder && info.node === 'undefined');
+  /* the first time it welcomes; the picture goes to the log, like those of the installer */
+  const hola = () => page.evaluate(() => document.querySelector('#hola').classList.contains('open'));
+  assert(await hola(), 'there is no welcome the first time');
+  const pic = (await page.screenshot({ type: 'jpeg', quality: 80, scale: 'css' })).toString('base64'); for (let i = 0; i < pic.length; i += 3000) console.log('SHOT bienvenida ' + pic.slice(i, i + 3000));
+  await page.click('#holaNew'); await wait(500); assert(!await hola(), 'the welcome does not close');
   const ink = p => p.evaluate(() => { const c = document.querySelector('#mirror:not([hidden])') || document.querySelector('#out'), d = document.createElement('canvas'); d.width = d.height = 64; const g = d.getContext('2d'); g.drawImage(c, 0, 0, 64, 64); return g.getImageData(0, 0, 64, 64).data.filter((v, i) => i % 4 < 3 && v > 12).length; });
   /* half quality: the machines that run this have no graphics card */
   await page.evaluate(() => document.querySelector('#vivoQ [data-q=".5"]').click());
@@ -52,7 +57,7 @@ const exe = process.argv[2], wait = ms => new Promise(r => setTimeout(r, ms));
   assert(await out.evaluate(() => !!document.querySelector('#mirror:not([hidden])')), 'minimised, the output stops copying');
   await wait(5000);
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(w => !/#salida/.test(w.webContents.getURL())).webContents.forcefullyCrashRenderer()); await wait(9000);
-  const back = await app.evaluate(async ({ BrowserWindow }) => { const r = {}; for (const w of BrowserWindow.getAllWindows()) r[/#salida/.test(w.webContents.getURL()) ? 'out' : 'main'] = await w.webContents.executeJavaScript("({playing:__bastidor.S.playing,mirror:!!document.querySelector('#mirror:not([hidden])')})"); return r; });
-  console.log(back); assert(back.main?.playing && back.out?.mirror, 'it does not come back after a crash');
+  const back = await app.evaluate(async ({ BrowserWindow }) => { const r = {}; for (const w of BrowserWindow.getAllWindows()) r[/#salida/.test(w.webContents.getURL()) ? 'out' : 'main'] = await w.webContents.executeJavaScript("({playing:__bastidor.S.playing,mirror:!!document.querySelector('#mirror:not([hidden])'),hola:document.querySelector('#hola').classList.contains('open')})"); return r; });
+  console.log(back); assert(back.main?.playing && back.out?.mirror, 'it does not come back after a crash'); assert(!back.main.hola, 'the welcome came back');
   console.log('OK'); await app.evaluate(({ app }) => app.exit(0)).catch(() => {}); process.exit(0);
 })().catch(e => { console.error(String(e).slice(0, 1500)); process.exit(1); });

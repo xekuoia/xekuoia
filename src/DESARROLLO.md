@@ -12,6 +12,7 @@ La app publicada en `app/index.html` es un solo archivo HTML. No se edita a mano
 | `app.js` | Toda la lógica: render WebGL2, capas, efectos, 3D, dibujo, sonido, MIDI, escenas, proyectos, exportar, grabar video, ayuda, traducciones |
 | `fonts/` | Fuentes de Google Fonts (OFL, subconjuntos latin y latin-ext) y su `fonts.css`; `assemble.py` las mete en base64 |
 | `vendor/mediabunny.min.mjs` | Exportador MP4 (Mediabunny 1.65.2, MPL-2.0), mismo archivo que el del CDN |
+| `img/bienvenida.jpg` | Imagen de la bienvenida, que se ve solo la primera vez que se abre la app (clave `xekuoia-bienvenida`) |
 | `assemble.py` | Une todo y escribe `app/index.html` |
 
 ## Armar la app

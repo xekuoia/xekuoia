@@ -90,7 +90,7 @@ function cmdItems(){const L=selLayer(),out=[];
   A('Guardar proyecto',()=>saveProject(),'Ctrl S');A('Abrir proyecto',()=>openProject(),'Ctrl O');A('Proyecto nuevo',click('#newProj'));
   A('Modo Escenas',()=>{if(WIDE.matches&&!PHONE.matches)setPMode(PMODE==='escenas'?'editar':'escenas');else openDrawer('scenes');},'M');A('Guardar escena',()=>saveNext());A('Abrir media',()=>openDrawer('media'));
   A('Sonido',()=>{if(PHONE.matches)setMT('ajustes');$('#sndBtn').click();});A('MIDI',()=>{if(PHONE.matches)setMT('ajustes');$('#midiBtn').click();});A('Salida en vivo',()=>{if(PHONE.matches)setMT('ajustes');$('#outBtn').click();});
-  A('Pantalla completa',click('#fsBtn'),'F');if(!PHONE.matches)A('Mostrar u ocultar el panel',()=>setPanel(!document.body.classList.contains('pnar')),'P');A('Cómo usar xekuoia',click('#helpBtn'));
+  A('Pantalla completa',click('#fsBtn'),'F');if(!PHONE.matches)A('Mostrar u ocultar el panel',()=>setPanel(!document.body.classList.contains('pnar')),'P');A('Cómo usar xekuoia',click('#helpBtn'));A('Ver la bienvenida',()=>openHola());
   return out;}
 function cmdRender(){const q=fold(cmdQ.value.trim()),words=q.split(/\s+/).filter(Boolean);
   const all=cmdItems().map(it=>({...it,lab:T(it.label),hin:T(it.hint),grp:T(it.g),key:it.key?T(it.key)+' '+it.key:''}));
