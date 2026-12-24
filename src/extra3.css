@@ -385,6 +385,7 @@ body.kpick #out,body.kpick #mirror{cursor:crosshair}
 .holai{position:relative;min-height:0;background:#000 url({{BIENVENIDA}}) 49% 50%/cover no-repeat}
 .holai::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#2B3BFF,#8A2BFF 28%,#FF3DA8 55%,#FF6A1F 80%,#FFD23F)}
 body:has(#hola.open) .compat{display:none}
+html:has(#hola.open),body:has(#hola.open){overflow:hidden}
 @media (max-width:920px) and (orientation:portrait),(max-width:640px){
   .veil.hola{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,38dvh) auto}
   .holai{order:-1}.holal{min-height:0;gap:28px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
