@@ -1543,13 +1543,16 @@ const LET_JUEGOS={'Letras xekuoia':'xekuoia','Signos':' .:-=+*#%@','Ceros y unos
 const ACID={'Arcoíris':['#ff2d2d','#ffe600','#00d97a','#3b3bff'],Spectral:['#2B3BFF','#FF3DA8','#FF6A1F','#FFD23F'],Aurora:['#00E0B0','#00A3FF','#6B4BFF','#E040FB'],Fuego:['#0a0000','#c4160a','#ff8a00','#fff3b0'],'Tóxico':['#0a0f00','#C8FF2E','#0b7a4b','#d400ff']};
 const GOLPES=['Negativo','Blanco y negro','Un color','Destello','Apagón','Congelar','Variado'];
 const LAYERCTL=[['blend','sel','Fusión',BLENDS],['mascara','sel','Máscara',MATTES],['opac','knob','Opacidad',0,1,.01]];
-const MATERIALS=['Original','Color','Cromo','Alambre','Puntos'];
+const MATERIALS=['Original','Color','Cromo','Alambre','Puntos','Realista'];
+/* models with moving parts (see src/DESARROLLO.md): up to 8 controls, named by the file. They come first so they land on the 8 knobs of the controller */
+const RIGK=['p1','p2','p3','p4','p5','p6','p7','p8'];
 const UNITS=[
  {id:'fondo',cat:'fuentes',name:'Fondo',desc:'Color de base, con o sin patrón',c:[['estilo','sel','Estilo',['Patrón','Sólido','Degradé','Manchas','Recortes']],['marca','sel','Patrón de',['Logo xekuoia','Texto','Imagen']],['txt','txt','Texto del patrón'],['img','imgsel','Imagen del patrón'],['c1','col','Base'],['pcol','col','Color del patrón'],['c2','col','Color 2'],['c3','col','Color 3'],['c4','col','Color 4'],
    ['popac','knob','Opacidad del patrón',0,1,.01],['tam','knob','Tamaño',.2,1.6,.01],['pesp','knob','Separación',.3,3,.01],['pgiro','knob','Giro',-90,90,1],['mov','knob','Movimiento',0,1,.01],['lob','knob','Borde',0,1,.01],['ang','knob','Ángulo',0,360,1],...LAYERCTL]},
  {id:'media',cat:'fuentes',name:'Media',desc:'Imagen o video del banco',c:[['clip','clip','Clip'],['ajuste','sel','Ajuste',['Cubrir','Contener']],
    ['esc','knob','Escala',.2,3,.01],['rot','knob','Giro',-180,180,1],['x','knob','Pos X',-1,1,.01],['y','knob','Pos Y',-1,1,.01],['vel','knob','Velocidad',.25,2,.05],...LAYERCTL]},
  {id:'modelo',cat:'fuentes',name:'Objeto 3D',desc:'Modelo 3D o logo SVG extruido',c:[['clip','model','Modelo'],['material','sel','Material',MATERIALS],['auto','sel','Rotación automática',['Gira','Quieto']],['color','col','Color'],['color2','col','Color 2'],
+   ...RIGK.map((k,i)=>[k,'knob','Parte '+(i+1),0,1,.005]),['reacc','knob','Reacción al sonido',0,1,.01],
    ['esc','knob','Escala',.1,3,.01],['prof','knob','Profundidad',.05,4,.01],['rx','knob','Giro X',0,360,1],['ry','knob','Giro Y',0,360,1],['rz','knob','Giro Z',0,360,1],['giro','knob','Vueltas por loop',-4,4,1],
    ['x','knob','Pos X',-2,2,.01],['y','knob','Pos Y',-2,2,.01],['z','knob','Pos Z',-4,1,.01],['persp','knob','Perspectiva',0,1,.01],['luz','knob','Luz',0,360,1],['luzint','knob','Intensidad de luz',0,2,.01],['grosor','knob','Grosor',.5,8,.1],...LAYERCTL]},
  {id:'dibujo',cat:'fuentes',name:'Dibujo',desc:'Trazos a mano alzada',c:[['trazos','draw','Dibujo'],['aparicion','sel','Aparición',['Fija','Se dibuja en el loop','Se dibuja y se borra']],
@@ -1616,7 +1619,7 @@ const DEF={
  nodos:{red:{n:[],e:[]},trazo:'Línea',forma:'Círculo',paleta:'Dos colores',color:'#F4F1EC',color2:'#FF3DA8',simetria:'No',aparicion:'Fija',grosor:3,tam:16,neon:.35,plexo:0,viajeros:.25,vibra:.1,explota:0,copias:0,reacc:.5,esc:1,rot:0,x:0,y:0,...LCOM},
  fluido:{empuje:'Mouse y lápiz',paleta:'Arcoíris',c1:'#FF3DA8',c2:'#00A3FF',tam:1,fuerza:1,disipa:.35,remolino:.45,visc:.2,brillo:1,reacc:.5,...LCOM},
  geo:{base:'Esfera',clip:0,paso1:'Subdividir',paso2:'Extruir',paso3:'Ninguno',pieza:'Cubo',material:'Degradé',color:'#F4F1EC',color2:'#FF3DA8',cant1:.3,cant2:.6,cant3:.5,lados:6,mov:.6,reacc:.6,esc:1,rx:20,ry:0,giro:1,x:0,y:0,persp:.4,luz:45,grosor:2,...LCOM},
- modelo:{clip:0,auto:'Gira',z:0,material:'Original',color:'#F4F1EC',color2:'#FF3DA8',esc:1,prof:1,rx:20,ry:0,rz:0,giro:1,x:0,y:0,persp:.4,luz:45,luzint:1,grosor:2,...LCOM},
+ modelo:{clip:0,auto:'Gira',z:0,material:'Original',color:'#F4F1EC',color2:'#FF3DA8',esc:1,prof:1,rx:20,ry:0,rz:0,giro:1,x:0,y:0,persp:.4,luz:45,luzint:1,grosor:2,...Object.fromEntries(RIGK.map(k=>[k,0])),reacc:.5,...LCOM},
  trama:{forma:'Círculos',mapa:'No',img:0,tenir:'Sí',color:'#F4F1EC',n:6,tam:40,rot:0,ola:.5,desf:.3,...LCOM,opac:.3},
  letra:{txt:'escribí algo',fuente:'Anton',modo:'Palabra por palabra',color:'#F4F1EC',cs:'#17282d',tam:200,ppb:1,sombra:0,track:0,x:0,y:0,esc:1,rot:0,...LCOM},
  audio:{estilo:'Barras',espejo:'Sí',color:'#ffffff',color2:'#FF3DA8',n:48,alto:.45,grosor:10,sens:1.4,x:0,y:0,esc:1,rot:0,...LCOM},
@@ -1816,9 +1819,9 @@ async function addFiles(files,o={}){
   }
   heavyCheck(added.slice());
   if(models.length){const T=o.intoLayer;
-    if(T&&T.type==='modelo'){T.p.clip.v=models[0].id;T.name=layerName('modelo',models[0].id);models.shift();}
+    if(T&&T.type==='modelo'){T.p.clip.v=models[0].id;T.name=layerName('modelo',models[0].id);rigFresh(T);models.shift();}
     else if(T&&T.type==='geo'){T.p.clip.v=models[0].id;T.p.base.v='Modelo';models.shift();if(!models.length){buildBin();buildInsp();custom();refresh();toast('Objeto 3D cargado.');return;}}
-    const NL=models.map(it=>{const L=newLayer('modelo',{clip:it.id});L.name=it.name.replace(/\.[^.]+$/,'').slice(0,26);return L;});if(NL.length)placeNew(NL);
+    const NL=models.map(it=>{const L=newLayer('modelo',{clip:it.id});L.name=it.name.replace(/\.[^.]+$/,'').slice(0,26);rigFresh(L);return L;});if(NL.length)placeNew(NL);
     S.tab='fuente';S.selU='modelo';buildBin();buildLayers();buildCats();buildBrowser();buildInsp();custom();refresh();
     const svgs=files.filter(f=>isSvgFile(f)&&!o.flatSvg);
     if(svgs.length===1&&models.length+(T?1:0)===1){const f=svgs[0],it=BIN.find(b=>b.blob===f);
@@ -1962,7 +1965,7 @@ $('#bin').addEventListener('click',e=>{
     const sc=SCN.slots.map((s,k)=>s&&clipIds(s.state.layers).includes(id)?k+1:0).filter(Boolean);if(sc.length){toast(`Ese archivo lo ${sc.length===1?'usa la escena':'usan las escenas'} ${sc.join(', ')}. Para quitarlo, primero sacalo de ahí.`);return;}
     dropMedia(b);BIN.splice(i,1);
     for(const L of S.layers)if((L.type==='media'||L.type==='modelo')&&L.p.clip.v===id)L.p.clip.v=0;saveBin();mediaTidy();}
-  else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);}else{const N=newLayer('modelo',{clip:id});placeNew([N]);S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
+  else if(BIN.find(b=>b.id===id)?.kind==='model'){const L=selLayer();if(L.type==='modelo'){L.p.clip.v=id;L.name=layerName('modelo',id);rigFresh(L);}else{const N=newLayer('modelo',{clip:id});rigFresh(N);placeNew([N]);S.tab='fuente';S.selU='modelo';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
   else{const L=selLayer();if(L.type==='media'){L.p.clip.v=id;L.name=layerName('media',id);}else{const N=newLayer('media',{clip:id});placeNew([N]);S.tab='fuente';S.selU='media';buildCats();buildBrowser();setTimeout(()=>newToast([N]));}}
   buildBin();buildLayers();buildInsp();syncVideos();custom();refresh();
 });
@@ -2075,7 +2078,7 @@ const DRAW={
  dibujo(c,P,t,L){drawLayer(c,P,t,L);},
  nodos(c,P,t,L){nodesLayer(c,P,t,L);},
  fluido(c,P,t,L){fluidoLayer(c,P,t,L);},geo(c,P,t,L){geoLayer(c,P,t,L);},
- modelo(c,P,t,L){const it=BIN.find(b=>b.id===P.clip.v&&b.kind==='model');if(!it||!it.mesh)return;const cv=R3.draw(it.mesh,W,H,modelOpts(P,t));if(cv)c.drawImage(cv,0,0,W,H);},
+ modelo(c,P,t,L){const it=BIN.find(b=>b.id===P.clip.v&&b.kind==='model');if(!it||!it.mesh)return;const cv=R3.draw(it.mesh,W,H,{...modelOpts(P,t),pose:rigPose(it.mesh,L,P,t)});if(cv)c.drawImage(cv,0,0,W,H);},
  trama(c,P,t,L){
   const form=P.forma.v;if(TR_TEX.includes(form)){tramaTex(c,P,t,L);return;}
   const n=Math.round(pv(P,'n',t)),cell=W/n,hex=form==='Hexágonos',dy=hex?cell*.866:cell,rows=Math.ceil(H/dy)+1,u=t/S.dur,tam=pv(P,'tam',t),ola=pv(P,'ola',t),desf=pv(P,'desf',t),rot=pv(P,'rot',t)*Math.PI/180;
@@ -2646,7 +2649,7 @@ $('#addBtn').addEventListener('click',()=>{addRow.hidden=!addRow.hidden;$('#addB
 addRow.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const type=b.dataset.add;
   const vis=BIN.filter(b=>b.kind!=='model'),ms=BIN.filter(b=>b.kind==='model');
   if(type==='modelo'&&!ms.length){$('#modelIn').click();addRow.hidden=true;return;}
-  const L=newLayer(type,type==='media'?{clip:0}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?FONDO_BASE:{});placeNew([L]);
+  const L=newLayer(type,type==='media'?{clip:0}:type==='modelo'?{clip:ms[ms.length-1].id}:type==='fondo'?FONDO_BASE:{});if(type==='modelo')rigFresh(L);placeNew([L]);
   S.tab='fuente';S.selU=type;addRow.hidden=true;layerAdded(L);syncVideos();buildLayers();buildCats();buildBrowser();buildInsp();buildBin();custom();refresh();newToast([L],type==='fondo'?'Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':type==='media'?'Capa de media nueva, transparente. Elegí qué mostrar en la galería.':'');if(type==='media')setTimeout(mediaGalFocus,60);});
 }
 function selectLayer(id){const L=layerById(id);if(!L)return;S.selL=id;if(L.type==='master'){if(S.tab==='fuente')S.tab='tiempo';if(SRC.includes(S.selU))S.selU=firstFx(L)||'grano';}
@@ -2787,8 +2790,8 @@ function buildInsp(){if(OUT)return;
   const fHide=k=>(FHIDE[P.estilo?.v]||[]).includes(k)||(k==='txt'&&P.marca?.v!=='Texto')||(k==='img'&&P.marca?.v!=='Imagen');
   /* Trama: textures do not use the tint option, and their knobs mean scale, thickness, motion and distortion */
   const trTex=uid==='trama'&&TR_TEX.includes(P.forma?.v),TRLBL={n:'Escala',tam:'Grosor',ola:'Movimiento',desf:'Distorsión'};
-  const shown=c=>!(uid==='fondo'&&fHide(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen')&&!(uid==='geo'&&geoHide(P,c[0]))&&!fxHide(uid,P,c[0]);
-  const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c)).map(c=>trTex&&TRLBL[c[0]]?[c[0],c[1],TRLBL[c[0]],...c.slice(3)]:uid==='geo'&&/^cant\d$/.test(c[0])?[c[0],c[1],c[0].slice(4)+'. '+P['paso'+c[0].slice(4)].v,...c.slice(3)]:c);
+  const shown=c=>!(uid==='fondo'&&fHide(c[0]))&&!(uid==='trama'&&c[0]==='tenir'&&P.forma?.v!=='Imagen')&&!(uid==='geo'&&geoHide(P,c[0]))&&!(uid==='modelo'&&rigHide(P,c[0]))&&!fxHide(uid,P,c[0]);
+  const others=u.c.filter(c=>c[1]!=='knob'&&shown(c)),knobs=u.c.filter(c=>c[1]==='knob'&&shown(c)).map(c=>trTex&&TRLBL[c[0]]?[c[0],c[1],TRLBL[c[0]],...c.slice(3)]:uid==='modelo'&&RIGK.includes(c[0])?[c[0],c[1],rigLabel(L,c),...c.slice(3)]:uid==='geo'&&/^cant\d$/.test(c[0])?[c[0],c[1],c[0].slice(4)+'. '+P['paso'+c[0].slice(4)].v,...c.slice(3)]:c);
   const note=isSrc&&L.p.mascara.v!=='Ninguna'?`<p class="note">Esta capa se ve solo donde la capa de abajo tiene ${L.p.mascara.v.startsWith('Alfa')?'forma':'luz'}; la de abajo deja de verse.</p>`:'';
   const fnote=uid==='fondo'&&P.estilo?.v==='Patrón'?'<p class="note">Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí <b>Sólido</b>. Para sacarlo, tocá el ojo de la capa Fondo.</p>':'';
   box.innerHTML=`${head}<div class="icontent">${note}${fnote}
@@ -2797,8 +2800,9 @@ function buildInsp(){if(OUT)return;
     ${uid==='croma'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Buscar el color</span><div class="opts"><button data-croma="pick" aria-pressed="${!!(KPICK&&KPICK.lid===L.id)}">Tomar del monitor</button><button data-croma="auto">Detectar el fondo</button></div></div></div>${L.type==='master'?'<p class="note">En la salida general el croma borra ese color de todo. Suele andar mejor prendido en la capa del video.</p>':''}`:''}
     ${uid==='golpe'?'<p class="note">Sigue el tempo y nunca pasa de tres destellos por segundo. Aun así, avisá al público que hay luces intermitentes.</p>':''}
     ${uid==='geo'?`<div class="row"><div class="fld" style="flex-basis:100%"><span>Recetas</span><div class="opts" data-receta-box="1">${Object.keys(GEO_RECETAS).map(n=>`<button data-receta="${esc(n)}">${esc(n)}</button>`).join('')}</div></div></div>`:''}
-    ${others.length?`<div class="row">${others.map(c=>ctlHTML(P,uid,c)).join('')}</div>`:''}
-    <div class="knobs">${knobs.map(c=>knobHTML(L.id,uid,c)).join('')}</div></div>`;
+    ${rigOf(L)?`<div class="fld rigf" style="flex-basis:100%"><span>Partes de ${esc(rigOf(L).name)}</span><p class="note" style="margin:0">Con esta capa elegida, las 8 perillas del controlador MIDI mueven estas partes.</p></div><div class="knobs">${knobs.filter(c=>RIGK.includes(c[0])).map(c=>knobHTML(L.id,uid,c)).join('')}</div>`:''}
+    ${others.length?`<div class="row">${others.map(c=>ctlHTML(P,uid,uid==='modelo'&&rigOf(L)&&P.material.v==='Realista'&&c[1]==='col'?[c[0],c[1],c[0]==='color'?'Color de luces':'Color de motores']:c)).join('')}</div>`:''}
+    <div class="knobs">${knobs.filter(c=>!(uid==='modelo'&&RIGK.includes(c[0]))).map(c=>knobHTML(L.id,uid,c)).join('')}</div></div>`;
   box.querySelectorAll('.kn').forEach(paintKnob);collectLive();updateDrawMode();}
 if(!OUT){
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;S.tab=b.dataset.cat;const L=selLayer();
@@ -2852,14 +2856,14 @@ insp.addEventListener('keydown',e=>{const knob=e.target.closest('.knob');if(!kno
 insp.addEventListener('click',e=>{
   const L=selLayer(),uid=S.tab==='fuente'?L.type:S.selU,isSrc=SRC.includes(uid),P=isSrc?L.p:L.fx[uid].p;
   if(e.target.closest('#uSwitch')){if(isSrc){L.vis=!L.vis;syncVideos();buildLayers();buildInsp();custom();refresh();}else toggleFx(L.id,uid);return;}
-  if(e.target.closest('#uReset')){for(const k in DEF[uid]){if(k==='clip'||k==='trazos'||k==='red'||k==='txt'||k==='img')continue;P[k]={v:DEF[uid][k]};}buildInsp();buildCats();buildLayers();custom();refresh();return;}
+  if(e.target.closest('#uReset')){for(const k in DEF[uid]){if(k==='clip'||k==='trazos'||k==='red'||k==='txt'||k==='img')continue;P[k]={v:DEF[uid][k]};}if(uid==='modelo')rigSetup(L);buildInsp();buildCats();buildLayers();custom();refresh();return;}
   const pre=e.target.closest('[data-preset]');if(pre){const g=GMAPS[pre.dataset.preset];['g0','g1','g2'].forEach((k,i)=>P[k].v=g[i]);if(!L.fx.mapa.on)L.fx.mapa.on=true;buildInsp();buildBrowser();buildLayers();custom();refresh();return;}
   const ib=e.target.closest('[data-img]');if(ib){P.img.v=+ib.dataset.img;if(P.forma&&P.forma.v!=='Imagen'&&P.mapa.v==='No')P.mapa.v='Forma de la imagen';buildInsp();custom();refresh();return;}
   const ck0=e.target.closest('[data-croma]');if(ck0&&uid==='media'){if(ck0.dataset.croma==='go')keyOpen(L);else toggleFx(L.id,'croma');buildInsp();return;}
   const ck=e.target.closest('[data-croma]');if(ck&&uid==='croma'){if(ck.dataset.croma==='auto'){const c=keyDetect(L);if(c){P.color.v=c;if(!L.fx.croma.on)toggleFx(L.id,'croma',true);buildInsp();custom();refresh();toast('Listo: el fondo es '+c+'.');}else toast('No encontré un color parejo en los bordes. Tocá «Tomar del monitor» y tocá el fondo.');}
     else{KPICK=KPICK&&KPICK.lid===L.id?null:{lid:L.id};document.body.classList.toggle('kpick',!!KPICK);buildInsp();if(KPICK)toast('Tocá el fondo en el monitor. Esc para cancelar.');}return;}
   const rc=e.target.closest('[data-receta]');if(rc&&uid==='geo'){const R=GEO_RECETAS[rc.dataset.receta];if(R){for(const k in R)if(P[k])P[k].v=R[k];buildInsp();custom();refresh();}return;}
-  const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;if(L.type==='modelo')L.name=layerName('modelo',P.clip.v);buildInsp();buildLayers();buildBin();custom();refresh();return;}
+  const mb=e.target.closest('[data-model]');if(mb){P.clip.v=+mb.dataset.model;if(L.type==='modelo'){L.name=layerName('modelo',P.clip.v);rigFresh(L);}buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const cb=e.target.closest('[data-clip]');if(cb){P.clip.v=+cb.dataset.clip;L.name=layerName('media',P.clip.v);if(P.clip.v)keySuggest([L]);syncVideos();buildInsp();buildLayers();buildBin();custom();refresh();return;}
   const opt=e.target.closest('.opts button');if(opt){const box=opt.parentElement,k=box.dataset.k;P[k].v=opt.dataset.v;box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===opt));
     if(k==='fuente')ensureFont(opt.dataset.v).then(refresh);if(k==='mascara'||k==='forma'||k==='mapa'||(uid==='fondo'&&(k==='estilo'||k==='marca'))||uid==='geo'||MODEFX.includes(uid)){buildInsp();buildLayers();}if(k==='con')syncVideos();if(uid==='desfase')resetAllFB();custom();refresh();return;}
@@ -2907,7 +2911,7 @@ function openPop(kn){popKn=kn;drawPop();const r=kn.getBoundingClientRect(),pw=27
   pop.style.left=x+'px';pop.style.top=y+'px';pop.style.setProperty('--o',`${r.left+r.width/2-x}px ${below?'0':'100%'}`);pop.classList.add('open');pop.querySelector('[aria-pressed=true]')?.focus();}
 function closePop(){pop.classList.remove('open');if(popKn&&document.body.contains(popKn))popKn.querySelector('.kl').focus({preventScroll:true});popKn=null;}
 function drawPop(){
-  const P=getP(popKn.dataset.l,popKn.dataset.u),k=popKn.dataset.k,c=ctrl(popKn.dataset.u,k),label=c[2],min=c[3],max=c[4],step=c[5],p=P[k],a=p.a||{m:'Fijo'},span=max-min;
+  const P=getP(popKn.dataset.l,popKn.dataset.u),k=popKn.dataset.k,c=ctrl(popKn.dataset.u,k),label=rigLabel(layerById(popKn.dataset.l),c),min=c[3],max=c[4],step=c[5],p=P[k],a=p.a||{m:'Fijo'},span=max-min;
   let body='';
   if(a.m==='Rampa')body=`<div class="pr"><span>Hasta</span><input type="range" data-r="to" min="${min}" max="${max}" step="${step}" value="${a.to}"><output>${fmt(a.to,step)}</output></div><div class="pr"><span>Curva</span><select data-r="e">${Object.keys(EASE).map(n=>`<option${n===a.e?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   if(['Onda','Pulso','Audio'].includes(a.m))body=`<div class="pr"><span>Cantidad</span><input type="range" data-r="amt" min="${-span}" max="${span}" step="${step}" value="${a.amt}"><output>${fmt(a.amt,step)}</output></div>`;
@@ -2936,7 +2940,7 @@ function eachAuto(fn){for(const L of [...S.layers,S.master]){const unitsP=[];if(
   for(const [u,P] of unitsP)for(const c of U[u].c){if(c[1]!=='knob')continue;const p=P[c[0]];if(p.a&&p.a.m!=='Fijo')fn(L,u,c,p);}}}
 function autosHTML(){const rows=[];
   eachAuto((L,u,c,p)=>{const pts=[];const P=getP(L.id,u);for(let i=0;i<=45;i++){const v=pv(P,c[0],i/45*S.dur);pts.push(`${(i*2).toFixed(1)},${(20-clamp((v-c[3])/(c[4]-c[3]))*18).toFixed(1)}`);}
-    rows.push(`<li data-l="${L.id}" data-u="${u}" data-k="${c[0]}" style="--hue:${HUE[U[u].cat]}"><span><b>${esc(L.name)}</b> <span class="s">${esc(U[u].name)}, ${esc(c[2])}</span></span><svg class="sp" viewBox="0 0 90 22" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="m">${p.a.m}</span><button class="ib" aria-label="Quitar animación de ${esc(c[2])}">${IC.x}</button></li>`);});
+    rows.push(`<li data-l="${L.id}" data-u="${u}" data-k="${c[0]}" style="--hue:${HUE[U[u].cat]}"><span><b>${esc(L.name)}</b> <span class="s">${esc(U[u].name)}, ${esc(rigLabel(L,c))}</span></span><svg class="sp" viewBox="0 0 90 22" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="m">${p.a.m}</span><button class="ib" aria-label="Quitar animación de ${esc(c[2])}">${IC.x}</button></li>`);});
   return rows.length?`<ul class="autolist">${rows.join('')}</ul>`:`<p class="empty">Todavía no hay nada animado. Tocá el nombre debajo de una perilla para darle Rampa, Onda, Pulso o Audio, o activá Grabar movimientos y girá perillas mientras corre el loop.</p>`;}
 
 /* ================= top bar ================= */
@@ -3275,7 +3279,7 @@ function midiDevices(){return midi?[...midi.inputs.values()].filter(i=>i.state!=
 function blinkLed(){for(const id of ['#midiLed','#midiLed2']){const l=$(id);if(!l)continue;l.classList.add('hit');clearTimeout(l._t);l._t=setTimeout(()=>l.classList.remove('hit'),70);}}
 function describeKey(key){const [t,a,b]=key.split(':');return t==='cc'?`CC ${a}`:`Nota ${b} (canal ${+a+1})`;}
 function targetLabel(tg){
-  if(tg.kind==='param'){const L=layerById(tg.l);return L?`${L.name}: ${U[tg.u].name}, ${ctrl(tg.u,tg.k)[2]}`:'(capa borrada)';}
+  if(tg.kind==='param'){const L=layerById(tg.l);return L?`${L.name}: ${U[tg.u].name}, ${rigLabel(L,ctrl(tg.u,tg.k))}`:'(capa borrada)';}
   if(tg.kind==='fx'){const L=layerById(tg.l);return L?`${L.name}: prender ${U[tg.u].name}`:'(capa borrada)';}
   if(tg.kind==='vis'){const L=layerById(tg.l);return L?`Ver u ocultar ${L.name}`:'(capa borrada)';}
   if(tg.kind==='scene')return `Ir a la escena ${(+tg.n||0)+1}`;
@@ -3639,7 +3643,7 @@ const M4={
   quat(q){const [x,y,z,w]=q,m=M4.id();m[0]=1-2*(y*y+z*z);m[1]=2*(x*y+z*w);m[2]=2*(x*z-y*w);m[4]=2*(x*y-z*w);m[5]=1-2*(x*x+z*z);m[6]=2*(y*z+x*w);m[8]=2*(x*z+y*w);m[9]=2*(y*z-x*w);m[10]=1-2*(x*x+y*y);return m;}
 };
 /* --- mesh assembly: groups of triangles sharing a material --- */
-function finishMesh(pos,nrm,uv,idx,groups,needN){
+function finishMesh(pos,nrm,uv,idx,groups,needN,skip){
   const nv=pos.length/3;if(!nv||!idx.length)throw new Error('empty');
   const P=new Float32Array(pos),N=new Float32Array(nrm.length===pos.length?nrm:pos.length),T=new Float32Array(uv.length===nv*2?uv:nv*2),I=nv>65535?new Uint32Array(idx):new Uint16Array(idx);
   if(needN){const acc=new Float32Array(nv*3);for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;
@@ -3648,10 +3652,11 @@ function finishMesh(pos,nrm,uv,idx,groups,needN){
     for(let i=0;i<nv;i++){const k=i*3;if(N[k]||N[k+1]||N[k+2])continue;const l=Math.hypot(acc[k],acc[k+1],acc[k+2])||1;N[k]=acc[k]/l;N[k+1]=acc[k+1]/l;N[k+2]=acc[k+2]/l;}}
   // fit inside a unit sphere around the bounding-box centre
   const mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
-  for(let i=0;i<P.length;i+=3)for(let j=0;j<3;j++){const v=P[i+j];if(!Number.isFinite(v)){P[i+j]=0;continue;}if(v<mn[j])mn[j]=v;if(v>mx[j])mx[j]=v;}
-  const c=[0,1,2].map(j=>(mn[j]+mx[j])/2);let r=0;for(let i=0;i<P.length;i+=3)r=Math.max(r,Math.hypot(P[i]-c[0],P[i+1]-c[1],P[i+2]-c[2]));r=r||1;
+  const out=skip?.length?i=>skip.some(([a,b])=>i>=a*3&&i<b*3):()=>false;/* flames do not count for the size */
+  for(let i=0;i<P.length;i+=3)for(let j=0;j<3;j++){const v=P[i+j];if(!Number.isFinite(v)){P[i+j]=0;continue;}if(out(i))continue;if(v<mn[j])mn[j]=v;if(v>mx[j])mx[j]=v;}
+  const c=[0,1,2].map(j=>(mn[j]+mx[j])/2);let r=0;for(let i=0;i<P.length;i+=3)if(!out(i))r=Math.max(r,Math.hypot(P[i]-c[0],P[i+1]-c[1],P[i+2]-c[2]));r=r||1;
   for(let i=0;i<P.length;i+=3)for(let j=0;j<3;j++)P[i+j]=(P[i+j]-c[j])/r;
-  return {P,N,T,I,groups:groups.filter(g=>g.count>0),tris:I.length/3};
+  return {P,N,T,I,groups:groups.filter(g=>g.count>0),tris:I.length/3,fit:{c,r}};
 }
 /* --- OBJ + MTL --- */
 function parseMTL(text){const out={};let cur=null;
@@ -3709,25 +3714,38 @@ async function parseGLTF(buf,isGlb){
     if(base+stride*(a.count-1)+nc*ct[0]>B.byteLength)throw new Error('glb');
     for(let i2=0;i2<a.count;i2++)for(let j=0;j<nc;j++){let v=D[ct[1]](base+i2*stride+j*ct[0],true);if(norm)v=Math.max(v/norm,-1);out[i2*nc+j]=v;}return {d:out,n:nc};};
   const imgCache={};
-  const image=async ti=>{const t=J.textures?.[ti];if(!t||t.source===undefined)return null;if(t.source in imgCache)return imgCache[t.source];const im=J.images[t.source];let blob=null;
+  const imgBlob=async im=>{let blob=null;
     try{if(im.bufferView!==undefined){const bv=J.bufferViews[im.bufferView],B=bufs[bv.buffer];blob=new Blob([B.subarray(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],{type:im.mimeType||'image/png'});}
       else if(typeof im.uri==='string'&&im.uri.startsWith('data:image/'))blob=await (await fetch(im.uri)).blob();}catch(e){}
+    return blob;};
+  const image=async ti=>{const t=J.textures?.[ti];if(!t||t.source===undefined)return null;if(t.source in imgCache)return imgCache[t.source];const blob=await imgBlob(J.images[t.source]);
     return imgCache[t.source]=blob?await createImageBitmap(blob).catch(()=>null):null;};
+  /* roughness, normal and emission maps are only decoded if the layer uses the Realista material */
+  const lazyCache={},lazy=async ti=>{const so=J.textures?.[ti]?.source;if(so===undefined)return null;return lazyCache[so]??={blob:await imgBlob(J.images[so]),bm:null,st:0};};
+  const num=(v,d,a,b)=>Number.isFinite(+v)&&v!==null?clamp(+v,a,b):d,V3=(v,d)=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x))?v.map(x=>clamp(x,-1e3,1e3)):d;
+  const pbrCache={},pbrOf=async mi=>{if(mi in pbrCache)return pbrCache[mi];const m=J.materials?.[mi]||{},q=m.pbrMetallicRoughness||{},x=m.extras?.xekuoia,es=num(m.extensions?.KHR_materials_emissive_strength?.emissiveStrength,1,0,50);
+    return pbrCache[mi]={metal:num(q.metallicFactor,1,0,1),rough:num(q.roughnessFactor,1,0,1),mr:await lazy(q.metallicRoughnessTexture?.index),nor:await lazy(m.normalTexture?.index),occ:!!m.occlusionTexture&&m.occlusionTexture.index===q.metallicRoughnessTexture?.index,
+      em:V3(m.emissiveFactor,[0,0,0]).map(v=>clamp(v,0,1)*es),emt:await lazy(m.emissiveTexture?.index),ch:rig&&x?rig.idx(x.c):-1,up:rig&&Array.isArray(x?.sube)?x.sube.slice(0,8).map(rig.idx).filter(i=>i>=0):[],tint:rig&&(x?.tinte===1||x?.tinte===2)?x.tinte:0,flame:!!rig&&x?.tipo==='llama'};};
+  const rig=rigRead(J),skip=[];
   const pos=[],nrm=[],uv=[],idx=[],groups=[];
   const local=n=>{if(n.matrix)return new Float32Array(n.matrix);let m=M4.id();if(n.translation)m=M4.mul(m,M4.tr(...n.translation));if(n.rotation)m=M4.mul(m,M4.quat(n.rotation));if(n.scale)m=M4.mul(m,M4.sc(...n.scale));return m;};
-  const visit=async(ni,parent,depth)=>{const n=J.nodes[ni];if(!n||depth>64)return;const W=M4.mul(parent,local(n));
+  const visit=async(ni,parent,depth,pp=-1)=>{const n=J.nodes[ni];if(!n||depth>64)return;const W=M4.mul(parent,local(n));let part=pp;
+    if(rig&&rig.parts.length<256){const mv=rigMoves(rig,n.extras?.xekuoia);if(mv.length||pp<0){part=rig.parts.length;rig.parts.push({pa:pp,o:[W[12],W[13],W[14]],mv});}}
     if(n.mesh!==undefined)for(const pr of J.meshes[n.mesh].primitives){if((pr.mode??4)!==4||pr.attributes.POSITION===undefined)continue;
       const P=acc(pr.attributes.POSITION),N=pr.attributes.NORMAL!==undefined?acc(pr.attributes.NORMAL):null,T=pr.attributes.TEXCOORD_0!==undefined?acc(pr.attributes.TEXCOORD_0):null,base=pos.length/3,cnt=P.d.length/3;
       for(let i=0;i<cnt;i++){const x=P.d[i*3],y=P.d[i*3+1],z=P.d[i*3+2];pos.push(W[0]*x+W[4]*y+W[8]*z+W[12],W[1]*x+W[5]*y+W[9]*z+W[13],W[2]*x+W[6]*y+W[10]*z+W[14]);
         if(N){const a=N.d[i*3],b=N.d[i*3+1],c=N.d[i*3+2],nx=W[0]*a+W[4]*b+W[8]*c,ny=W[1]*a+W[5]*b+W[9]*c,nz=W[2]*a+W[6]*b+W[10]*c,l=Math.hypot(nx,ny,nz)||1;nrm.push(nx/l,ny/l,nz/l);}else nrm.push(0,0,0);
         uv.push(T?T.d[i*2]:0,T?T.d[i*2+1]:0);}
-      const g={start:idx.length,count:0,color:[1,1,1,1],tex:null},mat=J.materials?.[pr.material]?.pbrMetallicRoughness;
+      const g={start:idx.length,count:0,color:[1,1,1,1],tex:null,part,vs:base,vc:cnt,pbr:await pbrOf(pr.material)},mat=J.materials?.[pr.material]?.pbrMetallicRoughness;if(g.pbr.flame)skip.push([base,base+cnt]);
       if(mat?.baseColorFactor)g.color=mat.baseColorFactor.slice(0,4);if(mat?.baseColorTexture)g.tex=await image(mat.baseColorTexture.index);
+      if(rig&&!g.tex&&g.pbr.em.some(v=>v>0)){const e=g.pbr.em,k=Math.max(...e);g.color=[e[0]/k,e[1]/k,e[2]/k,1];}
       if(pr.indices!==undefined){const I=acc(pr.indices).d;for(let i=0;i<I.length;i++)idx.push(base+I[i]);}else for(let i=0;i<cnt;i++)idx.push(base+i);
       g.count=idx.length-g.start;groups.push(g);if(idx.length>3e7)throw new Error('big');}
-    for(const c of n.children||[])await visit(c,W,depth+1);};
+    for(const c of n.children||[])await visit(c,W,depth+1,part);};
   const roots=J.scenes?.[J.scene||0]?.nodes||(J.nodes||[]).map((_,i)=>i);for(const r of roots)await visit(r,M4.id(),0);
-  return finishMesh(pos,nrm,uv,idx,groups,true);}
+  const mesh=finishMesh(pos,nrm,uv,idx,groups,true,skip);
+  if(rig&&rig.ch.length){const {c,r}=mesh.fit;for(const p of rig.parts){p.o=p.o.map((v,j)=>(v-c[j])/r);for(const m of p.mv)if(m.t==='mueve')m.v=m.v.map(v=>v/r);}mesh.rig=rig;}
+  return mesh;}
 /* --- read any supported file (an OBJ with its materials travels as a small zip) --- */
 async function readModel(blob,name){
   const buf=await blob.arrayBuffer(),u8=new Uint8Array(buf),ext=(name.match(MODEL_RE)||[])[1]?.toLowerCase();
@@ -3744,7 +3762,45 @@ async function readModel(blob,name){
 const MODEL_ERR={svgbad:'Ese SVG no se puede leer.',svgempty:'Ese SVG no tiene formas con relleno. Si tiene texto, convertilo a contornos; si usa solo trazos, pasalos a formas.',compressed:'Ese modelo está comprimido (Draco o Meshopt). Exportalo de nuevo sin compresión.',external:'Ese .gltf usa archivos aparte. Exportalo como .glb, que lleva todo junto en un solo archivo.',
   big:'Ese modelo es demasiado pesado. Probá con una versión con menos polígonos.',empty:'Ese archivo no tiene ninguna forma que se pueda dibujar.'};
 /* --- renderer: its own WebGL canvas, copied into the layer every frame --- */
-const R3={cv:null,g:null,p:null,u:{},bufs:new WeakMap(),white:null,failed:false,
+/* ================= models with moving parts =================
+   A GLB can bring its own controls: asset.extras.xekuoia lists them and each node says how it moves (see src/DESARROLLO.md).
+   Everything here comes from a file, so every value is checked. */
+const RIGT=['gira','rueda','mueve','escala'];
+function rigRead(J){const x=J.asset?.extras?.xekuoia;if(!x||typeof x!=='object'||!Array.isArray(x.canales))return null;
+  const ch=[];for(const c of x.canales.slice(0,RIGK.length))if(c&&typeof c.id==='string'&&typeof c.n==='string')ch.push({id:c.id.slice(0,24),n:c.n.slice(0,18),d:Number.isFinite(c.d)?clamp(c.d):0});
+  if(!ch.length)return null;const hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:'';
+  return {name:typeof x.nombre==='string'?x.nombre.slice(0,40):'este modelo',ch,idx:id=>ch.findIndex(c=>c.id===id),parts:[],luces:hx(x.luces),motores:hx(x.motores),esc:Number.isFinite(x.escala)?clamp(x.escala,.1,3):0,giro:Array.isArray(x.giro)&&x.giro.length===3&&x.giro.every(Number.isFinite)?x.giro.map(v=>((v%360)+360)%360):null};}
+function rigMoves(rig,x){if(!Array.isArray(x))return [];const o=[];
+  for(const m of x.slice(0,8)){if(!m||!RIGT.includes(m.t)||!Array.isArray(m.v)||m.v.length!==3||!m.v.every(Number.isFinite))continue;const c=rig.idx(m.c);if(c<0)continue;
+    let v=m.v.map(q=>clamp(q,-1e3,1e3));if(m.t!=='mueve'){const l=Math.hypot(...v);if(!l)continue;v=v.map(q=>q/l);}o.push({c,t:m.t,v,a:Number.isFinite(m.a)?clamp(m.a,-20,20):1});}
+  return o;}
+const rigOf=L=>L&&L.type==='modelo'?BIN.find(b=>b.id===L.p.clip.v&&b.kind==='model')?.mesh?.rig||null:null;
+const rigLabel=(L,c)=>{const i=RIGK.indexOf(c[0]);return i<0?c[2]:rigOf(L)?.ch[i]?.n||c[2];};
+const rigHide=(P,k)=>{const i=RIGK.indexOf(k),rig=i>=0||k==='reacc'||k==='prof'?BIN.find(b=>b.id===P.clip.v&&b.kind==='model')?.mesh?.rig:null;return i>=0?!rig||i>=rig.ch.length:k==='reacc'?!rig:k==='prof'?!!rig:false;};
+/* a layer that has just received a model with parts starts with the values its file proposes */
+const RIGNEW=new WeakSet();
+function rigSetup(L){const rig=rigOf(L);if(!rig)return;const P=L.p;rig.ch.forEach((c,i)=>{P[RIGK[i]]={v:c.d};});P.material={v:'Realista'};P.auto={v:'Quieto'};if(rig.luces)P.color={v:rig.luces};if(rig.motores)P.color2={v:rig.motores};
+  if(rig.esc)P.esc={v:rig.esc};if(rig.giro)['rx','ry','rz'].forEach((k,i)=>{P[k]={v:rig.giro[i]};});}
+function rigFresh(L){const it=BIN.find(b=>b.id===L.p.clip.v&&b.kind==='model');if(it&&!it.mesh){RIGNEW.add(L);return;}RIGNEW.delete(L);rigSetup(L);}
+/* values of this frame: knobs glide a little while playing (a MIDI knob only has 127 steps); wheels add up real time so changing
+   their speed never jumps. Exporting, wheels turn a whole number of times and the loop closes. */
+const RIGST=new Map();
+function rigPose(mesh,L,P,t){const rig=mesh.rig;if(!rig)return null;let st=RIGST.get(L.id);if(!st||st.rig!==rig)RIGST.set(L.id,st={rig,v:null,ang:new Map(),last:0});
+  const dt=simDt(st),go=S.playing||OUT||AUD.mode==='live',lv=clamp(envAt(t,'low')*pv(P,'reacc',t)),raw=rig.ch.map((c,i)=>clamp(pv(P,RIGK[i],t)));
+  if(!st.v||SIMFIX||!go)st.v=raw;else{const k=1-Math.exp(-dt*14);st.v=raw.map((x,i)=>{const d=x-st.v[i];return Math.abs(d)<5e-4?x:st.v[i]+d*k;});}
+  const wheel=m=>{if(SIMFIX){return TAU*Math.round(raw[m.c]*m.a*S.dur)*(t/S.dur);}const a=((st.ang.get(m)||0)+(go?dt*TAU*st.v[m.c]*m.a:0))%TAU;st.ang.set(m,a);return a;};
+  return {v:st.v,lv,t,wheel};}
+function rigMats(rig,pose){const out=[];
+  for(const p of rig.parts){let mv=[0,0,0],R=null,s=1,ax=null;
+    for(const m of p.mv){const v=pose?pose.v[m.c]:rig.ch[m.c].d,d=rig.ch[m.c].d;
+      if(m.t==='mueve')mv=mv.map((q,j)=>q+m.v[j]*(v-d));
+      else if(m.t==='escala'){s=v/Math.max(.05,d)*(1+(pose?pose.lv*.8+.05*Math.sin(TAU*Math.round(11*S.dur)*pose.t/S.dur):0));ax=m.v;}
+      else{const a=m.t==='gira'?(v-d)*m.a:pose?pose.wheel(m):0;if(a){const h=Math.sin(a/2),q=M4.quat([m.v[0]*h,m.v[1]*h,m.v[2]*h,Math.cos(a/2)]);R=R?M4.mul(q,R):q;}}}
+    let M=M4.tr(p.o[0]+mv[0],p.o[1]+mv[1],p.o[2]+mv[2]);if(R)M=M4.mul(M,R);
+    if(ax){const S3=M4.id(),k=Math.max(.001,s)-1;for(let c=0;c<3;c++)for(let q=0;q<3;q++)S3[c*4+q]+=k*ax[c]*ax[q];M=M4.mul(M,S3);}
+    M=M4.mul(M,M4.tr(-p.o[0],-p.o[1],-p.o[2]));out.push(p.pa>=0?M4.mul(out[p.pa],M):M);}
+  return out;}
+const R3={cv:null,g:null,p:null,u:{},pp:null,uu:{},ppOk:false,lazyT:new WeakMap(),bufs:new WeakMap(),white:null,failed:false,
   init(){if(this.g||this.failed)return this.g;this.cv=document.createElement('canvas');const g=this.g=this.cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true});
     if(!g){this.failed=true;return null;}
     const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o;},p=this.p=g.createProgram();
@@ -3766,6 +3822,37 @@ void main(){
  o=vec4((b.rgb*(amb+d*uLi*.85)+sp)*b.a,b.a);}`));
     g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){this.failed=true;this.g=null;return null;}
     for(const k of ['uMVP','uM','uPt','uMode','uBase','uC1','uC2','uL','uEye','uLi','uTex','uW','uZ'])this.u[k]=g.getUniformLocation(p,k);
+    /* Realista: metal and roughness, normal map, emission and a studio around the object, all computed (no image is downloaded) */
+    const q=this.pp=g.createProgram();g.attachShader(q,sh(g.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aT;
+uniform mat4 uMVP,uM;uniform float uZ;out vec3 vN,vW;out vec2 vT;
+void main(){vec3 p=vec3(aP.xy,aP.z*uZ);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*normalize(vec3(aN.xy,aN.z/max(uZ,.001)));vT=aT;gl_Position=uMVP*vec4(p,1.);}`));
+    g.attachShader(q,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 vN,vW;in vec2 vT;uniform vec4 uBase;uniform vec3 uL,uEye,uEm;uniform vec4 uMR;uniform float uLi,uFl,uT;uniform ivec3 uHas;uniform sampler2D uTex,uTMR,uTN,uTE;out vec4 o;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 sky(vec3 r,vec3 l,float k){float w=.06+k*.9;
+ vec3 e=mix(vec3(.018,.02,.028),vec3(.11,.13,.17),smoothstep(-w,.9,r.y));
+ e+=vec3(1.5,1.55,1.65)*smoothstep(.0,w,r.y-.52)*(1.-smoothstep(.86-w*.3,.98+w,r.y))*(.55+.45*smoothstep(-w,w,sin(r.x*5.)))*(1.-k*.62);
+ e+=vec3(1.7,1.55,1.35)*smoothstep(1.-w*.9-.05,1.,dot(r,l))*(1.-k*.5);
+ e+=vec3(.35,.5,.8)*smoothstep(w+.08,0.,abs(r.y+.02))*(1.-k*.6)*.5;return e;}
+vec3 lamp(vec3 n,vec3 v,vec3 l,vec3 c,vec3 al,vec3 f0,float a){float nl=max(dot(n,l),0.);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),nv=max(dot(n,v),.02),a2=a*a,d=nh*nh*(a2-1.)+1.;
+ float D=a2/(3.1416*d*d),k=(a+1.)*(a+1.)*.125,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F=f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.);return (al*(1.-F)+min(D*G,40.)*F)*c*nl;}
+void main(){
+ vec3 g=normalize(vN);if(!gl_FrontFacing)g=-g;vec3 v=normalize(uEye-vW),l=normalize(uL);
+ if(uFl>.5){float t=clamp(vT.y,0.,1.),f=abs(dot(g,v));float k=pow(1.-t,1.4)*smoothstep(.02,.75,f)*(.86+.14*sin(t*34.-uT));vec3 c=uEm*k*.8+vec3(1.)*pow(k,3.)*length(uEm)*.3;c=pow(1.-exp(-c),vec3(.8));o=vec4(c,max(c.r,max(c.g,c.b)));return;}
+ vec3 n=g;
+ if(uHas.y==1){vec3 q0=dFdx(vW),q1=dFdy(vW);vec2 s0=dFdx(vT),s1=dFdy(vT);vec3 a=cross(q1,g),b=cross(g,q0),T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:inversesqrt(d);
+  vec3 m=texture(uTN,vT).xyz*2.-1.;n=normalize(T*k*m.x-B*k*m.y+g*max(m.z,.05));}
+ vec4 b=uBase*texture(uTex,vT);if(b.a<.03)discard;vec3 al=lin(b.rgb),mr=uHas.x==1?texture(uTMR,vT).rgb:vec3(1.);
+ float ro=clamp(uMR.y*mr.g,.06,1.),me=uMR.x*mr.b,ao=uMR.z>.5?mr.r:1.;vec3 f0=mix(vec3(.04),al,me),df=al*(1.-me);
+ vec3 c=lamp(n,v,l,vec3(2.3,2.2,2.05),df,f0,ro*ro)+lamp(n,v,normalize(vec3(-l.x,.45,-abs(l.z)-.25)),vec3(1.7,2.3,3.4),df,f0,ro*ro)+lamp(n,v,normalize(vec3(-l.x,-.15,.8)),vec3(.35,.4,.5),df,f0,max(ro*ro,.2));
+ float nv=max(dot(n,v),0.);vec3 F=f0+(max(vec3(1.-ro),f0)-f0)*pow(1.-nv,5.);
+ c+=(sky(reflect(-v,n),l,ro)*F*1.5+df*mix(vec3(.04,.045,.06),vec3(.2,.23,.3),.5+.5*n.y))*ao;
+ vec3 em=uEm;if(uHas.z==1)em*=lin(texture(uTE,vT).rgb);
+ c=aces(c*uLi*1.15);float I=max(em.r,max(em.g,em.b)),q=1.-exp(-I*1.1);c=c*(1.-q*.85)+(I>0.?mix(em/I,vec3(1.),smoothstep(3.,11.,I)*.45)*q:vec3(0.));o=vec4(pow(min(c,1.),vec3(1./2.2))*b.a,b.a);}`));
+    g.linkProgram(q);this.ppOk=g.getProgramParameter(q,g.LINK_STATUS);if(!this.ppOk)console.warn('Realista',g.getProgramInfoLog(q));
+    for(const k of ['uMVP','uM','uZ','uBase','uL','uEye','uEm','uMR','uLi','uFl','uT','uHas','uTex','uTMR','uTN','uTE'])this.uu[k]=g.getUniformLocation(q,k);
     this.white=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.white);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
     return g;},
   gpu(mesh){let b=this.bufs.get(mesh);if(b)return b;const g=this.g,vao=g.createVertexArray();g.bindVertexArray(vao);
@@ -3783,18 +3870,37 @@ void main(){
   /* o: {mat,c1,c2,esc,rx,ry,rz,x,y,persp,luz,li} — angles in degrees */
   /* camera, light and colors shared by models and by Forma 3D */
   prep(w,h,o,mode){const g=this.g,cv=this.cv;w=Math.max(1,w|0);h=Math.max(1,h|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
-    g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.useProgram(this.p);
+    g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);const real=mode===6;g.useProgram(real?this.pp:this.p);
     const D=Math.PI/180,hy=w>=h?1.25:1.25*h/w,hx=hy*w/h;let Pm,eye;
     if(o.persp<.02){Pm=M4.ortho(-hx,hx,-hy,hy,-20,20);eye=[0,0,20];}else{const f=(12+o.persp*58)*D,dist=hy/Math.tan(f/2);Pm=M4.mul(M4.persp(f,w/h,Math.max(.02,dist-4),dist+8),M4.tr(0,0,-dist));eye=[0,0,dist];}
     const z=o.z||0,zs=o.persp<.02?2.4/Math.max(.3,2.4-z):1;let M=M4.tr(o.x*hx,-o.y*hy,o.persp<.02?0:z);M=M4.mul(M,M4.rz(-o.rz*D));M=M4.mul(M,M4.ry(o.ry*D));M=M4.mul(M,M4.rx(o.rx*D));M=M4.mul(M,M4.sc(o.esc*zs));
-    const U=this.u,hex=c=>{const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];};
-    g.uniformMatrix4fv(U.uMVP,false,M4.mul(Pm,M));g.uniformMatrix4fv(U.uM,false,M);g.uniform1i(U.uMode,mode);g.uniform3fv(U.uC1,hex(o.c1));g.uniform3fv(U.uC2,hex(o.c2));
+    const U=real?this.uu:this.u,hex=c=>{const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];};
+    const PM=M4.mul(Pm,M);this.cam={PM,M};g.uniformMatrix4fv(U.uMVP,false,PM);g.uniformMatrix4fv(U.uM,false,M);g.uniform1i(U.uMode,mode);g.uniform3fv(U.uC1,hex(o.c1));g.uniform3fv(U.uC2,hex(o.c2));
     g.uniform3fv(U.uL,[Math.sin(o.luz*D),.6,Math.cos(o.luz*D)]);g.uniform3fv(U.uEye,eye);g.uniform1f(U.uLi,o.li);g.uniform1f(U.uZ,o.prof??1);g.uniform1f(U.uPt,Math.max(1.5,Math.min(w,h)/360*o.gro));g.uniform1f(U.uW,Math.max(.6,o.gro*Math.min(w,h)/1080));g.uniform1i(U.uTex,0);g.activeTexture(g.TEXTURE0);},
-  draw(mesh,w,h,o){const g=this.init();if(!g||!mesh)return null;const cv=this.cv,mode=Math.max(0,MATERIALS.indexOf(o.mat));this.prep(w,h,o,mode);const U=this.u,b=this.gpu(mesh);
+  /* a map of the Realista material: decoded and uploaded the first time it is needed */
+  lazy(z){if(!z||!z.blob)return null;const g=this.g;let t=this.lazyT.get(z);if(t)return t;
+    if(!z.st){z.st=1;createImageBitmap(z.blob).then(b=>{z.bm=b;refresh();}).catch(()=>{z.st=2;});}
+    if(!z.bm)return null;t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,z.bm);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+    this.lazyT.set(z,t);z.bm.close?.();z.bm=null;return t;},
+  hex3(c){const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];},
+  draw(mesh,w,h,o){const g=this.init();if(!g||!mesh)return null;const cv=this.cv;let mode=Math.max(0,MATERIALS.indexOf(o.mat));if(mode===5)mode=this.ppOk?6:0;/* 5 is the vertex color of Forma 3D */
+    const rig=mesh.rig;this.prep(w,h,rig?{...o,prof:1}:o,mode);const b=this.gpu(mesh),mats=rig?rigMats(rig,o.pose):null,{PM,M}=this.cam;let U=mode===6?this.uu:this.u,last=-2;
+    const place=gr=>{if(!mats||gr.part===last)return;last=gr.part;const D=mats[gr.part];g.uniformMatrix4fv(U.uMVP,false,D?M4.mul(PM,D):PM);g.uniformMatrix4fv(U.uM,false,D?M4.mul(M,D):M);};
+    const tri=gr=>g.drawElements(g.TRIANGLES,gr.count,b.it,gr.start*(b.it===g.UNSIGNED_INT?4:2)),flame=gr=>!!(rig&&gr.pbr?.flame);
     g.bindVertexArray(b.vao);
-    if(mode===3){const wr=this.wire(mesh,b);g.bindVertexArray(wr.vao);g.drawArrays(g.TRIANGLES,0,wr.n);}
-    else if(mode===4){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.drawArrays(g.POINTS,0,mesh.P.length/3);g.depthMask(true);g.disable(g.BLEND);}
-    else for(const gr of mesh.groups){g.uniform4fv(U.uBase,gr.color);g.bindTexture(g.TEXTURE_2D,mode===0&&gr.tex?b.tex.get(gr.tex):this.white);g.drawElements(g.TRIANGLES,gr.count,b.it,gr.start*(b.it===g.UNSIGNED_INT?4:2));}
+    if(mode===3){const wr=this.wire(mesh,b);g.bindVertexArray(wr.vao);if(mats)for(const gr of mesh.groups){if(gr.start>=wr.n)continue;place(gr);g.drawArrays(g.TRIANGLES,gr.start,Math.min(gr.count,wr.n-gr.start));}else g.drawArrays(g.TRIANGLES,0,wr.n);}
+    else if(mode===4){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);if(mats)for(const gr of mesh.groups){place(gr);g.drawArrays(g.POINTS,gr.vs,gr.vc);}else g.drawArrays(g.POINTS,0,mesh.P.length/3);g.depthMask(true);g.disable(g.BLEND);}
+    else if(mode===6){const pose=o.pose,lv=pose?pose.lv:0,val=i=>pose?pose.v[i]:rig.ch[i].d,TC=[null,this.hex3(o.c1),this.hex3(o.c2)].map(c=>c&&c.map(v=>Math.pow(v,2.2)));
+      const bind=(unit,z)=>{const t=this.lazy(z);g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,t||this.white);return t?1:0;};
+      g.uniform1i(U.uTMR,1);g.uniform1i(U.uTN,2);g.uniform1i(U.uTE,3);g.uniform1f(U.uT,pose?TAU*Math.round(9*S.dur)*pose.t/S.dur:0);
+      const one=gr=>{const p=gr.pbr;let em=p?p.em:[0,0,0];
+        if(p&&rig&&p.ch>=0){let k=val(p.ch);k=k*k*2*(1+lv*1.6);for(const i of p.up)k+=val(i)*.9*(1+lv);const e=Math.max(...em),c=p.tint?TC[p.tint]:em.map(v=>v/(e||1));em=c.map(v=>v*k*e);}
+        const hm=bind(1,p?.mr),hn=bind(2,p?.nor),he=bind(3,p?.emt);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,gr.tex?b.tex.get(gr.tex):this.white);
+        const emi=rig&&!gr.tex&&p&&p.em.some(v=>v>0);g.uniform4fv(U.uBase,emi?[.02,.02,.02,1]:gr.color.map((v,i)=>i<3?Math.pow(v,1/2.2):v));g.uniform4f(U.uMR,p?p.metal:0,p?p.rough:.55,p&&p.occ&&hm?1:0,0);g.uniform3i(U.uHas,hm,hn,he);g.uniform3fv(U.uEm,em);place(gr);tri(gr);};
+      g.uniform1f(U.uFl,0);for(const gr of mesh.groups)if(!flame(gr))one(gr);
+      if(mesh.groups.some(flame)){g.uniform1f(U.uFl,1);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);for(const gr of mesh.groups)if(flame(gr))one(gr);g.depthMask(true);g.disable(g.BLEND);}
+      g.activeTexture(g.TEXTURE0);}
+    else for(const gr of mesh.groups){if(flame(gr))continue;place(gr);g.uniform4fv(U.uBase,gr.color);g.bindTexture(g.TEXTURE_2D,mode===0&&gr.tex?b.tex.get(gr.tex):this.white);tri(gr);}
     g.bindVertexArray(null);return cv;},
   /* geometry that changes every frame (Forma 3D): flat triangles, buffers reused */
   drawDyn(e,w,h,o,mode){const g=this.init();if(!g||!e.n)return null;this.prep(w,h,o,mode);const U=this.u;
@@ -3815,8 +3921,8 @@ function addModel(blob,name,id,onReady,opts={}){
   const item={id,kind:'model',el:NOEL,url:'',name,blob,thumb:'',size:blob.size,type:blob.type||'model/'+((name.match(MODEL_RE)||[])[1]||'obj').toLowerCase(),hash:opts.hash||'',mesh:null};
   if(!OUT){if(item.hash)saveBin();else hashFile(blob,name).then(h=>{item.hash=h;saveBin();});}
   BIN.push(item);
-  readModel(blob,name).then(mesh=>{item.mesh=mesh;
-      const cv=R3.draw(mesh,124,124,{mat:'Original',c1:'#F4F1EC',c2:'#FF3DA8',esc:1,rx:20,ry:-30,rz:0,x:0,y:0,persp:.4,luz:45,li:1,gro:1});
+  readModel(blob,name).then(mesh=>{item.mesh=mesh;for(const L of S.layers)if(RIGNEW.has(L)&&L.p.clip.v===id)rigFresh(L);
+      const cv=R3.draw(mesh,124,124,{mat:mesh.rig?'Realista':'Original',c1:mesh.rig?.luces||'#F4F1EC',c2:mesh.rig?.motores||'#FF3DA8',esc:mesh.rig?1.25:1,rx:20,ry:-30,rz:0,x:0,y:0,persp:.4,luz:45,li:1,gro:1});
       if(cv){const c=document.createElement('canvas');c.width=c.height=124;const g2=c.getContext('2d');g2.fillStyle='#2a2a2e';g2.fillRect(0,0,124,124);g2.drawImage(cv,0,0);item.thumb=c.toDataURL('image/jpeg',.8);}
       else if(!OUT)toast('Este navegador no puede dibujar objetos 3D: necesita WebGL 2.');
       onReady&&onReady(item);refresh();})
@@ -4592,7 +4698,7 @@ body:`
 <dl>
 <dt>Fondo</dt><dd>Recortes, manchas, degradé o color sólido.</dd>
 <dt>Media</dt><dd>Imágenes, videos y GIFs de Giphy.</dd>
-<dt>Objeto 3D</dt><dd>Modelos OBJ, GLB o STL, y logos SVG que se extruyen solos. Se mueven arrastrando en el monitor; con <kbd>Shift</kbd> giran, con <kbd>Alt</kbd> rotan de costado y con la rueda se acercan. En Rotación automática elegís si gira o queda quieto.</dd>
+<dt>Objeto 3D</dt><dd>Modelos OBJ, GLB o STL, y logos SVG que se extruyen solos. Se mueven arrastrando en el monitor; con <kbd>Shift</kbd> giran, con <kbd>Alt</kbd> rotan de costado y con la rueda se acercan. En Rotación automática elegís si gira o queda quieto. El material <b>Realista</b> usa los metales, relieves y luces del GLB. Si el modelo trae partes móviles, como la nave Cóndor, sus controles aparecen primero y las 8 perillas del controlador los mueven.</dd>
 <dt>Dibujo</dt><dd>Pintá sobre el monitor con pincel, marcador, lápiz, aerosol o borrador. Con tableta, la presión cambia el grosor. Puede dibujarse solo durante el loop.</dd>
 <dt>Nodos</dt><dd>Redes de líneas y puntos, como un logo en línea y punto. Trazá con el mouse o el lápiz de la tableta: las esquinas se vuelven nodos y los toques los suman de a uno. Elegís el tipo de trazo (curva, circuito, rayo, punteado), la forma de los nodos, la paleta y efectos como neón, plexo, chispas, explosión, copias y simetría de caleidoscopio. La presión del lápiz cambia el tamaño de cada nodo.</dd>
 <dt>Tinta</dt><dd>Tinta líquida que empujás arrastrando el mouse o el lápiz sobre el monitor, o que se mueve sola al ritmo.</dd>
@@ -4701,7 +4807,7 @@ body:`
 <dl>
 <dt>Background</dt><dd>Cutouts, blobs, gradient or solid color.</dd>
 <dt>Media</dt><dd>Images, videos and Giphy GIFs.</dd>
-<dt>3D object</dt><dd>OBJ, GLB or STL models, and SVG logos that extrude on their own. Move them by dragging on the monitor; with <kbd>Shift</kbd> they turn, with <kbd>Alt</kbd> they roll and the wheel brings them closer. Auto rotation sets whether it spins or stays still.</dd>
+<dt>3D object</dt><dd>OBJ, GLB or STL models, and SVG logos that extrude on their own. Move them by dragging on the monitor; with <kbd>Shift</kbd> they turn, with <kbd>Alt</kbd> they roll and the wheel brings them closer. Auto rotation sets whether it spins or stays still. The <b>Realistic</b> material uses the metals, relief and lights in the GLB. If the model has moving parts, like the Cóndor ship, its controls come first and the 8 knobs of the controller move them.</dd>
 <dt>Drawing</dt><dd>Paint on the monitor with brush, marker, pencil, spray or eraser. With a tablet, pressure changes the thickness. It can draw itself over the loop.</dd>
 <dt>Nodes</dt><dd>Line-and-dot networks, like a line-and-dot logo. Draw with the mouse or the tablet pen: corners become nodes and taps add them one at a time. Pick the stroke (curve, circuit, lightning, dotted), the node shape, the palette and effects like neon, plexus, sparks, explosion, copies and kaleidoscope symmetry. Pen pressure changes the size of each node.</dd>
 <dt>Ink</dt><dd>Liquid ink you push by dragging the mouse or the pen on the monitor, or that moves on its own to the beat.</dd>
@@ -5339,7 +5445,7 @@ const DICT={"Te damos la bienvenida":"Welcome","Tocá imágenes.":"Play images."
 'Profundidad':'Depth','Modelo 3D o logo SVG extruido':'3D model or extruded SVG logo','Logo 3D creado a partir del SVG.':'3D logo made from the SVG.','Usar como imagen plana':'Use as a flat image',
 'Ese SVG no se puede leer.':'That SVG can’t be read.','Ese SVG no tiene formas con relleno. Si tiene texto, convertilo a contornos; si usa solo trazos, pasalos a formas.':'That SVG has no filled shapes. If it has text, convert it to outlines; if it only uses strokes, turn them into shapes.',
 'Subí un archivo OBJ, GLB, STL o un logo en SVG. Si el OBJ tiene materiales, subilo junto con su .mtl y sus texturas.':'Upload an OBJ, GLB, STL or an SVG logo. If the OBJ has materials, upload it together with its .mtl and textures.',
-'Objeto 3D':'3D object','Modelo OBJ, GLB o STL':'OBJ, GLB or STL model','Modelo':'Model','Material':'Material','Original':'Original','Cromo':'Chrome','Alambre':'Wireframe','Puntos':'Points','Color 2':'Color 2',
+'Objeto 3D':'3D object','Modelo OBJ, GLB o STL':'OBJ, GLB or STL model','Modelo':'Model','Material':'Material','Original':'Original','Realista':'Realistic','Color de luces':'Light color','Color de motores':'Engine color','Con esta capa elegida, las 8 perillas del controlador MIDI mueven estas partes.':'With this layer selected, the 8 knobs of the MIDI controller move these parts.','Motores':'Engines','Iluminación':'Lights','Alas':'Wings','Collar':'Collar','Toberas':'Nozzles','Pico':'Beak','Blindaje':'Armor','Cromo':'Chrome','Alambre':'Wireframe','Puntos':'Points','Color 2':'Color 2',
 'Grosor':'Thickness','Giro X':'Rotate X','Giro Y':'Rotate Y','Giro Z':'Rotate Z','Vueltas por loop':'Turns per loop','Perspectiva':'Perspective','Luz':'Light','Intensidad de luz':'Light intensity','+ Subir modelo':'+ Upload model','3D':'3D',
 'Subí un archivo OBJ, GLB o STL. Si el OBJ tiene materiales, subilo junto con su .mtl y sus texturas.':'Upload an OBJ, GLB or STL file. If the OBJ has materials, upload it together with its .mtl and textures.',
 'El .mtl va junto con su .obj: soltalos a la vez.':'The .mtl goes with its .obj: drop them together.','Objeto 3D cargado.':'3D object loaded.',
@@ -5490,7 +5596,7 @@ const DICT={"Te damos la bienvenida":"Welcome","Tocá imágenes.":"Play images."
 'Do':'C','Re':'D','Mi':'E','Fa':'F','Sol':'G','La':'A','Si':'B','Do#':'C#','Re#':'D#','Fa#':'F#','Sol#':'G#','La#':'A#','Disolver':'Dissolve'
 };
 const T_=x=>{const r=trCore(x);return r==null?x:r;};
-const PATS=[[/^Video pesado: (.+)$/,m=>`Heavy video: ${m[1]}`],[/^Videos pesados: (\d+)$/,m=>`Heavy videos: ${m[1]}`],[/^(?:Es (.+)\. )?Con varias capas puede trabar la salida\. La copia liviana no lleva sonido y tu original no se toca\.$/,m=>(m[1]?`It is ${m[1].replace('cuadros por segundo','frames per second')}. `:'')+'With several layers it can make the output stutter. The light copy has no sound and your original is not touched.'],[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[3]||''}`],[/^(Cancelado\. )?Videos aligerados: (\d+)\. Guardá el proyecto para conservarlos\.(?: No se pudieron convertir: (\d+)\.)?$/,m=>`${m[1]?'Canceled. ':''}Videos lightened: ${m[2]}. Save the project to keep them.${m[3]?` Could not convert: ${m[3]}.`:''}`],[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
+const PATS=[[/^Partes de (.+)$/,m=>`Parts of ${m[1]}`],[/^Parte (\d)$/,m=>`Part ${m[1]}`],[/^Video pesado: (.+)$/,m=>`Heavy video: ${m[1]}`],[/^Videos pesados: (\d+)$/,m=>`Heavy videos: ${m[1]}`],[/^(?:Es (.+)\. )?Con varias capas puede trabar la salida\. La copia liviana no lleva sonido y tu original no se toca\.$/,m=>(m[1]?`It is ${m[1].replace('cuadros por segundo','frames per second')}. `:'')+'With several layers it can make the output stutter. The light copy has no sound and your original is not touched.'],[/^Video (\d+) de (\d+)(: \d+ %)?$/,m=>`Video ${m[1]} of ${m[2]}${m[3]||''}`],[/^(Cancelado\. )?Videos aligerados: (\d+)\. Guardá el proyecto para conservarlos\.(?: No se pudieron convertir: (\d+)\.)?$/,m=>`${m[1]?'Canceled. ':''}Videos lightened: ${m[2]}. Save the project to keep them.${m[3]?` Could not convert: ${m[3]}.`:''}`],[/^(.+) · cable virtual$/,m=>`${m[1]} · virtual cable`],[/^Cargado en esta capa: (.+)$/,m=>`Loaded in this layer: ${m[1]}`],[/^Listo: el fondo es (#[0-9a-f]{6})\.$/,m=>`Done: the background is ${m[1]}.`],[/^(\d)\. (Subdividir|Extruir|Copiar en puntos|Espiral|Grilla|Torcer|Ruido|Desarmar)$/,m=>`${m[1]}. ${T_(m[2])}`],[/^Listo: se liberaron (.+)\. Si algo se cuelga, la app te va a pedir que vuelvas a abrir esos archivos\.$/,m=>`Done: ${m[1].replace('menos de','less than')} freed. If something crashes, the app will ask you to open those files again.`],[/^No se pudieron abrir (\d+) archivos\. Si están en un disco externo o pendrive, conectalo y tocá de nuevo, o elegilos a mano\.$/,m=>`Could not open ${m[1]} files. If they are on an external drive or USB stick, connect it and tap again, or pick them by hand.`],[/^Escena (\d+) actualizada\.$/,m=>`Scene ${m[1]} updated.`],[/^(\d+) de 16 guardadas$/,m=>`${m[1]} of 16 saved`],[/^Escena (\d+), con cambios$/,m=>`Scene ${m[1]}, changed`],[/^Sonando: escena (\d+)$/,m=>`Playing: scene ${m[1]}`],[/^Escena (\d+), modificada$/,m=>`Scene ${m[1]}, modified`],[/^Escena (\d+), con cambios sin guardar\. Clic: volver a como estaba\.$/,m=>`Scene ${m[1]}, with unsaved changes. Click: bring it back as it was.`],[/^Escena (\d+)\. Clic: ir\.$/,m=>`Scene ${m[1]}. Click: go.`],[/^Actualizar la escena (\d+) con lo que se ve$/,m=>`Update scene ${m[1]} with what you see`],[/^Borrar la escena (\d+)$/,m=>`Delete scene ${m[1]}`],[/^Pad (\d+): guarda la escena (\d+)$/,m=>`Pad ${m[1]}: saves scene ${m[2]}`],[/^Pad (\d+): mantenelo 1 segundo para actualizar la escena (\d+)$/,m=>`Pad ${m[1]}: hold it 1 second to update scene ${m[2]}`],
  [/^Pad (\d+): abre (.+)$/,m=>`Pad ${m[1]}: opens ${T_(m[2])}`],[/^Pad (\d+): no hay pestaña (\d+)$/,m=>`Pad ${m[1]}: there is no tab ${m[2]}`],[/^Pad (\d+): elegí una familia con los pads 1 a 8$/,m=>`Pad ${m[1]}: pick a family with pads 1 to 8`],
  [/^Pad (\d+): (.+) tiene (\d+) efectos$/,m=>`Pad ${m[1]}: ${T_(m[2])} has ${m[3]} effects`],
  [/^Nota (\d+), canal (\d+) → (.+)$/,m=>`Note ${m[1]}, channel ${m[2]} → ${trCore(m[3])??m[3]}`],[/^CC (\d+) = (\d+), canal (\d+)$/,m=>`CC ${m[1]} = ${m[2]}, channel ${m[3]}`],

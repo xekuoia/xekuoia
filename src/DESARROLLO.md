@@ -39,6 +39,15 @@ Después de armarla, abrí `app/index.html` en Chrome o Edge (por ejemplo con `p
 - Textos de la interfaz en español; el inglés sale del diccionario `DICT` y los patrones `PATS` de `app.js`.
 - Colores y tipografías según el brand kit (ver `../brand/` y el contexto del proyecto).
 
+## Modelos GLB con partes móviles
+
+Un GLB puede traer sus propios controles (hasta 8). La app los muestra primero en la capa Objeto 3D, así caen en las 8 perillas del controlador MIDI. El archivo sigue siendo un GLB común: en otros programas se abre quieto. Un ejemplo es la nave Cóndor XK-01.
+
+- `asset.extras.xekuoia`: `{v:1, nombre, canales:[{id, n, d}], luces:'#rrggbb', motores:'#rrggbb', giro:[x,y,z], escala}`. `n` es el nombre que se ve y `d` (0 a 1) el valor con el que el modelo está posado en el archivo.
+- `extras.xekuoia` de cada nodo: lista de `{c, t, v, a}`. `c` es el id del canal y `v` un vector en los ejes del modelo. `t` puede ser `gira` (hasta `a` radianes alrededor de `v`), `rueda` (gira sin parar, `a` vueltas por segundo), `mueve` (se corre `v`) o `escala` (se estira a lo largo de `v`). El punto de giro es el origen del nodo. Los nodos no deben traer rotación propia.
+- `extras.xekuoia` de cada material: `{c, tinte, sube, tipo}`. `c` es el canal que le da brillo, `tinte` usa el color de luces (1) o el de motores (2), `sube` es una lista de canales que le suman brillo y `tipo:'llama'` lo dibuja como fuego.
+- Todo se valida al leer (`rigRead`, `rigMoves`, `pbrOf` en `app.js`). El material **Realista** usa metal, rugosidad, relieve y emisión del GLB, y sirve para cualquier modelo.
+
 ## Licencia
 
 GPL-3.0. Copyright © 2026 Sergio "Gio" Casabona.
