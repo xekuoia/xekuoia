@@ -391,3 +391,5 @@ html:has(#hola.open),body:has(#hola.open){overflow:hidden}
   .holai{order:-1}.holal{min-height:0;gap:28px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   .holaa .btn{flex:1 1 auto;justify-content:center}
 }
+/* the closed drawer waits below the window: without this it gives the page a scrollbar */
+@media (min-width:921px){.app{overflow-y:clip}}
