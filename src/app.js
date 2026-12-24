@@ -2294,8 +2294,9 @@ async function parseGLTF(buf,isGlb){
   const num=(v,d,a,b)=>Number.isFinite(+v)&&v!==null?clamp(+v,a,b):d,V3=(v,d)=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x))?v.map(x=>clamp(x,-1e3,1e3)):d;
   const pbrCache={},pbrOf=async mi=>{if(mi in pbrCache)return pbrCache[mi];const m=J.materials?.[mi]||{},q=m.pbrMetallicRoughness||{},x=m.extras?.xekuoia,es=num(m.extensions?.KHR_materials_emissive_strength?.emissiveStrength,1,0,50);
     return pbrCache[mi]={metal:num(q.metallicFactor,1,0,1),rough:num(q.roughnessFactor,1,0,1),mr:await lazy(q.metallicRoughnessTexture?.index),nor:await lazy(m.normalTexture?.index),occ:!!m.occlusionTexture&&m.occlusionTexture.index===q.metallicRoughnessTexture?.index,
-      em:V3(m.emissiveFactor,[0,0,0]).map(v=>clamp(v,0,1)*es),emt:await lazy(m.emissiveTexture?.index),ch:rig&&x?rig.idx(x.c):-1,up:rig&&Array.isArray(x?.sube)?x.sube.slice(0,8).map(rig.idx).filter(i=>i>=0):[],tint:rig&&(x?.tinte===1||x?.tinte===2)?x.tinte:0,flame:!!rig&&x?.tipo==='llama'};};
-  const rig=rigRead(J),skip=[];
+      em:V3(m.emissiveFactor,[0,0,0]).map(v=>clamp(v,0,1)*es),emt:await lazy(m.emissiveTexture?.index),ch:rig&&x?rig.idx(x.c):-1,up:rig&&Array.isArray(x?.sube)?x.sube.slice(0,8).map(rig.idx).filter(i=>i>=0):[],tint:rig&&(x?.tinte===1||x?.tinte===2)?x.tinte:0,flame:!!rig&&x?.tipo==='llama',look:rig?.vida?x?.tipo==='hoja'?1:x?.tipo==='cristal'?2:0:0};};
+  const rig=rigRead(J),skip=[],org=[],vcol=[];
+  if(rig)rig.vida=vidaRead(J,rig,acc);
   const pos=[],nrm=[],uv=[],idx=[],groups=[];
   const local=n=>{if(n.matrix)return new Float32Array(n.matrix);let m=M4.id();if(n.translation)m=M4.mul(m,M4.tr(...n.translation));if(n.rotation)m=M4.mul(m,M4.quat(n.rotation));if(n.scale)m=M4.mul(m,M4.sc(...n.scale));return m;};
   const visit=async(ni,parent,depth,pp=-1)=>{const n=J.nodes[ni];if(!n||depth>64)return;const W=M4.mul(parent,local(n));let part=pp;
@@ -2305,15 +2306,18 @@ async function parseGLTF(buf,isGlb){
       for(let i=0;i<cnt;i++){const x=P.d[i*3],y=P.d[i*3+1],z=P.d[i*3+2];pos.push(W[0]*x+W[4]*y+W[8]*z+W[12],W[1]*x+W[5]*y+W[9]*z+W[13],W[2]*x+W[6]*y+W[10]*z+W[14]);
         if(N){const a=N.d[i*3],b=N.d[i*3+1],c=N.d[i*3+2],nx=W[0]*a+W[4]*b+W[8]*c,ny=W[1]*a+W[5]*b+W[9]*c,nz=W[2]*a+W[6]*b+W[10]*c,l=Math.hypot(nx,ny,nz)||1;nrm.push(nx/l,ny/l,nz/l);}else nrm.push(0,0,0);
         uv.push(T?T.d[i*2]:0,T?T.d[i*2+1]:0);}
+      if(rig?.vida){const O=pr.attributes._ORGANO!==undefined?acc(pr.attributes._ORGANO):null,C=pr.attributes.COLOR_0!==undefined?acc(pr.attributes.COLOR_0):null,no=rig.vida.n;
+        for(let i=0;i<cnt;i++){const q=O&&O.n===1?O.d[i]:0;org.push(q>0&&q<=no?Math.round(q):0);for(let j=0;j<4;j++)vcol.push(C&&j<C.n?clamp(C.d[i*C.n+j])*65535:65535);}}
       const g={start:idx.length,count:0,color:[1,1,1,1],tex:null,part,vs:base,vc:cnt,pbr:await pbrOf(pr.material)},mat=J.materials?.[pr.material]?.pbrMetallicRoughness;if(g.pbr.flame)skip.push([base,base+cnt]);
       if(mat?.baseColorFactor)g.color=mat.baseColorFactor.slice(0,4);if(mat?.baseColorTexture)g.tex=await image(mat.baseColorTexture.index);
-      if(rig&&!g.tex&&g.pbr.em.some(v=>v>0)){const e=g.pbr.em,k=Math.max(...e);g.color=[e[0]/k,e[1]/k,e[2]/k,1];}
+      if(rig&&!g.tex&&!g.pbr.look&&g.pbr.em.some(v=>v>0)){const e=g.pbr.em,k=Math.max(...e);g.color=[e[0]/k,e[1]/k,e[2]/k,1];}
       if(pr.indices!==undefined){const I=acc(pr.indices).d;for(let i=0;i<I.length;i++)idx.push(base+I[i]);}else for(let i=0;i<cnt;i++)idx.push(base+i);
       g.count=idx.length-g.start;groups.push(g);if(idx.length>3e7)throw new Error('big');}
     for(const c of n.children||[])await visit(c,W,depth+1,part);};
   const roots=J.scenes?.[J.scene||0]?.nodes||(J.nodes||[]).map((_,i)=>i);for(const r of roots)await visit(r,M4.id(),0);
   const mesh=finishMesh(pos,nrm,uv,idx,groups,true,skip);
-  if(rig&&rig.ch.length){const {c,r}=mesh.fit;for(const p of rig.parts){p.o=p.o.map((v,j)=>(v-c[j])/r);for(const m of p.mv)if(m.t==='mueve')m.v=m.v.map(v=>v/r);}mesh.rig=rig;}
+  if(rig&&rig.ch.length){const {c,r}=mesh.fit;for(const p of rig.parts){p.o=p.o.map((v,j)=>(v-c[j])/r);for(const m of p.mv)if(m.t==='mueve')m.v=m.v.map(v=>v/r);}mesh.rig=rig;
+    if(rig.vida){const T=rig.vida.T;for(let i=0;i<T.length;i+=20)for(const o of [0,4])for(let j=0;j<3;j++)T[i+o+j]=(T[i+o+j]-c[j])/r;mesh.O=new Float32Array(org);mesh.K=new Uint16Array(vcol);}}
   return mesh;}
 /* --- read any supported file (an OBJ with its materials travels as a small zip) --- */
 async function readModel(blob,name){
@@ -2339,6 +2343,13 @@ function rigRead(J){const x=J.asset?.extras?.xekuoia;if(!x||typeof x!=='object'|
   const ch=[];for(const c of x.canales.slice(0,RIGK.length))if(c&&typeof c.id==='string'&&typeof c.n==='string')ch.push({id:c.id.slice(0,24),n:c.n.slice(0,18),d:Number.isFinite(c.d)?clamp(c.d):0});
   if(!ch.length)return null;const hx=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:'';
   return {name:typeof x.nombre==='string'?x.nombre.slice(0,40):'este modelo',ch,idx:id=>ch.findIndex(c=>c.id===id),parts:[],luces:hx(x.luces),motores:hx(x.motores),esc:Number.isFinite(x.escala)?clamp(x.escala,.1,3):0,giro:Array.isArray(x.giro)&&x.giro.length===3&&x.giro.every(Number.isFinite)?x.giro.map(v=>((v%360)+360)%360):null};}
+/* living parts: every vertex may belong to an organ (a ring of a stem, a leaf, a petal, a crystal). The table has 5 vec4 per organ:
+   root+channel, base+channel of the whole plant, closing axis+phase, [birth,length,birth of the plant,length], [smallest size,gate,flex,band+sound] */
+function vidaRead(J,rig,acc){const x=J.asset.extras.xekuoia.vida;if(!x||typeof x!=='object'||!Number.isInteger(x.tabla)||x.tabla<0)return null;
+  const a=J.accessors?.[x.tabla];if(!a||a.type!=='VEC4'||a.componentType!==5126||!Number.isInteger(a.count)||!a.count||a.count%5||a.count>65535*5)return null;
+  const T=acc(x.tabla).d;for(let i=0;i<T.length;i++)T[i]=Number.isFinite(T[i])?clamp(T[i],-1e3,1e3):0;
+  for(let i=0;i<T.length;i+=20){for(const o of [3,7])T[i+o]=clamp(Math.round(T[i+o]),0,rig.ch.length-1);T[i+13]=Math.max(.01,T[i+13]);T[i+15]=Math.max(.01,T[i+15]);T[i+18]=clamp(T[i+18],0,3);T[i+19]=clamp(T[i+19],0,2.99);}
+  return {T,n:T.length/20,wind:rig.idx(x.viento)};}
 function rigMoves(rig,x){if(!Array.isArray(x))return [];const o=[];
   for(const m of x.slice(0,8)){if(!m||!RIGT.includes(m.t)||!Array.isArray(m.v)||m.v.length!==3||!m.v.every(Number.isFinite))continue;const c=rig.idx(m.c);if(c<0)continue;
     let v=m.v.map(q=>clamp(q,-1e3,1e3));if(m.t!=='mueve'){const l=Math.hypot(...v);if(!l)continue;v=v.map(q=>q/l);}o.push({c,t:m.t,v,a:Number.isFinite(m.a)?clamp(m.a,-20,20):1});}
@@ -2358,7 +2369,8 @@ function rigPose(mesh,L,P,t){const rig=mesh.rig;if(!rig)return null;let st=RIGST
   const dt=simDt(st),go=S.playing||OUT||AUD.mode==='live',lv=clamp(envAt(t,'low')*pv(P,'reacc',t)),raw=rig.ch.map((c,i)=>clamp(pv(P,RIGK[i],t)));
   if(!st.v||SIMFIX||!go)st.v=raw;else{const k=1-Math.exp(-dt*14);st.v=raw.map((x,i)=>{const d=x-st.v[i];return Math.abs(d)<5e-4?x:st.v[i]+d*k;});}
   const wheel=m=>{if(SIMFIX){return TAU*Math.round(raw[m.c]*m.a*S.dur)*(t/S.dur);}const a=((st.ang.get(m)||0)+(go?dt*TAU*st.v[m.c]*m.a:0))%TAU;st.ang.set(m,a);return a;};
-  return {v:st.v,lv,t,wheel};}
+  let au=null;if(rig.vida){const re=pv(P,'reacc',t),now=['low','mid','high'].map(b=>clamp(envAt(t,b)*re));if(!st.au||SIMFIX)st.au=now;else st.au=now.map((x,i)=>{const d=x-st.au[i];return st.au[i]+d*(1-Math.exp(-dt*(d>0?38:7)));});au=st.au;}
+  return {v:st.v,lv,t,wheel,au};}
 function rigMats(rig,pose){const out=[];
   for(const p of rig.parts){let mv=[0,0,0],R=null,s=1,ax=null;
     for(const m of p.mv){const v=pose?pose.v[m.c]:rig.ch[m.c].d,d=rig.ch[m.c].d;
@@ -2369,14 +2381,27 @@ function rigMats(rig,pose){const out=[];
     if(ax){const S3=M4.id(),k=Math.max(.001,s)-1;for(let c=0;c<3;c++)for(let q=0;q<3;q++)S3[c*4+q]+=k*ax[c]*ax[q];M=M4.mul(M,S3);}
     M=M4.mul(M,M4.tr(-p.o[0],-p.o[1],-p.o[2]));out.push(p.pa>=0?M4.mul(out[p.pa],M):M);}
   return out;}
-const R3={cv:null,g:null,p:null,u:{},pp:null,uu:{},ppOk:false,lazyT:new WeakMap(),bufs:new WeakMap(),white:null,failed:false,
+const VIDA_GL=`layout(location=4) in float aO;uniform sampler2D uVT;uniform int uVi;uniform float uVc[8];uniform vec3 uVa;uniform vec4 uVw;
+vec3 vrot(vec3 p,vec3 w){float a=length(w);if(a<1e-5)return p;vec3 k=w/a;return p*cos(a)+cross(k,p)*sin(a)+k*dot(k,p)*(1.-cos(a));}
+float vback(float k){k=clamp(k,0.,1.)-1.;return 1.+2.2*k*k*k+1.2*k*k;}
+void vida(inout vec3 p,inout vec3 n){if(uVi==0||aO<.5)return;int i=(int(aO+.5)-1)*5;
+#define VT(j) texelFetch(uVT,ivec2((i+j)%1000,(i+j)/1000),0)
+ vec4 a=VT(0),b=VT(1),c=VT(2),d=VT(3),e=VT(4);float bd=floor(e.w),so=fract(e.w)*(bd<.5?uVa.x:bd<1.5?uVa.y:uVa.z);
+ float p2=clamp((uVc[int(b.w+.5)]-d.z)/d.w,0.,1.),k=clamp((uVc[int(a.w+.5)]-d.x)/d.y,0.,1.),op=clamp(smoothstep(0.,1.,k)-so*.8*k,0.,1.);
+ float s=mix(e.x,1.,vback(k))*smoothstep(e.y,e.y+.22,p2)*(1.+so*.95),G=vback(p2);
+ vec3 w=c.xyz*(1.-op);p=a.xyz+vrot((p-a.xyz)*s,w);n=vrot(n,w);
+ vec3 h=p-b.xyz;float L=length(h),f=e.z*L*(uVw.w*(1.+1.5*so)+so*.8),q=c.w*6.2832;
+ vec3 y=vec3(sin(uVw.x+q+b.x*2.)*.7+sin(uVw.y+q*2.+b.z*3.)*.4,0.,cos(uVw.x+q*1.3+b.z*2.)*.5+sin(uVw.z+q*3.)*.22)*f;
+ h=vrot(h,y);n=vrot(n,y);p=b.xyz+h*G;}
+`;
+const R3={cv:null,g:null,p:null,u:{},pp:null,uu:{},sp:null,su:{},spOk:false,shT:null,shF:null,scT:null,scW:0,scH:0,ppOk:false,lazyT:new WeakMap(),bufs:new WeakMap(),white:null,failed:false,
   init(){if(this.g||this.failed)return this.g;this.cv=document.createElement('canvas');const g=this.g=this.cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true});
     if(!g){this.failed=true;return null;}
     const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o;},p=this.p=g.createProgram();
     g.attachShader(p,sh(g.VERTEX_SHADER,`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aT;layout(location=3) in vec3 aB;
 uniform mat4 uMVP,uM;uniform float uPt,uZ;out vec3 vN,vW,vB;out vec2 vT;
-void main(){vec3 p=vec3(aP.xy,aP.z*uZ);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*normalize(vec3(aN.xy,aN.z/max(uZ,.001)));vT=aT;vB=aB;gl_Position=uMVP*vec4(p,1.);gl_PointSize=uPt;}`));
+${VIDA_GL}void main(){vec3 p=vec3(aP.xy,aP.z*uZ),n=normalize(vec3(aN.xy,aN.z/max(uZ,.001)));vida(p,n);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vT=aT;vB=aB;gl_Position=uMVP*vec4(p,1.);gl_PointSize=uPt;}`));
     g.attachShader(p,sh(g.FRAGMENT_SHADER,`#version 300 es
 precision highp float;in vec3 vN,vW,vB;in vec2 vT;uniform int uMode;uniform vec4 uBase;uniform vec3 uC1,uC2,uL,uEye;uniform float uLi,uW;uniform sampler2D uTex;out vec4 o;
 void main(){
@@ -2390,14 +2415,14 @@ void main(){
  vec3 amb=uMode==1?mix(uC2*.35,vec3(.42),.5+.5*n.y):uMode==5?vec3(.34+.16*n.y):vec3(.3+.14*n.y);
  o=vec4((b.rgb*(amb+d*uLi*.85)+sp)*b.a,b.a);}`));
     g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){this.failed=true;this.g=null;return null;}
-    for(const k of ['uMVP','uM','uPt','uMode','uBase','uC1','uC2','uL','uEye','uLi','uTex','uW','uZ'])this.u[k]=g.getUniformLocation(p,k);
+    for(const k of ['uMVP','uM','uPt','uMode','uBase','uC1','uC2','uL','uEye','uLi','uTex','uW','uZ','uVT','uVi','uVc','uVa','uVw'])this.u[k]=g.getUniformLocation(p,k);
     /* Realista: metal and roughness, normal map, emission and a studio around the object, all computed (no image is downloaded) */
     const q=this.pp=g.createProgram();g.attachShader(q,sh(g.VERTEX_SHADER,`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aT;
-uniform mat4 uMVP,uM;uniform float uZ;out vec3 vN,vW;out vec2 vT;
-void main(){vec3 p=vec3(aP.xy,aP.z*uZ);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*normalize(vec3(aN.xy,aN.z/max(uZ,.001)));vT=aT;gl_Position=uMVP*vec4(p,1.);}`));
+layout(location=5) in vec4 aK;uniform mat4 uMVP,uM;uniform float uZ;out vec3 vN,vW,vR;out vec2 vT;out vec4 vK;
+${VIDA_GL}void main(){vec3 p=vec3(aP.xy,aP.z*uZ),n=normalize(vec3(aN.xy,aN.z/max(uZ,.001)));vR=p;vK=aK;vida(p,n);vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vT=aT;gl_Position=uMVP*vec4(p,1.);}`));
     g.attachShader(q,sh(g.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec3 vN,vW;in vec2 vT;uniform vec4 uBase;uniform vec3 uL,uEye,uEm;uniform vec4 uMR;uniform float uLi,uFl,uT;uniform ivec3 uHas;uniform sampler2D uTex,uTMR,uTN,uTE;out vec4 o;
+precision highp float;precision highp sampler2DShadow;in vec3 vN,vW,vR;in vec2 vT;in vec4 vK;uniform int uLook,uSh;uniform mat4 uSM;uniform vec3 uRes;uniform sampler2DShadow uSD;uniform sampler2D uScn;uniform vec4 uBase;uniform vec3 uL,uEye,uEm;uniform vec4 uMR;uniform float uLi,uFl,uT;uniform ivec3 uHas;uniform sampler2D uTex,uTMR,uTN,uTE;out vec4 o;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 sky(vec3 r,vec3 l,float k){float w=.06+k*.9;
@@ -2407,35 +2432,64 @@ vec3 sky(vec3 r,vec3 l,float k){float w=.06+k*.9;
  e+=vec3(.35,.5,.8)*smoothstep(w+.08,0.,abs(r.y+.02))*(1.-k*.6)*.5;return e;}
 vec3 lamp(vec3 n,vec3 v,vec3 l,vec3 c,vec3 al,vec3 f0,float a){float nl=max(dot(n,l),0.);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),nv=max(dot(n,v),.02),a2=a*a,d=nh*nh*(a2-1.)+1.;
  float D=a2/(3.1416*d*d),k=(a+1.)*(a+1.)*.125,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F=f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.);return (al*(1.-F)+min(D*G,40.)*F)*c*nl;}
+float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float shade(vec3 g,vec3 l){if(uSh==0)return 1.;vec3 q=(uSM*vec4(vW+g*.012*uRes.z,1.)).xyz*.5+.5;float a=6.2832*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),s=0.;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));
+ for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.),t=float(i)*2.39996;s+=texture(uSD,vec3(q.xy+R*vec2(cos(t),sin(t))*r*.0032,q.z-.0012));}return s*.1;}
 void main(){
  vec3 g=normalize(vN);if(!gl_FrontFacing)g=-g;vec3 v=normalize(uEye-vW),l=normalize(uL);
+ if(uLook==2){ /* crystal: what is behind it is bent and split in colors, with veils inside and a studio reflected on the faces */
+  float nv=max(dot(g,v),0.),F=.05+.95*pow(1.-nv,4.);vec3 tint=lin(uBase.rgb)*vK.rgb,ti2=tint/(max(tint.r,max(tint.g,tint.b))+.01),rr=refract(-v,g,.66);float sh=mix(.45,1.,shade(g,l));
+  float ve=0.,am=.55;vec3 q=vR*7.;for(int i=0;i<3;i++){ve+=am*ns3(q);q=q*2.3+rr*1.7;am*=.5;}ve=smoothstep(.5,.86,ve+.06*sin(dot(vR,vec3(31.,19.,27.))));
+  float cl=clamp(vT.y,0.,1.),sa=1.-min(tint.r,min(tint.g,tint.b))/(max(tint.r,max(tint.g,tint.b))+.01),mk=clamp(sa*sa*.30+(1.-cl)*(1.-cl)*.60+ve*.36+.06,0.,.88)*uMR.y;
+  vec3 em=uEm*(.25+.75*pow(1.-cl,1.5))*(.4+.6*nv+ve*.6);
+  if(uFl>.25){vec3 c=sky(rr,l,.1)*.35*tint+em*.25;c=aces(c*uLi);o=vec4(pow(c,vec3(1./2.2))*.6,max(c.r,max(c.g,c.b))*.5);return;}
+  vec2 u=gl_FragCoord.xy/uRes.xy,of=-g.xy*(.035+.06*(1.-nv))*uRes.z*vec2(uRes.y/uRes.x,1.);vec4 a=texture(uScn,u+of*.982),b=texture(uScn,u+of),c3=texture(uScn,u+of*1.02);
+  vec3 bg=vec3(a.r,b.g,c3.b);float ba=max(b.a,max(a.a,c3.a));vec3 tg=pow(mix(vec3(1.),tint,.80),vec3(1./2.2));
+  vec3 rf=sky(reflect(-v,g),l,.08)*F*2.6,h=normalize(l+v);rf+=vec3(2.4)*pow(max(dot(g,h),0.),180.)*sh+vec3(.5,.7,1.)*pow(max(dot(g,normalize(normalize(vec3(-l.x,.45,.2))+v)),0.),70.)*.8;
+  rf*=mix(vec3(1.),ti2,sa*.6);vec3 inr=sky(reflect(rr,normalize(vec3(ns3(vR*3.)-.5,.4,ns3(vR*3.+9.)-.5))),l,.12)*mix(tint,vec3(1.),.06)*.8*(1.-F);
+  vec3 bd=mix(tint*1.2,mix(vec3(1.),ti2,.85)*.9,.25+.35*ve)*(.55+1.3*max(dot(g,l)*.5+.5,0.))*(.35+.65*sh)*(.75+.25*g.y);
+  vec3 c=aces((rf+inr+bd*mk*1.25)*uLi*1.05);c=1.-(1.-c)*exp(-em*1.15);c=pow(c,vec3(1./2.2));float al=clamp(max(mk*.9+.1,max(c.r,max(c.g,c.b))*.85),0.,1.);
+  o=vec4(min(bg*tg*(1.-mk*.85)*(1.-F*.7)*(1.-c*.45)+c*al,1.),0.);o.a=max(1.-(1.-ba*(1.-mk*.5))*(1.-al),max(o.r,max(o.g,o.b)));return;}
  if(uFl>.5){float t=clamp(vT.y,0.,1.),f=abs(dot(g,v));float k=pow(1.-t,1.4)*smoothstep(.02,.75,f)*(.86+.14*sin(t*34.-uT));vec3 c=uEm*k*.8+vec3(1.)*pow(k,3.)*length(uEm)*.3;c=pow(1.-exp(-c),vec3(.8));o=vec4(c,max(c.r,max(c.g,c.b)));return;}
  vec3 n=g;
  if(uHas.y==1){vec3 q0=dFdx(vW),q1=dFdy(vW);vec2 s0=dFdx(vT),s1=dFdy(vT);vec3 a=cross(q1,g),b=cross(g,q0),T=a*s0.x+b*s1.x,B=a*s0.y+b*s1.y;float d=max(dot(T,T),dot(B,B)),k=d==0.?0.:inversesqrt(d);
   vec3 m=texture(uTN,vT).xyz*2.-1.;n=normalize(T*k*m.x-B*k*m.y+g*max(m.z,.05));}
- vec4 b=uBase*texture(uTex,vT);if(b.a<.03)discard;vec3 al=lin(b.rgb),mr=uHas.x==1?texture(uTMR,vT).rgb:vec3(1.);
- float ro=clamp(uMR.y*mr.g,.06,1.),me=uMR.x*mr.b,ao=uMR.z>.5?mr.r:1.;vec3 f0=mix(vec3(.04),al,me),df=al*(1.-me);
- vec3 c=lamp(n,v,l,vec3(2.3,2.2,2.05),df,f0,ro*ro)+lamp(n,v,normalize(vec3(-l.x,.45,-abs(l.z)-.25)),vec3(1.7,2.3,3.4),df,f0,ro*ro)+lamp(n,v,normalize(vec3(-l.x,-.15,.8)),vec3(.35,.4,.5),df,f0,max(ro*ro,.2));
+ vec4 b=uBase*texture(uTex,vT);if(b.a<.03)discard;vec3 al=lin(b.rgb)*vK.rgb,mr=uHas.x==1?texture(uTMR,vT).rgb:vec3(1.);
+ float ro=clamp(uMR.y*mr.g,.06,1.),me=uMR.x*mr.b,ao=(uMR.z>.5?mr.r:1.)*vK.a,sh=shade(g,l);vec3 f0=mix(vec3(.04),al,me),df=al*(1.-me);if(uLook==1)f0*=.35;
+ vec3 c=lamp(n,v,l,vec3(2.3,2.2,2.05),df,f0,ro*ro)*sh+lamp(n,v,normalize(vec3(-l.x,.45,-abs(l.z)-.25)),vec3(1.7,2.3,3.4),df,f0,ro*ro)+lamp(n,v,normalize(vec3(-l.x,-.15,.8)),vec3(.35,.4,.5),df,f0,max(ro*ro,.2));
  float nv=max(dot(n,v),0.);vec3 F=f0+(max(vec3(1.-ro),f0)-f0)*pow(1.-nv,5.);
- c+=(sky(reflect(-v,n),l,ro)*F*1.5+df*mix(vec3(.04,.045,.06),vec3(.2,.23,.3),.5+.5*n.y))*ao;
+ c+=(sky(reflect(-v,n),l,ro)*F*(uLook==1?.3:1.5)+df*mix(vec3(.04,.045,.06),vec3(.2,.23,.3),.5+.5*n.y))*ao;
+ if(uLook==1){float th=max(dot(-n,l),0.)*.75+pow(max(dot(-v,l),0.),3.)*.5;c+=df*mix(vec3(1.),al/(max(al.r,max(al.g,al.b))+.02),.6)*(th*vec3(2.3,2.2,1.9)*mix(.35,1.,sh)+.10*(1.-nv))*mix(.4,1.,vK.a);}
  vec3 em=uEm;if(uHas.z==1)em*=lin(texture(uTE,vT).rgb);
  c=aces(c*uLi*1.15);float I=max(em.r,max(em.g,em.b)),q=1.-exp(-I*1.1);c=c*(1.-q*.85)+(I>0.?mix(em/I,vec3(1.),smoothstep(3.,11.,I)*.45)*q:vec3(0.));o=vec4(pow(min(c,1.),vec3(1./2.2))*b.a,b.a);}`));
     g.linkProgram(q);this.ppOk=g.getProgramParameter(q,g.LINK_STATUS);if(!this.ppOk)console.warn('Realista',g.getProgramInfoLog(q));
-    for(const k of ['uMVP','uM','uZ','uBase','uL','uEye','uEm','uMR','uLi','uFl','uT','uHas','uTex','uTMR','uTN','uTE'])this.uu[k]=g.getUniformLocation(q,k);
+    for(const k of ['uMVP','uM','uZ','uBase','uL','uEye','uEm','uMR','uLi','uFl','uT','uHas','uTex','uTMR','uTN','uTE','uVT','uVi','uVc','uVa','uVw','uLook','uSh','uSM','uRes','uSD','uScn'])this.uu[k]=g.getUniformLocation(q,k);
+    /* depth seen from the light, only for models with living parts */
+    const sp=this.sp=g.createProgram();g.attachShader(sp,sh(g.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 aP;uniform mat4 uMVP;
+${VIDA_GL}void main(){vec3 p=aP,n=vec3(0.,1.,0.);vida(p,n);gl_Position=uMVP*vec4(p,1.);}`));
+    g.attachShader(sp,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;void main(){}`));g.linkProgram(sp);this.spOk=g.getProgramParameter(sp,g.LINK_STATUS);for(const k of ['uMVP','uVT','uVi','uVc','uVa','uVw'])this.su[k]=g.getUniformLocation(sp,k);
+    for(const [pr,us] of [[p,this.u],[q,this.uu],[sp,this.su]]){g.useProgram(pr);g.uniform1i(us.uVT,5);if(us.uSD)g.uniform1i(us.uSD,4);if(us.uScn)g.uniform1i(us.uScn,6);}
+    g.vertexAttrib4f(5,1,1,1,1);g.vertexAttrib1f(4,0);
     this.white=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.white);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
     return g;},
   gpu(mesh){let b=this.bufs.get(mesh);if(b)return b;const g=this.g,vao=g.createVertexArray();g.bindVertexArray(vao);
     const vb=(data,loc,n)=>{const o=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,o);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,n,g.FLOAT,false,0,0);};
-    vb(mesh.P,0,3);vb(mesh.N,1,3);vb(mesh.T,2,2);const ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,mesh.I,g.STATIC_DRAW);g.bindVertexArray(null);
+    vb(mesh.P,0,3);vb(mesh.N,1,3);vb(mesh.T,2,2);
+    if(mesh.O){vb(mesh.O,4,1);const o=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,o);g.bufferData(g.ARRAY_BUFFER,mesh.K,g.STATIC_DRAW);g.enableVertexAttribArray(5);g.vertexAttribPointer(5,4,g.UNSIGNED_SHORT,true,0,0);}const ib=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,mesh.I,g.STATIC_DRAW);g.bindVertexArray(null);
     const tex=new Map();for(const gr of mesh.groups)if(gr.tex&&!tex.has(gr.tex)){const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
       g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,gr.tex);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
       g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);tex.set(gr.tex,t);}
-    b={vao,ib,tex,wire:null,it:mesh.I instanceof Uint32Array?g.UNSIGNED_INT:g.UNSIGNED_SHORT};this.bufs.set(mesh,b);return b;},
-  wire(mesh,b){if(b.wire)return b.wire;const g=this.g,I=mesh.I,n=Math.min(I.length,9e6),P=new Float32Array(n*3),N=new Float32Array(n*3),B=new Float32Array(n*3);
+    let vt=null;if(mesh.O){const T=mesh.rig.vida.T,h=Math.ceil(T.length/4000),D=new Float32Array(h*4000);D.set(T);vt=g.createTexture();g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,vt);g.texImage2D(g.TEXTURE_2D,0,g.RGBA32F,1000,h,0,g.RGBA,g.FLOAT,D);
+      for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);g.activeTexture(g.TEXTURE0);}
+    b={vao,ib,tex,vt,wire:null,it:mesh.I instanceof Uint32Array?g.UNSIGNED_INT:g.UNSIGNED_SHORT};this.bufs.set(mesh,b);return b;},
+  wire(mesh,b){if(b.wire)return b.wire;const g=this.g,I=mesh.I,n=Math.min(I.length,9e6),P=new Float32Array(n*3),N=new Float32Array(n*3),B=new Float32Array(n*3),O=mesh.O?new Float32Array(n):null;if(O)for(let i=0;i<n;i++)O[i]=mesh.O[I[i]];
     for(let i=0;i<n;i++){const v=I[i]*3;P[i*3]=mesh.P[v];P[i*3+1]=mesh.P[v+1];P[i*3+2]=mesh.P[v+2];N[i*3]=mesh.N[v];N[i*3+1]=mesh.N[v+1];N[i*3+2]=mesh.N[v+2];B[i*3+i%3]=1;}
     const vao=g.createVertexArray();g.bindVertexArray(vao);
     const vb=(data,loc,k)=>{const o=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,o);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,k,g.FLOAT,false,0,0);};
-    vb(P,0,3);vb(N,1,3);vb(B,3,3);g.bindVertexArray(null);return b.wire={vao,n};},
+    vb(P,0,3);vb(N,1,3);vb(B,3,3);if(O)vb(O,4,1);g.bindVertexArray(null);return b.wire={vao,n};},
   /* o: {mat,c1,c2,esc,rx,ry,rz,x,y,persp,luz,li} — angles in degrees */
   /* camera, light and colors shared by models and by Forma 3D */
   prep(w,h,o,mode){const g=this.g,cv=this.cv;w=Math.max(1,w|0);h=Math.max(1,h|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -2451,12 +2505,30 @@ void main(){
     if(!z.st){z.st=1;createImageBitmap(z.blob).then(b=>{z.bm=b;refresh();}).catch(()=>{z.st=2;});}
     if(!z.bm)return null;t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,z.bm);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
     this.lazyT.set(z,t);z.bm.close?.();z.bm=null;return t;},
+  /* uniforms of the living parts: knobs, sound and the current that sways them (whole turns per loop, so it closes) */
+  vidaU(U,mesh,b,pose){const g=this.g;if(!mesh.O){g.uniform1i(U.uVi,0);return;}const rig=mesh.rig,w=rig.vida.wind,v=rig.ch.map((c,i)=>pose?pose.v[i]:c.d),D=S.dur,ph=f=>pose?TAU*Math.max(1,Math.round(f*D))*pose.t/D:0;while(v.length<8)v.push(0);
+    g.uniform1i(U.uVi,1);g.uniform1fv(U.uVc,v);g.uniform3fv(U.uVa,pose?.au||[0,0,0]);g.uniform4f(U.uVw,ph(.17),ph(.31),ph(.62),w>=0?v[w]:.3);g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,b.vt);g.activeTexture(g.TEXTURE0);},
+  shadow(mesh,b,o,mats,M,tri){const g=this.g,n=2048;if(!this.spOk)return null;
+    if(!this.shT){const t=this.shT=g.createTexture();g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,n,n);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_FUNC,g.LEQUAL);this.shF=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,this.shF);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);}
+    /* a square box around the object, looking along the light */
+    const D=Math.PI/180,L=[Math.sin(o.luz*D),.6,Math.cos(o.luz*D)],l=Math.hypot(...L),z=L.map(v=>v/l),x=[z[2],0,-z[0]],xl=Math.hypot(...x)||1;x.forEach((v,i)=>x[i]=v/xl);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+    const V=new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,0,0,0,1]),R=1.45*Math.hypot(M[0],M[1],M[2]),LM=M4.mul(M4.mul(M4.ortho(-R,R,-R,R,-R,R),V),M4.tr(-M[12],-M[13],-M[14]));
+    g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,this.shF);g.viewport(0,0,n,n);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(this.sp);this.vidaU(this.su,mesh,b,o.pose);
+    let last=-2;for(const gr of mesh.groups){if(gr.pbr?.flame||gr.pbr?.look===2)continue;if(gr.part!==last){last=gr.part;const W=mats&&mats[gr.part]?M4.mul(M,mats[gr.part]):M;g.uniformMatrix4fv(this.su.uMVP,false,M4.mul(LM,W));}tri(gr);}
+    g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,this.cv.width,this.cv.height);g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,this.shT);g.activeTexture(g.TEXTURE0);g.useProgram(this.pp);return LM;},
+  /* what has been drawn so far, for the crystals to bend */
+  scene(){const g=this.g,w=this.cv.width,h=this.cv.height;g.activeTexture(g.TEXTURE6);if(!this.scT||this.scW!==w||this.scH!==h){if(this.scT)g.deleteTexture(this.scT);this.scT=g.createTexture();this.scW=w;this.scH=h;g.bindTexture(g.TEXTURE_2D,this.scT);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,w,h);
+      for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);}
+    g.bindTexture(g.TEXTURE_2D,this.scT);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);g.activeTexture(g.TEXTURE0);},
   hex3(c){const n=parseInt(String(c).slice(1,7),16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];},
   draw(mesh,w,h,o){const g=this.init();if(!g||!mesh)return null;const cv=this.cv;let mode=Math.max(0,MATERIALS.indexOf(o.mat));if(mode===5)mode=this.ppOk?6:0;/* 5 is the vertex color of Forma 3D */
     const rig=mesh.rig;this.prep(w,h,rig?{...o,prof:1}:o,mode);const b=this.gpu(mesh),mats=rig?rigMats(rig,o.pose):null,{PM,M}=this.cam;let U=mode===6?this.uu:this.u,last=-2;
     const place=gr=>{if(!mats||gr.part===last)return;last=gr.part;const D=mats[gr.part];g.uniformMatrix4fv(U.uMVP,false,D?M4.mul(PM,D):PM);g.uniformMatrix4fv(U.uM,false,D?M4.mul(M,D):M);};
     const tri=gr=>g.drawElements(g.TRIANGLES,gr.count,b.it,gr.start*(b.it===g.UNSIGNED_INT?4:2)),flame=gr=>!!(rig&&gr.pbr?.flame);
-    g.bindVertexArray(b.vao);
+    g.bindVertexArray(b.vao);const glass=gr=>!!(mesh.O&&gr.pbr?.look===2);
+    if(mode===6){const LM=mesh.O?this.shadow(mesh,b,o,mats,M,tri):null;last=-2;g.uniform1i(U.uSh,LM?1:0);if(LM)g.uniformMatrix4fv(U.uSM,false,LM);g.uniform1i(U.uLook,0);g.uniform3f(U.uRes,cv.width,cv.height,Math.hypot(M[0],M[1],M[2]));}
+    this.vidaU(U,mesh,b,o.pose);
     if(mode===3){const wr=this.wire(mesh,b);g.bindVertexArray(wr.vao);if(mats)for(const gr of mesh.groups){if(gr.start>=wr.n)continue;place(gr);g.drawArrays(g.TRIANGLES,gr.start,Math.min(gr.count,wr.n-gr.start));}else g.drawArrays(g.TRIANGLES,0,wr.n);}
     else if(mode===4){g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);if(mats)for(const gr of mesh.groups){place(gr);g.drawArrays(g.POINTS,gr.vs,gr.vc);}else g.drawArrays(g.POINTS,0,mesh.P.length/3);g.depthMask(true);g.disable(g.BLEND);}
     else if(mode===6){const pose=o.pose,lv=pose?pose.lv:0,val=i=>pose?pose.v[i]:rig.ch[i].d,TC=[null,this.hex3(o.c1),this.hex3(o.c2)].map(c=>c&&c.map(v=>Math.pow(v,2.2)));
@@ -2465,8 +2537,10 @@ void main(){
       const one=gr=>{const p=gr.pbr;let em=p?p.em:[0,0,0];
         if(p&&rig&&p.ch>=0){let k=val(p.ch);k=k*k*2*(1+lv*1.6);for(const i of p.up)k+=val(i)*.9*(1+lv);const e=Math.max(...em),c=p.tint?TC[p.tint]:em.map(v=>v/(e||1));em=c.map(v=>v*k*e);}
         const hm=bind(1,p?.mr),hn=bind(2,p?.nor),he=bind(3,p?.emt);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,gr.tex?b.tex.get(gr.tex):this.white);
-        const emi=rig&&!gr.tex&&p&&p.em.some(v=>v>0);g.uniform4fv(U.uBase,emi?[.02,.02,.02,1]:gr.color.map((v,i)=>i<3?Math.pow(v,1/2.2):v));g.uniform4f(U.uMR,p?p.metal:0,p?p.rough:.55,p&&p.occ&&hm?1:0,0);g.uniform3i(U.uHas,hm,hn,he);g.uniform3fv(U.uEm,em);place(gr);tri(gr);};
-      g.uniform1f(U.uFl,0);for(const gr of mesh.groups)if(!flame(gr))one(gr);
+        const emi=rig&&!gr.tex&&p&&!p.look&&p.em.some(v=>v>0);g.uniform4fv(U.uBase,emi?[.02,.02,.02,1]:gr.color.map((v,i)=>i<3?Math.pow(v,1/2.2):v));g.uniform4f(U.uMR,p?p.metal:0,p?p.rough:.55,p&&p.occ&&hm?1:0,0);g.uniform3i(U.uHas,hm,hn,he);g.uniform3fv(U.uEm,em);g.uniform1i(U.uLook,p?.look||0);place(gr);tri(gr);};
+      g.uniform1f(U.uFl,0);for(const gr of mesh.groups)if(!flame(gr)&&!glass(gr))one(gr);
+      if(mesh.groups.some(glass)){g.enable(g.CULL_FACE);g.cullFace(g.FRONT);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);g.uniform1f(U.uFl,.4);for(const gr of mesh.groups)if(glass(gr))one(gr);
+        g.disable(g.BLEND);g.depthMask(true);this.scene();g.cullFace(g.BACK);g.uniform1f(U.uFl,0);for(const gr of mesh.groups)if(glass(gr))one(gr);g.disable(g.CULL_FACE);g.uniform1i(U.uLook,0);}
       if(mesh.groups.some(flame)){g.uniform1f(U.uFl,1);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);for(const gr of mesh.groups)if(flame(gr))one(gr);g.depthMask(true);g.disable(g.BLEND);}
       g.activeTexture(g.TEXTURE0);}
     else for(const gr of mesh.groups){if(flame(gr))continue;place(gr);g.uniform4fv(U.uBase,gr.color);g.bindTexture(g.TEXTURE_2D,mode===0&&gr.tex?b.tex.get(gr.tex):this.white);tri(gr);}
