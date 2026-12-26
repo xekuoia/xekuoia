@@ -109,6 +109,7 @@ const MATTES=['Ninguna','Alfa de la capa de abajo','Luma de la capa de abajo'];
 const TR_FORMAS=['Círculos','Anillos','Cuadrados','Rombos','Triángulos','Hexágonos','Estrellas','Cruces','Líneas','Zigzag','Arcos','Diagonales','Imagen'];
 const TR_TEX=['Voronoi','Mosaico','Grietas','Burbujas','Ruido','Crestas','Mármol','Madera','Bandas','Magia','Ladrillos','Damero','Gabor','Estática'];
 const GEO_BASES=['Círculo','Polígono','Cubo','Esfera','Toro','Modelo'],GEO_OPS=['Ninguno','Subdividir','Extruir','Copiar en puntos','Espiral','Grilla','Torcer','Ruido','Desarmar'],GEO_PIEZAS=['Cubo','Esfera','Pirámide'],GEO_MAT=['Degradé','Color','Cromo','Alambre','Puntos'];
+const ORBE_FORMAS=['Bola','Círculo','Toro','Infinito','Triángulo','Prisma','Cristal','Estrella'];
 const LET_JUEGOS={'Letras xekuoia':'xekuoia','Signos':' .:-=+*#%@','Ceros y unos':'01','Texto propio':''};
 const ACID={'Arcoíris':['#ff2d2d','#ffe600','#00d97a','#3b3bff'],Spectral:['#2B3BFF','#FF3DA8','#FF6A1F','#FFD23F'],Aurora:['#00E0B0','#00A3FF','#6B4BFF','#E040FB'],Fuego:['#0a0000','#c4160a','#ff8a00','#fff3b0'],'Tóxico':['#0a0f00','#C8FF2E','#0b7a4b','#d400ff']};
 const GOLPES=['Negativo','Blanco y negro','Un color','Destello','Apagón','Congelar','Variado'];
@@ -137,9 +138,9 @@ const UNITS=[
    ['cant1','knob','Paso 1',0,1,.01],['cant2','knob','Paso 2',0,1,.01],['cant3','knob','Paso 3',0,1,.01],['lados','knob','Lados',3,12,1],['mov','knob','Movimiento',0,1,.01],['reacc','knob','Reacción al sonido',0,1,.01],
    ['esc','knob','Escala',.1,3,.01],['rx','knob','Giro X',0,360,1],['ry','knob','Giro Y',0,360,1],['giro','knob','Vueltas por loop',-4,4,1],['x','knob','Pos X',-2,2,.01],['y','knob','Pos Y',-2,2,.01],['persp','knob','Perspectiva',0,1,.01],['luz','knob','Luz',0,360,1],['grosor','knob','Grosor',.5,8,.1],...LAYERCTL]},
  /* the first 8 knobs are the ones a MIDI controller moves */
- {id:'orbe',cat:'fuentes',name:'Bola de luz',desc:'Una esfera 3D incandescente que alumbra y late con la música',c:[['base','col','Color de base'],
+ {id:'orbe',cat:'fuentes',name:'Forma de luz',desc:'Una forma 3D incandescente que alumbra y late con la música',c:[['forma','sel','Forma',ORBE_FORMAS],['base','col','Color de base'],
    ['int','knob','Intensidad',0,2,.01],['tono','knob','Color',0,1,.005],['reacc','knob','Reacción al sonido',0,1,.01],['esc','knob','Tamaño',.1,3,.01],['halo','knob','Halo',0,1,.01],['rayos','knob','Rayos',0,1,.01],['mov','knob','Movimiento',0,1,.01],['latido','knob','Latido al tempo',0,1,.01],
-   ['x','knob','Pos X',-1,1,.01],['y','knob','Pos Y',-1,1,.01],...LAYERCTL]},
+   ['x','knob','Pos X',-1,1,.01],['y','knob','Pos Y',-1,1,.01],['rx','knob','Giro X',-180,180,1],['ry','knob','Giro Y',-180,180,1],['giro','knob','Vueltas por loop',-4,4,1],...LAYERCTL]},
  {id:'trama',cat:'fuentes',name:'Trama',desc:'Patrón repetido',c:[['forma','sel','Forma',[...TR_FORMAS,...TR_TEX]],['mapa','sel','Dibujar con imagen',['No','Forma de la imagen','Forma invertida']],['img','imgsel','Imagen'],['tenir','sel','Teñir la imagen',['Sí','No']],['color','col','Color'],
    ['n','knob','Columnas',2,24,1],['tam','knob','Tamaño',2,200,1],['rot','knob','Giro',-180,180,1],['ola','knob','Ola',0,1,.01],['desf','knob','Desfase',0,1,.01],...LAYERCTL]},
  {id:'letra',cat:'fuentes',name:'Texto',desc:'Tipografía cinética al ritmo',c:[['txt','txt','Texto'],['fuente','sel','Fuente',FONT_LIST],['modo','sel','Aparición',['Palabra por palabra','Acumular palabras','Todo junto']],
@@ -193,7 +194,7 @@ const DEF={
  nodos:{red:{n:[],e:[]},trazo:'Línea',forma:'Círculo',paleta:'Dos colores',color:'#F4F1EC',color2:'#FF3DA8',simetria:'No',aparicion:'Fija',grosor:3,tam:16,neon:.35,plexo:0,viajeros:.25,vibra:.1,explota:0,copias:0,reacc:.5,esc:1,rot:0,x:0,y:0,...LCOM},
  fluido:{empuje:'Mouse y lápiz',paleta:'Arcoíris',c1:'#FF3DA8',c2:'#00A3FF',tam:1,fuerza:1,disipa:.35,remolino:.45,visc:.2,brillo:1,reacc:.5,...LCOM},
  geo:{base:'Esfera',clip:0,paso1:'Subdividir',paso2:'Extruir',paso3:'Ninguno',pieza:'Cubo',material:'Degradé',color:'#F4F1EC',color2:'#FF3DA8',cant1:.3,cant2:.6,cant3:.5,lados:6,mov:.6,reacc:.6,esc:1,rx:20,ry:0,giro:1,x:0,y:0,persp:.4,luz:45,grosor:2,...LCOM},
- orbe:{base:'#ff8f2e',int:1,tono:0,reacc:.6,esc:1,halo:.5,rayos:.35,mov:.5,latido:0,x:0,y:0,...LCOM},
+ orbe:{forma:'Bola',base:'#ff8f2e',int:1,tono:0,reacc:.6,esc:1,halo:.5,rayos:.35,mov:.5,latido:0,x:0,y:0,rx:0,ry:0,giro:0,...LCOM},
  modelo:{clip:0,auto:'Gira',z:0,material:'Original',color:'#F4F1EC',color2:'#FF3DA8',esc:1,prof:1,rx:20,ry:0,rz:0,giro:1,x:0,y:0,persp:.4,luz:45,luzint:1,grosor:2,...Object.fromEntries(RIGK.map(k=>[k,0])),reacc:.5,...LCOM},
  trama:{forma:'Círculos',mapa:'No',img:0,tenir:'Sí',color:'#F4F1EC',n:6,tam:40,rot:0,ola:.5,desf:.3,...LCOM,opac:.3},
  letra:{txt:'escribí algo',fuente:'Anton',modo:'Palabra por palabra',color:'#F4F1EC',cs:'#17282d',tam:200,ppb:1,sombra:0,track:0,x:0,y:0,esc:1,rot:0,...LCOM},
@@ -1343,6 +1344,7 @@ function ctlHTML(P,u,c){
   return '';}
 /* the newer effects show only the controls their mode uses */
 function fxHide(u,P,k){
+  if(u==='orbe')return P.forma.v==='Bola'&&['rx','ry','giro'].includes(k);
   if(u==='letras')return (k==='txt'&&P.juego.v!=='Texto propio')||(k==='color'&&P.tinta.v!=='Un color');
   if(u==='golpe')return (k==='color'&&P.modo.v!=='Un color'&&P.modo.v!=='Variado')||(k==='nivel'&&!['Blanco y negro','Un color','Variado'].includes(P.modo.v));
   if(u==='deforma'){const n=P.con.v===''||P.con.v==='ruido';return ((k==='escala'||k==='vueltas')&&!n)||(k==='ang'&&P.modo.v!=='Empuje');}
@@ -3103,7 +3105,7 @@ const auxDbl=(w,h,lin)=>{const a=auxTarget(w,h,lin),b=auxTarget(w,h,lin);return 
 function auxFree(o){const g=AUX&&AUX.g;if(!g||!o)return;for(const t of [o.r,o.w,o].filter(x=>x&&x.tex)){g.deleteTexture(t.tex);g.deleteFramebuffer(t.fb);}}
 function auxRun(pr,target,uni,tex){const g=AUX.g;g.useProgram(pr.p);let unit=0;
   for(const k in tex){g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,tex[k]);g.uniform1i(pr.u[k],unit++);}
-  for(const k in uni){const v=uni[k],l=pr.u[k];if(l==null)continue;if(typeof v==='number')g.uniform1f(l,v);else if(v.length===2)g.uniform2fv(l,v);else if(v.length===3)g.uniform3fv(l,v);else g.uniform4fv(l,v);}
+  for(const k in uni){const v=uni[k],l=pr.u[k];if(l==null)continue;if(typeof v==='number')g.uniform1f(l,v);else if(v.length===2)g.uniform2fv(l,v);else if(v.length===3)g.uniform3fv(l,v);else if(v.length===9)g.uniformMatrix3fv(l,false,v);else g.uniform4fv(l,v);}
   if(target){g.bindFramebuffer(g.FRAMEBUFFER,target.fb);g.viewport(0,0,target.w,target.h);}else{g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,AUX.cv.width,AUX.cv.height);}
   g.drawArrays(g.TRIANGLES,0,3);}
 function auxUpload(src,tex){const g=AUX.g;tex=tex||g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
@@ -3116,13 +3118,14 @@ function auxSweep(){for(const [id,st] of AUXST)if(!S.layers.some(l=>l.id===id)){
 function auxState(L,w,h,make){let st=AUXST.get(L.id);if(st&&(st.w!==w||st.h!==h)){for(const k in st)if(st[k]&&st[k].tex||st[k]&&st[k].r)auxFree(st[k]);st=null;}if(!st){st={w,h,...make()};AUXST.set(L.id,st);}return st;}
 const noAux=c=>{if(!noAux.said&&!OUT){noAux.said=1;toast('Este navegador no puede calcular la tinta. Usá Chrome o Edge en la compu.');}};
 
-/* --- Bola de luz: a glowing sphere, traced per pixel; its light spills over the whole frame. Every motion closes with the loop --- */
-const ORBE_FS=`uniform vec2 half2,ctr,ph; uniform float R,I,halo,ray,mov,rain,hue,spin; uniform vec3 col;
+/* --- Forma de luz: a glowing sphere, traced per pixel; its light spills over the whole frame. Every motion closes with the loop --- */
+const ORBE_LIB=`uniform vec2 half2,ctr,ph; uniform float R,I,halo,ray,mov,rain,hue,spin; uniform vec3 col;
  float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
  float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1);
    return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+e.yyy),f.x),f.y),f.z); }
  float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p=p*2.03+17.1; a*=.5; } return s/.9375; }
- vec3 wheel(float h){ vec3 c=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.); return c*c*(3.-2.*c)*.95+.05; }
+ vec3 wheel(float h){ vec3 c=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.); return c*c*(3.-2.*c)*.95+.05; }`;
+const ORBE_FS=ORBE_LIB+`
  void main(){ vec2 p=(uv*2.-1.)*half2-ctr; float d=length(p),r=d/R; vec2 dir=p/max(d,1e-4);
    vec3 tint=mix(col,wheel(hue+atan(p.y,p.x)/6.2831853+r*.12-spin),rain),flow=vec3(ph*1.1,ph.x*.6)*mov;
    float out1=max(r-1.,0.),px=fwidth(r),disc=1.-smoothstep(1.-px,1.+px,r);
@@ -3137,9 +3140,40 @@ const ORBE_FS=`uniform vec2 half2,ctr,ph; uniform float R,I,halo,ray,mov,rain,hu
      L=mix(L,B+L*.35,disc); }
    vec3 c=1.-exp(-L); c+=(h3(vec3(gl_FragCoord.xy,1.))-.5)/255.*step(.002,max(c.r,max(c.g,c.b))); c=clamp(c,0.,1.);
    float al=max(max(c.r,max(c.g,c.b)),disc*smoothstep(0.,.3,I)); o=vec4(c,al); }`;
+/* the other forms are distance fields, one small program each. sd() is the form, in units where it is about 1 in radius */
+const ORBE_SD={
+ 'Círculo':'return length(vec2(length(p.xy)-.95,p.z))-.06;',
+ 'Toro':'return length(vec2(length(p.xy)-.74,p.z))-.27;',
+ /* a flat lemniscate: the four quarters are alike, so one is enough */
+ 'Infinito':'vec3 q=vec3(abs(p.xy),p.z); float d=9.; vec2 a=vec2(1.25,0.); for(int i=1;i<=16;i++){ float t=1.5707963*float(i)/16.,s=sin(t),c=cos(t); vec2 b=1.25*vec2(c,1.15*s*c)/(1.+s*s),e=b-a,w=q.xy-a; d=min(d,length(vec3(w-e*clamp(dot(w,e)/dot(e,e),0.,1.),q.z))); a=b; } return d-.085;',
+ 'Triángulo':'vec2 q=vec2(abs(p.x),p.y+.12); const vec2 n=vec2(.8660254,.5); vec2 a=vec2(0.,1.),b=vec2(.8660254,-.5),e=b-a,w=q-a; float d=length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.)); d=min(d,length(vec2(max(q.x-b.x,0.),q.y-b.y))); return length(vec2(d,p.z))-.07;',
+ 'Prisma':'vec3 q=abs(p); return max(q.z-.62,max(q.x*.8660254+p.y*.5,-p.y)-.42)-.03;',
+ 'Cristal':'float a=atan(p.z,p.x),k=6.2831853/6.; a=mod(a+k*.5,k)-k*.5; float x=length(p.xz)*cos(a); return max(x-.5,dot(vec2(x,abs(p.y)),vec2(.8,.6))-.72)-.02;',
+ 'Estrella':'const vec2 k1=vec2(.809016994,-.587785252),k2=vec2(-.809016994,-.587785252); vec2 q=p.xy; q.x=abs(q.x); q-=2.*max(dot(k1,q),0.)*k1; q-=2.*max(dot(k2,q),0.)*k2; q.x=abs(q.x); q.y-=.98; vec2 ba=.46*vec2(-k1.y,k1.x)-vec2(0.,1.); float h=clamp(dot(q,ba)/dot(ba,ba),0.,.98); float d=length(q-ba*h)*sign(q.y*ba.x-q.x*ba.y); vec2 w=vec2(d,abs(p.z)-.16); return min(max(w.x,w.y),0.)+length(max(w,0.))-.05;'};
+/* at rest: tilt in X and Y, and how much each one sways with Movimiento */
+const ORBE_POSE={'Círculo':[0,0,.35,.5],'Toro':[-.75,.35,.35,.7],'Infinito':[0,0,.3,.55],'Triángulo':[0,0,.25,.6],'Prisma':[.45,.65,.3,.9],'Cristal':[.25,.3,.2,1.2],'Estrella':[.1,.25,.25,.7]};
+const orbeFS=f=>ORBE_LIB+`
+ uniform mat3 rot;
+ float sd(vec3 p){ ${ORBE_SD[f]} }
+ void main(){ vec2 p=((uv*2.-1.)*half2-ctr)/R; float px=fwidth(p.x);
+   vec3 ro=rot*vec3(0.,0.,6.),rd=rot*normalize(vec3(p,-6.));
+   /* march, remembering the closest pass; then settle on the exact closest point, so the halo has no steps */
+   float t=max(3.5,length(p)-2.),tm=t,dm=1e3,end=8.5+length(p); for(int i=0;i<48;i++){ float d=sd(ro+rd*t); if(d<dm){ dm=d; tm=t; } if(d<.0015||t>end)break; t+=d*.9; }
+   if(dm>.0015)for(int i=0;i<5;i++){ float a=sd(ro+rd*(tm-.01)),b=sd(ro+rd*(tm+.01)),d=(a+b)*.5; if(d<dm)dm=d; tm-=clamp((b-a)*50.,-1.,1.)*max(d,.004)*.9; }
+   vec3 q=ro+rd*tm,n=vec3(0.); for(int i=0;i<4;i++){ vec3 e=vec3(float(((i+3)>>1)&1),float((i>>1)&1),float(i&1))*2.-1.; n+=e*sd(q+e*.004); } n=normalize(n+1e-6);
+   dm=max(dm,0.); vec3 sp=q-n*dm; float out1=dm*1.55,disc=1.-smoothstep(px*.25,px*1.5+.0015,dm),z=clamp(-dot(n,rd),0.,1.);
+   vec3 tint=mix(col,wheel(hue+atan(p.y,p.x)/6.2831853+length(p)*.18-spin),rain),flow=vec3(ph*1.1,ph.x*.6)*mov;
+   float g=halo*(3.*exp(-out1*7.)+1.2*exp(-out1*1.9)+.42*exp(-out1*.55)),r=length(p)*1.5; vec2 dir=p/max(length(p),1e-4); float w=fbm(vec3(dir*2.2,r*.7)+flow),th=1.-abs(2.*n3(vec3(dir*(5.+3.*w),r*.55+w*2.)+flow*1.4)-1.);
+   g+=ray*(2.2*pow(th,9.)+.5*pow(th,3.))*exp(-out1*(2.6-1.3*ray));
+   vec3 L=tint*g*I;
+   if(disc>0.){ float f=fbm(sp*3.+flow),v=1.-abs(2.*fbm(sp*4.8+f*1.5-flow)-1.),heat=(.35+1.3*f)*(.55+.9*v*v);
+     vec3 tb=mix(tint,vec3(.8),rain*.3*smoothstep(.6,1.,z)),B=tb*(1.1+4.2*z)*heat*I+vec3(1.,.93,.8)*(2.2*pow(z,1.4)*heat*I*I)*(1.-.8*rain);
+     L=mix(L,B+L*.35,disc); }
+   vec3 c=1.-exp(-L); c+=(h3(vec3(gl_FragCoord.xy,1.))-.5)/255.*step(.002,max(c.r,max(c.g,c.b))); c=clamp(c,0.,1.);
+   float al=max(max(c.r,max(c.g,c.b)),disc*smoothstep(0.,.3,I)); o=vec4(c,al); }`;
 const rgbHsv=c=>{const m=Math.max(...c),d=m-Math.min(...c),h=!d?0:m===c[0]?((c[1]-c[2])/d+6)%6:m===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return [h/6,m?d/m:0,m];};
 const hsvRgb=(h,s,v)=>[5,3,1].map(n=>{const k=(n+h*6)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1));});
-const ORBST=new Map(),ORBK=['int','tono','esc','halo','rayos','mov','x','y'];
+const ORBST=new Map(),ORBK=['int','tono','esc','halo','rayos','mov','x','y','rx','ry'];
 function orbeLayer(c,P,t,L){
   if(!aux()){noAux();return;}
   /* knobs glide a little (a MIDI knob only has 127 steps); the sound comes in fast and leaves slowly, so it breathes instead of flickering */
@@ -3148,11 +3182,14 @@ function orbeLayer(c,P,t,L){
   const dt=simDt(st),go=S.playing||OUT||AUD.mode==='live',raw=ORBK.map(k=>pv(P,k,t)),re=pv(P,'reacc',t),now=['low','mid','high'].map(b=>clamp(envAt(t,b))*re);
   if(!st.v||(SIMFIX&&t<st.t)||!go){st.v=raw;st.au=now;}
   else{const k=1-Math.exp(-dt*16);st.v=raw.map((x,i)=>{const d=x-st.v[i];return Math.abs(d)<5e-4?x:st.v[i]+d*k;});st.au=now.map((x,i)=>{const d=x-st.au[i];return st.au[i]+d*(1-Math.exp(-dt*(d>0?38:6)));});}
-  st.t=t;const [int,tono,esc,halo,rayos,mov,x,y]=st.v,[low,mid,high]=st.au,f=t*S.bpm/60,beat=pv(P,'latido',t)*Math.exp(-(f-Math.floor(f))*5),hit=low+beat*.8+BOOST*.5;
+  st.t=t;const [int,tono,esc,halo,rayos,mov,x,y,rx,ry]=st.v,[low,mid,high]=st.au,f=t*S.bpm/60,beat=pv(P,'latido',t)*Math.exp(-(f-Math.floor(f))*5),hit=low+beat*.8+BOOST*.5;
   /* the color knob: at 0 the base color, then once around the wheel, and the last stretch melts into a rainbow */
   const [h,s,v]=rgbHsv(hex3(P.base.v)),turn=clamp(tono/.8),ku=clamp((tono-.8)/.2),rain=ku*ku*(3-2*ku),lin=hsvRgb((h+turn)%1,Math.max(s,.85*clamp(turn*12)),Math.max(v,.05)).map(q=>Math.pow(q,1.6)+.02);
   const a=TAU*t/S.dur,m=Math.min(W,H);
-  auxShow(c,auxProg('orbe',ORBE_FS),{half2:[W/m,H/m],ctr:[x*W/m,-y*H/m],ph:[Math.cos(a),Math.sin(a)],R:.3*Math.max(.02,esc)*(1+.22*hit),I:Math.max(0,int)*(1+1.5*hit),halo:Math.max(0,halo)*(1+.6*hit),ray:clamp(rayos*(1+1.2*high+.5*hit),0,1.6),mov:mov*(1+.25*mid),rain,hue:h,spin:t/S.dur,col:lin},{});}
+  const F=P.forma.v,pose=ORBE_POSE[F];let rot=null;
+  if(pose){const D=Math.PI/180,ax=pose[0]+rx*D+pose[2]*mov*Math.cos(a),ay=pose[1]+ry*D+pose[3]*mov*Math.sin(a)+Math.round(pv(P,'giro',t))*a,cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);
+    rot=[cy,sx*sy,-cx*sy, 0,cx,sx, sy,-sx*cy,cx*cy];}/* the view turned the other way round, by columns */
+  auxShow(c,pose?auxProg('orbe'+F,orbeFS(F)):auxProg('orbe',ORBE_FS),{...(rot?{rot}:{}),half2:[W/m,H/m],ctr:[x*W/m,-y*H/m],ph:[Math.cos(a),Math.sin(a)],R:(pose?.465:.3)*Math.max(.02,esc)*(1+.22*hit),I:Math.max(0,int)*(1+1.5*hit),halo:Math.max(0,halo)*(1+.6*hit),ray:clamp(rayos*(1+1.2*high+.5*hit),0,1.6),mov:mov*(1+.25*mid),rain,hue:h,spin:t/S.dur,col:lin},{});}
 
 /* --- Tinta: stable fluids --- */
 const FL={
@@ -3390,7 +3427,7 @@ body:`
 <dt>Nodos</dt><dd>Redes de líneas y puntos, como un logo en línea y punto. Trazá con el mouse o el lápiz de la tableta: las esquinas se vuelven nodos y los toques los suman de a uno. Elegís el tipo de trazo (curva, circuito, rayo, punteado), la forma de los nodos, la paleta y efectos como neón, plexo, chispas, explosión, copias y simetría de caleidoscopio. La presión del lápiz cambia el tamaño de cada nodo.</dd>
 <dt>Tinta</dt><dd>Tinta líquida que empujás arrastrando el mouse o el lápiz sobre el monitor, o que se mueve sola al ritmo.</dd>
 <dt>Forma 3D</dt><dd>Una forma 3D que se arma con pasos, como los Geometry Nodes de Blender. Elegí una base (círculo, polígono, cubo, esfera, toro o tu propio modelo) y hasta tres pasos: subdividir, extruir, copiar en puntos, espiral, grilla, torcer, ruido o desarmar. Las recetas son puntos de partida listos.</dd>
-<dt>Bola de luz</dt><dd>Una esfera 3D incandescente que ilumina la escena. Con la capa elegida, las 8 perillas del controlador mueven, en orden: intensidad, color, reacción al sonido, tamaño, halo, rayos, movimiento y latido al tempo. La perilla de color arranca en el color de base, recorre todos los colores y al final se vuelve arcoíris.</dd>
+<dt>Forma de luz</dt><dd>Una forma 3D incandescente que ilumina la escena: bola, círculo, toro, infinito, triángulo, prisma, cristal o estrella. Con la capa elegida, las 8 perillas del controlador mueven, en orden: intensidad, color, reacción al sonido, tamaño, halo, rayos, movimiento y latido al tempo. La perilla de color arranca en el color de base, recorre todos los colores y al final se vuelve arcoíris.</dd>
 <dt>Trama</dt><dd>Un patrón repetido: formas (círculos, hexágonos, estrellas, arcos…), texturas tipo Blender (Voronoi, grietas, ruido, mármol, madera, ladrillos…) o tu propio logo.</dd>
 <dt>Texto</dt><dd>Tipografía cinética al ritmo, con fuentes incluidas o de Google Fonts.</dd>
 <dt>Visualizador</dt><dd>Barras u ondas que dibujan el sonido.</dd>
@@ -4068,7 +4105,7 @@ const DICT={"Te damos la bienvenida":"Welcome","Tocá imágenes.":"Play images."
 'Ocultar':'Hide','. Después tocá':'. Then tap','en la ventanita de Chrome. Solo se usa el sonido.':'in Chrome’s small window. Only the sound is used.','Tocá Ocultar en la ventanita de Chrome que avisa que compartís la pantalla. Se va y la música sigue.':'Tap Hide in the small Chrome window that says you are sharing your screen. It goes away and the music keeps going.','Compartiste una pestaña y por eso Chrome muestra la barra. Para sacarla, compartí de nuevo y elegí Pantalla completa.':'You shared a tab, so Chrome shows its bar. To remove it, share again and pick Entire screen.','Compartir de nuevo':'Share again','Encontré tu cable virtual.':'Found your virtual cable.','Avanzado: usar un cable virtual':'Advanced: use a virtual cable','Si no querés compartir la pantalla cada vez, en Windows podés instalar un cable de audio virtual, gratis:':'If you’d rather not share the screen every time, on Windows you can install a free virtual audio cable:','Instalá VB-Cable como administrador y reiniciá la compu:':'Install VB-Cable as administrator and restart your computer:','Poné la música en otro navegador (Edge, por ejemplo) o en Spotify, y dale play.':'Play the music in another browser (Edge, for example) or in Spotify.','En Windows, abrí Sonido, Mezclador de volumen, y en esa app elegí la salida CABLE Input.':'In Windows, open Sound, Volume mixer, and set that app’s output to CABLE Input.','Volvé acá y tocá el botón. Para escucharla, prendé Escuchar por los parlantes.':'Come back here and tap the button. To hear it, turn on Monitor through speakers.','Buscar el cable':'Find the cable','Listo: estás usando el cable virtual.':'Done: you are using the virtual cable.','No encuentro CABLE Output. Revisá que VB-Cable esté instalado, reiniciá la compu y probá de nuevo.':'Can’t find CABLE Output. Check that VB-Cable is installed, restart your computer and try again.','¿Mismo video o uno nuevo?':'Same video or a new one?','¿Misma imagen o una nueva?':'Same image or a new one?','Mismo video':'Same video','Misma imagen':'Same image','Cargar otro video':'Load another video','Cargar otra imagen':'Load another image','Duplicar capa':'Duplicate layer','Duplicar (Ctrl+D)':'Duplicate (Ctrl+D)','Copia lista con los mismos efectos. Elegí el archivo nuevo (o uno de la galería).':'Copy ready with the same effects. Pick the new file (or one from the gallery).','Fondo de base: queda siempre debajo y no se apaga con las teclas. Para dejar solo negro, elegí':'Base background: it always stays at the bottom and the keys never switch it off. To leave it plain black, pick','. Para sacarlo, tocá el ojo de la capa Fondo.':'. To remove it, tap the eye on the Background layer.','Patrón':'Pattern','Patrón de':'Pattern of','Logo xekuoia':'xekuoia logo','Texto del patrón':'Pattern text','Imagen del patrón':'Pattern image','Color del patrón':'Pattern colour','Opacidad del patrón':'Pattern opacity','Separación':'Spacing','Color de base, con o sin patrón':'Base colour, with or without a pattern','Fondo base (negro con logo)':'Base background (black with logo)','Fondo nuevo abajo de todo, en negro con el logo. Elegí Sólido para dejarlo solo negro.':'New background at the very bottom, black with the logo. Pick Solid to leave it plain black.','Fondo base: negro con el logo. Sumá capas con + Capa o soltá archivos en el monitor.':'Base background: black with the logo. Add layers with + Layer or drop files on the monitor.','Capa nueva abajo, para no tapar lo que se ve.':'New layer added at the bottom, so it doesn’t cover what’s showing.','Fondo nuevo abajo de todo, para no tapar lo que se ve.':'New background added at the very bottom, so it doesn’t cover what’s showing.','Subir arriba de todo':'Move to the top','Capa nueva.':'New layer.','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios. Sin controlador, usá las teclas 1 a 8 y Q a I (o el teclado numérico).':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes. Without a controller, use keys 1 to 8 and Q to I (or the numeric keypad).','Sin plantilla':'No template','Elegir preset':'Choose preset','Ninguno (negro)':'None (black)','Pad vacío guarda · lleno va · mantenelo para actualizar':'Empty pad saves · full goes · hold to update','Pad o tecla vacía guarda · llena va · mantenela para actualizar':'Empty pad or key saves · full goes · hold to update','Empezar de':'Start from','Plantillas para arrancar: reemplazan todo lo que hay. No son tus escenas.':'Starting templates: they replace everything. They are not your scenes.','+ Guardar escena':'+ Save scene','Guardar lo que se ve ahora en el primer lugar libre':'Save what you see now in the first free slot','Las 16 escenas están llenas. Actualizá o borrá una.':'All 16 scenes are full. Update or delete one.','Qué hacen los pads':'What the pads do','Pads':'Pads','Editar':'Edit','Los pads eligen familias y prenden efectos (tecla M para cambiar)':'The pads pick families and switch effects (key M to change)','Los pads 1 a 16 van a las escenas (tecla M para cambiar)':'Pads 1 to 16 go to the scenes (key M to change)','Pad vacío: guarda lo que se ve. Pad lleno: va a esa escena. Mantené el pad de la escena que suena para guardarle los cambios.':'Empty pad: saves what you see. Full pad: goes to that scene. Hold the pad of the playing scene to save its changes.','Modo Escenas: los pads 1 a 16 van a las escenas.':'Scenes mode: pads 1 to 16 go to the scenes.','Modo Editar: los pads eligen familias y prenden efectos.':'Edit mode: the pads pick families and switch effects.','Actualizar con lo que se ve ahora':'Update with what you see now','Borrar':'Delete','Disparan las escenas 1 a 16':'Fire scenes 1 to 16','Modo Escenas':'Scenes mode','Guardar escena':'Save scene',
 'Color 1':'Color 1',
 'Brillo':'Glow',
-'Bola de luz':'Light ball','Una esfera 3D incandescente que alumbra y late con la música':'A glowing 3D sphere that lights up and beats with the music','Color de base':'Base color','Halo':'Halo','Rayos':'Rays','Latido al tempo':'Tempo beat',
+'Forma de luz':'Light shape','Bola de luz':'Light ball','Bola':'Ball','Infinito':'Infinity','Triángulo':'Triangle','Prisma':'Prism','Estrella':'Star','Una forma 3D incandescente que alumbra y late con la música':'A glowing 3D shape that lights up and beats with the music','Color de base':'Base color','Halo':'Halo','Rayos':'Rays','Latido al tempo':'Tempo beat',
 'Tinta':'Ink',
 'Tinta y fluido que se empujan con el mouse, el lápiz o el ritmo':'Ink and fluid pushed with the mouse, the pen or the beat',
 'Una forma 3D que se arma con pasos, como los nodos de Blender':'A 3D shape built in steps, like Blender nodes','Forma 3D':'3D Shape','Polígono':'Polygon','Cubo':'Cube','Esfera':'Sphere','Toro':'Torus','Paso 1':'Step 1','Paso 2':'Step 2','Paso 3':'Step 3','Subdividir':'Subdivide','Extruir':'Extrude','Copiar en puntos':'Copy on points','Espiral':'Spiral','Grilla':'Grid','Torcer':'Twist','Desarmar':'Break apart','Pieza para copiar':'Piece to copy','Pirámide':'Pyramid','Lados':'Sides','Recetas':'Recipes','Flor de picos':'Spike flower','Erizo':'Urchin','Torre de anillos':'Ring tower','Grilla que sube':'Rising grid','Fractal':'Fractal','Se desarma':'Falls apart','Cristal':'Crystal','Subí un objeto 3D (OBJ, GLB, STL o un logo SVG). Si tiene muchos polígonos, se simplifica solo.':'Upload a 3D object (OBJ, GLB, STL or an SVG logo). If it has many polygons, it gets simplified automatically.',
